@@ -3895,6 +3895,33 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
 .rb-st:last-child{padding-right:14px;background:var(--primary);color:var(--onp);font-weight:800;cursor:default;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,9px 50%);border-radius:0 8px 8px 0}
 .rb-st:only-child{clip-path:none;border-radius:8px}
 </style>
+<style id="ruLbCss">
+/* ===== Local Folder Auto-Backup UI ===== */
+.lb-sw{width:46px;height:26px;border-radius:999px;border:0;background:var(--surface-hover);position:relative;flex:none;cursor:pointer;transition:background .2s;padding:0}
+.lb-sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.lb-sw.on{background:var(--primary)}
+.lb-sw.on i{transform:translateX(20px)}
+.lb-desc{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.lb-warn{padding:12px;border-radius:14px;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.32);color:var(--text);font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:8px}
+.lb-warn b{color:var(--d-hard,#f87171)}
+.lb-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--surface-elevated);color:var(--muted)}
+.lb-tag.ok{color:var(--d-easy,#34d399);background:rgba(52,211,153,.14)}
+.lb-tag.err{color:var(--d-hard,#f87171);background:rgba(248,113,113,.14)}
+.lb-log-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12.5px}
+.lb-log-row:last-child{border-bottom:0;padding-bottom:2px}
+.lb-log-row .cx-dot{margin-top:5px}
+.lb-log-m{flex:1;min-width:0}
+.lb-log-m b{display:block;font-size:12.5px;font-weight:700;color:var(--text)}
+.lb-log-m small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;word-break:break-word}
+.lb-log-t{font-size:11px;color:var(--muted);white-space:nowrap;flex:none}
+.lb-rf-list{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto}
+.lb-rf-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:14px;background:var(--surface-elevated);border:1px solid var(--border)}
+.lb-rf-row b{display:block;font-size:13.5px;font-weight:750;color:var(--text)}
+.lb-rf-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.lb-rf-row .tl-btn{min-height:36px;padding:0 14px;font-size:12.5px;flex:none}
+.sb-row .sb-bd.err{background:rgba(248,113,113,.18);color:var(--d-hard,#f87171)}
+#wsBack.has-lb-err::after{content:"";position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--d-hard,#f87171);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+</style>
 </head>
 <body>
 <div id="bgOrbs" aria-hidden="true"><i class="bg-orb o1"></i><i class="bg-orb o2"></i><i class="bg-orb o3"></i></div>
@@ -4541,9 +4568,9 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
 <script id="v3sbjs">
 (function(){
 var $=function(i){return document.getElementById(i)},LS=function(k,v){try{localStorage.setItem(k,v)}catch(e){}},LG=function(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}};
-var IC={sub:'<path d="M4 5h16M4 12h16M4 19h10"/>',ex:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',im:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',sh:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',bg:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',vw:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',cl:'<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/>',hi:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sy:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'};
+var IC={sub:'<path d="M4 5h16M4 12h16M4 19h10"/>',fd:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',ex:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',im:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',sh:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',bg:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',vw:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',cl:'<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/>',hi:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sy:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'};
 var sv=function(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'},CV='<svg class="sb-cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
-function row(a,ic,nm,bd,opt){return '<button type="button" class="sb-row" '+(opt?'data-opt="'+opt+'"':'data-a="'+a+'"')+'><span class="sb-ic">'+sv(ic)+'</span><span class="sb-nm">'+nm+'</span>'+(bd?'<span class="sb-bd">'+bd+'</span>':'')+(opt?CV:'')+'</button>';}
+function row(a,ic,nm,bd,opt,err){return '<button type="button" class="sb-row" '+(opt?'data-opt="'+opt+'"':'data-a="'+a+'"')+'><span class="sb-ic">'+sv(ic)+'</span><span class="sb-nm">'+nm+'</span>'+(bd?'<span class="sb-bd'+(err?' err':'')+'">'+bd+'</span>':'')+(opt?CV:'')+'</button>';}
 function seg(id,arr,cur){return '<div class="sb-seg" id="'+id+'">'+arr.map(function(a){return '<button type="button" data-v="'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+a[1]+'</button>'}).join('')+'</div>';}
 function vwList(){return WS_VIEWS.map(function(v){return [v.key,v.label.replace(' View','')]})}
 function vwLabel(){var k=LG('ru_ws_default_view','list'),f=vwList().filter(function(x){return x[0]===k})[0];return f?f[1]:'List'}
@@ -4558,7 +4585,9 @@ function build(){
  +'<div class="sb-ctl"><span>Default Difficulty</span>'+seg('sbDf',[['Easy','Clear'],['Medium','Practice'],['Hard','दोहराना']],df)+'</div>'
  +row('','vw','Default View Mode',vwLabel(),'view')
  +'<div class="sb-sec">Tools</div>'
- +row('syllabus','sy','Syllabus',subs+' विषय')+row('','im','Import','','import')+row('','ex','Export','','export')+row('bg','bg','Background &amp; Cards','BG '+bgv+' · Card '+cd);
+ +row('syllabus','sy','Syllabus',subs+' विषय')
+ +(function(){var b='',er=false;try{if(window.lbSbInfo){var x=window.lbSbInfo();b=x.badge;er=x.err}}catch(e){}return row('localbk','fd','Local Auto-Backup',b,'',er)})()
+ +row('','im','Import','','import')+row('','ex','Export','','export')+row('bg','bg','Background &amp; Cards','BG '+bgv+' · Card '+cd);
 }
 function fbSync(){
  var t=$('fbTitle'),st=$('fbStatus'),d=$('fbDot'),av=$('fbAvatar'),ac=$('fbActions'),lb=$('fbLoginBtn');if(!t||!$('sbFn'))return;
@@ -10159,12 +10188,343 @@ function shSchedule() {
 }
 setTimeout(() => { shUI(); if (localStorage.getItem('ru_sh_dirty') && shCfg().url) shSchedule(); if (localStorage.getItem('ru_dr_dirty') && shCfg().url) drSchedule(); }, 1500);
 
+
+/* ===== लोकल फ़ोल्डर ऑटो-बैकअप (2 कस्टम फ़ोल्डर + डिफ़ॉल्ट + 10 ताज़ा + 5 रोज़ाना) ===== */
+const LB_CFG = 'ru_lb_cfg', LB_HASH = 'ru_lb_hash', LB_LOG = 'ru_lb_log', LB_PRE = 'ru_lb_pre';
+const LB_RE = /^revuniv_(\d{4}-\d\d-\d\d)_(\d\d)-(\d\d)-(\d\d)(?:_(\d+)r)?\.json$/;
+let lbTimer = null, lbBusy = 0, lbPend = 0, lbPendManual = 0, lbPluginCache = null;
+
+function lbIsNative() {
+  try { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; }
+}
+function lbPlugin() {
+  try {
+    const C = window.Capacitor;
+    if (!C) return null;
+    if (C.Plugins && C.Plugins.RUFolder) return C.Plugins.RUFolder;
+    if (lbPluginCache) return lbPluginCache;
+    if (C.registerPlugin && lbIsNative()) { lbPluginCache = C.registerPlugin('RUFolder'); return lbPluginCache; }
+  } catch (e) {}
+  return null;
+}
+function lbCfg() {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(LB_CFG) || 'null'); } catch (e) {}
+  return Object.assign({ on: 1, fn: '', ft: '', fn2: '', ft2: '' }, c || {});
+}
+function lbSaveCfg(c) {
+  try { localStorage.setItem(LB_CFG, JSON.stringify(c)); } catch (e) {}
+  lbSyncWarnDot();
+}
+function lbLogs() {
+  try { const a = JSON.parse(localStorage.getItem(LB_LOG) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function lbAddLog(ok, m, r, kb) {
+  const a = lbLogs();
+  a.unshift({ t: Date.now(), ok: ok ? 1 : 0, m: String(m || ''), r: r || 0, kb: kb || 0 });
+  try { localStorage.setItem(LB_LOG, JSON.stringify(a.slice(0, 25))); } catch (e) {}
+  lbSyncWarnDot();
+}
+function lbH(s) {
+  let a = 3735928559, b = 1103547991;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function lbHash() {
+  const parts = [];
+  for (let i = 0; i < FB_KEYS.length; i++) {
+    let v = '';
+    try { v = localStorage.getItem(FB_KEYS[i]) || ''; } catch (e) {}
+    parts.push(FB_KEYS[i] + '=' + v);
+  }
+  return lbH(parts.join('\x1f'));
+}
+function lbHasData() {
+  try {
+    if (localStorage.getItem(LB_HASH)) return true;
+    const h = JSON.parse(localStorage.getItem('ru_local_history') || '[]');
+    if (Array.isArray(h) && h.length) return true;
+    if (localStorage.getItem('ru_local_database')) return true;
+    if (localStorage.getItem('nc_lib_v1')) return true;
+  } catch (e) {}
+  return false;
+}
+function lbDirty() {
+  const c = lbCfg();
+  if (!c.on || !lbHasData()) return false;
+  let lastH = '';
+  try { lastH = localStorage.getItem(LB_HASH) || ''; } catch (e) {}
+  return lastH !== lbHash();
+}
+function lbBad() {
+  const c = lbCfg();
+  if (!c.on) return false;
+  const l = lbLogs()[0];
+  return !!(l && !l.ok);
+}
+function lbPreInfo() {
+  try { const p = JSON.parse(localStorage.getItem(LB_PRE) || 'null'); return (p && p.keys) ? p : null; } catch (e) { return null; }
+}
+function lbSyncWarnDot() {
+  try {
+    const btn = document.getElementById('wsBack');
+    if (btn) btn.classList.toggle('has-lb-err', lbBad());
+  } catch (e) {}
+  try { if (window.tlRender) tlRender(); } catch (e) {}
+}
+window.lbSbInfo = function () {
+  const c = lbCfg();
+  if (!c.on) return { badge: 'बंद', err: false };
+  if (lbBad()) return { badge: 'त्रुटि!', err: true };
+  const n = (c.fn ? 1 : 0) + (c.fn2 ? 1 : 0);
+  return { badge: n ? (n + ' फ़ोल्डर') : 'डिफ़ॉल्ट', err: false };
+};
+function lbTs() {
+  const n = new Date();
+  return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate()) + '_' + p2(n.getHours()) + '-' + p2(n.getMinutes()) + '-' + p2(n.getSeconds());
+}
+function lbSmartPrune(names, recent, daily) {
+  recent = recent || 10; daily = daily || 5;
+  const sorted = names.filter(x => LB_RE.test(x)).sort().reverse();
+  const keep = new Set(), days = new Set();
+  sorted.slice(0, recent).forEach(f => {
+    keep.add(f);
+    const m = f.match(LB_RE); if (m) days.add(m[1]);
+  });
+  let extra = 0;
+  sorted.slice(recent).forEach(f => {
+    const m = f.match(LB_RE); if (!m) return;
+    if (!days.has(m[1]) && extra < daily) { keep.add(f); days.add(m[1]); extra++; }
+  });
+  return sorted.filter(f => !keep.has(f));
+}
+function lbFmtName(name) {
+  const m = String(name || '').match(LB_RE);
+  if (!m) return { t: String(name || ''), s: '' };
+  return { t: m[1] + ' ' + m[2] + ':' + m[3] + ':' + m[4], s: m[5] != null ? (m[5] + ' रिकॉर्ड') : '' };
+}
+function lbRelTime(t) {
+  const d = new Date(t), n = new Date();
+  const tm = d.toLocaleTimeString('hi-IN', { hour: 'numeric', minute: '2-digit' });
+  const dd = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (dd === 0) return 'आज ' + tm;
+  if (dd === 1) return 'कल ' + tm;
+  return d.toLocaleString('hi-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+function lbFtag(a) { return /docs\.storage/.test(a || '') ? 'Google Drive' : 'फ़ोन'; }
+
+async function lbLocalSave(dataStr, recCount) {
+  const c = lbCfg(), nm = 'revuniv_' + lbTs() + '_' + recCount + 'r.json';
+  const T = lbPlugin();
+  if (T && (c.fn || c.fn2)) {
+    const er = [];
+    for (const [sl, fn] of [[1, c.fn], [2, c.fn2]]) {
+      if (!fn) continue;
+      try {
+        const st = await T.status({ slot: sl });
+        if (!st || !st.ok) throw new Error('perm');
+        await T.write({ slot: sl, name: nm, data: dataStr, keep: 15, keepRecent: 10, keepDaily: 5 });
+      } catch (e) { er.push(sl); }
+    }
+    if (er.length) throw { f: er };
+    return 'FOLDER';
+  }
+  const P = window.Capacitor && window.Capacitor.Plugins;
+  if (!(P && P.Filesystem)) throw { noapp: 1 };
+  for (const dir of ['DOCUMENTS', 'EXTERNAL']) {
+    try {
+      await P.Filesystem.writeFile({ path: 'RevisionUniverse/' + nm, data: dataStr, directory: dir, encoding: 'utf8', recursive: true });
+      try {
+        const l = await P.Filesystem.readdir({ path: 'RevisionUniverse', directory: dir });
+        const names = (l.files || []).map(x => x.name || x);
+        for (const old of lbSmartPrune(names, 10, 5)) {
+          await P.Filesystem.deleteFile({ path: 'RevisionUniverse/' + old, directory: dir });
+        }
+      } catch (e) {}
+      return dir;
+    } catch (e) {}
+  }
+  throw { io: 1 };
+}
+
+async function lbBackup(manual) {
+  if (lbBusy) { lbPend = 1; if (manual) lbPendManual = 1; return; }
+  const c = lbCfg();
+  if (!c.on) {
+    if (manual) showIsland('पहले लोकल ऑटो-बैकअप चालू करें', 'warning');
+    return;
+  }
+  if (!lbIsNative()) {
+    if (manual) showIsland('लोकल फ़ोल्डर बैकअप सिर्फ़ APK ऐप में चलता है', 'warning');
+    return;
+  }
+  if (!manual && !lbDirty() && !lbBad()) return;
+  lbBusy = 1;
+  try {
+    const curH = lbHash();
+    const payload = shDrive();
+    const dataStr = JSON.stringify(payload);
+    let recCount = 0;
+    try { recCount = JSON.parse(payload.keys.ru_local_history || '[]').length; } catch (e) {}
+    const kb = Math.max(1, Math.round(dataStr.length / 1024));
+    const where = await lbLocalSave(dataStr, recCount);
+    try { localStorage.setItem(LB_HASH, curH); } catch (e) {}
+    const msg = where === 'FOLDER'
+      ? ('चुने फ़ोल्डर में सेव (' + [c.fn, c.fn2].filter(Boolean).join(' + ') + ')')
+      : (where === 'DOCUMENTS' ? 'Documents/RevisionUniverse में सेव' : 'ऐप-फ़ोल्डर में सेव (Documents में अनुमति नहीं)');
+    lbAddLog(1, msg, recCount, kb);
+    if (manual) showIsland('लोकल बैकअप सेव हुआ (' + kb + ' KB)');
+  } catch (e) {
+    const msg = (e && e.f)
+      ? ('फ़ोल्डर ' + e.f.join(' और ') + ' में सेव नहीं हो सका — दोबारा चुनें')
+      : 'लोकल फ़ोल्डर में सेव नहीं हो सका';
+    lbAddLog(0, msg, 0, 0);
+    if (manual) showIsland(msg, 'error');
+  } finally {
+    lbBusy = 0;
+    if (lbPend) {
+      const m = lbPendManual; lbPend = 0; lbPendManual = 0;
+      lbBackup(m);
+    }
+  }
+}
+function lbSchedule() {
+  if (fbRestoring || !lbCfg().on || !lbIsNative()) return;
+  clearTimeout(lbTimer);
+  lbTimer = setTimeout(() => lbBackup(false), 4000);
+}
+function lbFlush() {
+  if (!lbIsNative() || fbRestoring) return;
+  if (lbDirty()) { clearTimeout(lbTimer); lbBackup(false); }
+}
+
+async function lbPickFolder(slot) {
+  const T = lbPlugin();
+  if (!T) return showIsland('यह सुविधा सिर्फ़ APK ऐप में चलती है', 'warning');
+  try {
+    const r = await T.pick({ slot: slot });
+    const c = lbCfg(), k = slot === 2 ? '2' : '';
+    c['fn' + k] = (r && r.name) || ('फ़ोल्डर ' + slot);
+    c['ft' + k] = lbFtag(r && r.auth);
+    c.on = 1;
+    try { localStorage.removeItem(LB_HASH); } catch (e) {}
+    lbSaveCfg(c);
+    showIsland('फ़ोल्डर ' + slot + ' चुना गया: ' + c['fn' + k]);
+    lbBackup(true);
+  } catch (e) {
+    const s = String((e && e.message) || e || '');
+    showIsland(/cancel/i.test(s) ? 'फ़ोल्डर चुनना रद्द हुआ' : 'फ़ोल्डर नहीं चुना जा सका', 'warning');
+  }
+}
+function lbRemoveFolder2() {
+  const c = lbCfg();
+  c.fn2 = ''; c.ft2 = '';
+  lbSaveCfg(c);
+  showIsland('फ़ोल्डर 2 हटा दिया गया');
+}
+function lbToggleOn() {
+  const c = lbCfg();
+  c.on = c.on ? 0 : 1;
+  if (c.on) { try { localStorage.removeItem(LB_HASH); } catch (e) {} }
+  lbSaveCfg(c);
+  if (c.on && lbIsNative() && lbHasData()) lbBackup(false);
+}
+async function lbListFiles(src) {
+  if (src === 'def') {
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    if (!(P && P.Filesystem)) throw new Error('noapp');
+    const found = [];
+    for (const dir of ['DOCUMENTS', 'EXTERNAL']) {
+      try {
+        const l = await P.Filesystem.readdir({ path: 'RevisionUniverse', directory: dir });
+        const names = (l.files || []).map(x => x.name || x).filter(x => LB_RE.test(x)).sort().reverse();
+        names.forEach(name => found.push({ name: name, dir: dir, src: 'fs' }));
+      } catch (e) {}
+    }
+    found.sort((a, b) => b.name.localeCompare(a.name));
+    return found;
+  }
+  const T = lbPlugin();
+  if (!T) throw new Error('noapp');
+  const r = await T.list({ slot: src });
+  return ((r && r.files) || []).map(x => ({ name: x.name, uri: x.uri, sl: src, src: 'ru' }));
+}
+async function lbReadFile(item) {
+  if (item.src === 'fs') {
+    const P = window.Capacitor && window.Capacitor.Plugins;
+    const r = await P.Filesystem.readFile({ path: 'RevisionUniverse/' + item.name, directory: item.dir, encoding: 'utf8' });
+    return r.data;
+  }
+  const T = lbPlugin();
+  const r = await T.read({ slot: item.sl, uri: item.uri });
+  return r.data;
+}
+function lbApplyRestoreText(rawText, fileName) {
+  const j = JSON.parse(rawText);
+  const keysObj = (j && j.keys && typeof j.keys === 'object') ? j.keys : ((j && (j.ru_local_history || j.ru_local_database)) ? j : null);
+  if (!keysObj) throw new Error('अमान्य बैकअप फ़ाइल');
+  const validKeys = Object.keys(keysObj).filter(k => FB_KEYS.indexOf(k) >= 0);
+  if (!validKeys.length) throw new Error('इस फ़ाइल में Revision Universe का डेटा नहीं है');
+  const info = lbFmtName(fileName);
+  const whenTxt = info.t + (info.s ? ' · ' + info.s : '');
+  const doApply = () => {
+    const curKeys = {};
+    FB_KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) curKeys[k] = v; } catch (e) {} });
+    try { localStorage.setItem(LB_PRE, JSON.stringify({ t: Date.now(), name: fileName, keys: curKeys })); } catch (e) {}
+    fbRestoring = true;
+    FB_KEYS.forEach(k => {
+      try {
+        if (Object.prototype.hasOwnProperty.call(keysObj, k) && keysObj[k] !== null && keysObj[k] !== undefined) {
+          localStorage.setItem(k, String(keysObj[k]));
+        } else {
+          localStorage.removeItem(k);
+        }
+      } catch (e) {}
+    });
+    try { localStorage.removeItem(LB_HASH); } catch (e) {}
+    showIsland('डेटा वापस आ गया, ऐप दोबारा खुल रहा है…');
+    setTimeout(() => location.reload(), 850);
+  };
+  if (window.__tl && window.__tl.modal) {
+    window.__tl.modal('बैकअप से डेटा वापस लाएँ?', 'यह बैकअप (' + whenTxt + ') इस फ़ोन का मौजूदा डेटा बदल देगा। (गलती होने पर आप बाद में "पहले की हालत वापस लाएँ" दबा सकते हैं।)', 'वापस लाएँ', doApply);
+  } else if (confirm('यह बैकअप (' + whenTxt + ') मौजूदा डेटा बदल देगा। जारी रखें?')) {
+    doApply();
+  }
+}
+function lbUndoRestore() {
+  const pre = lbPreInfo();
+  if (!pre) return showIsland('वापस जाने के लिए कोई पिछली हालत नहीं है', 'warning');
+  const goUndo = () => {
+    fbRestoring = true;
+    FB_KEYS.forEach(k => {
+      try {
+        if (Object.prototype.hasOwnProperty.call(pre.keys, k)) localStorage.setItem(k, pre.keys[k]);
+        else localStorage.removeItem(k);
+      } catch (e) {}
+    });
+    try { localStorage.removeItem(LB_PRE); localStorage.removeItem(LB_HASH); } catch (e) {}
+    showIsland('पहले की हालत वापस आ गई, ऐप दोबारा खुल रहा है…');
+    setTimeout(() => location.reload(), 850);
+  };
+  if (window.__tl && window.__tl.modal) {
+    window.__tl.modal('पहले की हालत वापस लाएँ?', 'पिछले रीस्टोर से ठीक पहले का डेटा वापस आ जाएगा।', 'वापस लाएँ', goUndo);
+  } else if (confirm('पिछले रीस्टोर से ठीक पहले का डेटा वापस आ जाएगा। जारी रखें?')) {
+    goUndo();
+  }
+}
+
 /* हर बदलाव पर अपने-आप बैकअप */
 (function () {
   try {
     const sp = Storage.prototype, os = sp.setItem, orm = sp.removeItem;
-    sp.setItem = function (k) { const r = os.apply(this, arguments); if (this === window.localStorage && FB_KEYS.indexOf(k) >= 0) { fbSchedule(); shSchedule(); drSchedule(); } return r; };
-    sp.removeItem = function (k) { const r = orm.apply(this, arguments); if (this === window.localStorage && FB_KEYS.indexOf(k) >= 0) { fbSchedule(); shSchedule(); drSchedule(); } return r; };
+    sp.setItem = function (k) { const r = os.apply(this, arguments); if (this === window.localStorage && FB_KEYS.indexOf(k) >= 0) { fbSchedule(); shSchedule(); drSchedule(); lbSchedule(); } return r; };
+    sp.removeItem = function (k) { const r = orm.apply(this, arguments); if (this === window.localStorage && FB_KEYS.indexOf(k) >= 0) { fbSchedule(); shSchedule(); drSchedule(); lbSchedule(); } return r; };
   } catch (e) {}
 })();
 document.addEventListener('visibilitychange', () => {
@@ -10172,10 +10532,14 @@ document.addEventListener('visibilitychange', () => {
     if (fbDirty && fbAutoOn) { clearTimeout(fbTimer); fbDoBackup(true); }
     if (shCfg().url && localStorage.getItem('ru_sh_dirty')) { clearTimeout(shTimer); shPush(false); }
     if (shCfg().url && localStorage.getItem('ru_dr_dirty')) { clearTimeout(drTimer); drPush(false); }
-  } else if (fbAutoOn && fbUser && Date.now() - fbLastCheck > 60000) {
-    fbLastCheck = Date.now(); fbCheckRemote();
+    lbFlush();
+  } else {
+    if (fbAutoOn && fbUser && Date.now() - fbLastCheck > 60000) { fbLastCheck = Date.now(); fbCheckRemote(); }
+    if (lbIsNative() && (lbDirty() || lbBad())) lbBackup(false);
   }
 });
+window.addEventListener('pagehide', () => lbFlush());
+setTimeout(() => { lbSyncWarnDot(); if (lbIsNative() && (lbDirty() || lbBad())) lbBackup(false); }, 1200);
 window.addEventListener('online', () => {
   if (fbDirty) fbSchedule(1000);
   if (shCfg().url && localStorage.getItem('ru_sh_dirty')) shSchedule();
@@ -13393,6 +13757,7 @@ html.tl-kb .bbw{transform:translateY(105%)!important;pointer-events:none}
     target: P('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
     timer: P('<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>'),
     sliders: P('<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>'),
+    folder: P('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
     cloud: P('<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>'),
     cloudup: P('<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/>'),
     swap: P('<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>'),
@@ -13830,6 +14195,96 @@ html.tl-kb .bbw{transform:translateY(105%)!important;pointer-events:none}
   return '<div class="tl-card tl-shc"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#60a5fa">' + IC.cloud + '</span><div class="tl-li-t"><b>Google Drive Backup</b><span class="tl-st"><i class="cx-dot ' + (bad ? 'err' : (on && last ? 'ok' : 'off')) + '"></i>' + esc(st) + '</span></div></div>' +
     '<div class="tl-btns"><button type="button" class="tl-btn pri" data-a="drnow"' + (on ? '' : ' disabled') + '>' + IC.sync + '<span>Backup Now</span></button><button type="button" class="tl-btn" data-a="drrs"' + (on ? '' : ' disabled') + '>' + IC.fileup + '<span>Restore</span></button></div></div>';
 }
+  function lbSummaryCardHtml() {
+    const c = lbCfg(), logs = lbLogs(), lastOk = logs.find(x => x.ok), bad = lbBad();
+    const loc = (c.fn || c.fn2) ? [c.fn, c.fn2].filter(Boolean).join(' + ') : 'डिफ़ॉल्ट (Documents/RevisionUniverse)';
+    const st = !c.on ? 'बंद है' : bad ? ('दिक्कत: ' + (logs[0].m || 'सेव नहीं हुआ')) : (lastOk ? ('आख़िरी सेव ' + lbRelTime(lastOk.t) + ' · ' + lastOk.r + ' रिकॉर्ड') : 'चालू · ' + loc);
+    return '<div class="tl-card tl-shc"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#38bdf8">' + IC.folder + '</span><div class="tl-li-t"><b>Local Folder Auto-Backup</b><span class="tl-st"><i class="cx-dot ' + (bad ? 'err' : (c.on ? 'ok' : 'off')) + '"></i>' + esc(st) + '</span></div></div>' +
+      '<div class="tl-btns"><button type="button" class="tl-btn" data-a="lbopen">' + IC.settings + '<span>फ़ोल्डर सेटिंग्स</span></button><button type="button" class="tl-btn pri" data-a="lbnow"' + (c.on ? '' : ' disabled') + '>' + IC.sync + '<span>अभी बैकअप</span></button></div></div>';
+  }
+  let lbRestList = [];
+  async function openLbRestoreSheet(src, title) {
+    try {
+      lbRestList = await lbListFiles(src);
+    } catch (e) {
+      const m = String((e && e.message) || e || '');
+      return showIsland(m === 'noapp' ? 'यह सुविधा सिर्फ़ APK ऐप में चलती है' : 'फ़ोल्डर पढ़ा नहीं जा सका — कृपया दोबारा चुनें', 'warning');
+    }
+    const body = lbRestList.length
+      ? '<div class="lb-rf-list">' + lbRestList.map((f, i) => {
+          const inf = lbFmtName(f.name);
+          return '<div class="lb-rf-row"><div><b>' + esc(inf.t) + '</b>' + (inf.s ? '<small>' + esc(inf.s) + (f.dir ? ' · ' + esc(f.dir) : '') + '</small>' : '') + '</div><button type="button" class="tl-btn pri" data-lbr="' + i + '">वापस लाएँ</button></div>';
+        }).join('') + '</div>'
+      : '<div style="text-align:center;color:var(--muted);padding:24px 8px;font-size:13px">इस फ़ोल्डर में अभी कोई Revision Universe बैकअप फ़ाइल नहीं मिली।</div>';
+    sheet(title, body, b => {
+      b.addEventListener('click', async e => {
+        const btn = e.target.closest('[data-lbr]'); if (!btn) return;
+        const item = lbRestList[+btn.dataset.lbr]; if (!item) return;
+        try {
+          const txt = await lbReadFile(item);
+          sheetClose();
+          setTimeout(() => { try { lbApplyRestoreText(txt, item.name); } catch (er) { showIsland((er && er.message) || 'अमान्य बैकअप फ़ाइल', 'error'); } }, 180);
+        } catch (er) {
+          showIsland('यह फ़ाइल पढ़ी नहीं जा सकी', 'error');
+        }
+      });
+    }, IC.folder);
+  }
+  function lbPageHtml() {
+    const c = lbCfg(), logs = lbLogs(), lastOk = logs.find(x => x.ok), bad = lbBad(), pre = lbPreInfo();
+    const stText = !c.on ? 'ऑटो-बैकअप बंद है' : bad ? 'पिछला बैकअप फेल हुआ' : (lastOk ? ('आख़िरी सेव ' + lbRelTime(lastOk.t) + ' · ' + lastOk.r + ' रिकॉर्ड · ' + lastOk.kb + ' KB') : 'बदलाव होते ही 4 सेकंड में अपने-आप सेव होगा');
+    const slotCard = (n, nm, tp) => {
+      const opt = n === 2 ? ' (वैकल्पिक)' : '';
+      return '<div class="tl-card"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#38bdf8">' + IC.folder + '</span><div class="tl-li-t"><b>फ़ोल्डर ' + n + opt + '</b><span class="tl-st">' + (nm ? esc(nm) + ' · ' + esc(tp || 'फ़ोन') : 'अभी चुना नहीं है') + '</span></div></div>' +
+        (nm
+          ? '<div class="tl-btns"><button type="button" class="tl-btn" data-a="lbpick" data-s="' + n + '">बदलें</button><button type="button" class="tl-btn pri" data-a="lbrs" data-s="' + n + '">रीस्टोर</button>' + (n === 2 ? '<button type="button" class="tl-btn" data-a="lbrm2" style="color:var(--d-hard,#f87171)">हटाएँ</button>' : '') + '</div>'
+          : '<button type="button" class="tl-btn tl-wide" data-a="lbpick" data-s="' + n + '">' + IC.plus + '<span>' + (n === 2 ? 'दूसरा फ़ोल्डर जोड़ें' : 'फ़ोल्डर चुनें') + '</span></button>') +
+        '</div>';
+    };
+    const warnHtml = bad
+      ? '<div class="lb-warn"><b>बैकअप में दिक्कत:</b><span>' + esc(logs[0].m) + '</span><div class="tl-btns"><button type="button" class="tl-btn pri" data-a="lbnow">दोबारा कोशिश</button><button type="button" class="tl-btn" data-a="lbpick" data-s="1">फ़ोल्डर 1 बदलें</button></div></div>'
+      : '';
+    const undoHtml = pre
+      ? '<div class="tl-card"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#fbbf24">' + IC.restore + '</span><div class="tl-li-t"><b>पिछली हालत सुरक्षित है</b><span class="tl-st">' + esc(lbRelTime(pre.t)) + ' को रीस्टोर से पहले की कॉपी</span></div></div><button type="button" class="tl-btn tl-wide" data-a="lbundo">' + IC.restore + '<span>पहले की हालत वापस लाएँ (Undo)</span></button></div>'
+      : '';
+    const logRows = logs.slice(0, 8).map(x =>
+      '<div class="lb-log-row"><i class="cx-dot ' + (x.ok ? 'ok' : 'err') + '"></i><div class="lb-log-m"><b>' + (x.ok ? 'बैकअप सेव हुआ' : 'बैकअप नहीं हो पाया') + '</b><small>' + esc(x.m) + (x.ok && x.kb ? (' · ' + x.r + ' रिकॉर्ड · ' + x.kb + ' KB') : '') + '</small></div><span class="lb-log-t">' + esc(lbRelTime(x.t)) + '</span></div>'
+    ).join('');
+    return '<div class="tl-card">' +
+      '<div class="tl-shc-h"><span class="tl-ib" style="--ac:' + (bad ? '#f87171' : (c.on ? '#34d399' : '#94a3b8')) + '">' + IC.folder + '</span>' +
+      '<div class="tl-li-t"><b>ऑटो-बैकअप (लोकल फ़ोल्डर)</b><span class="tl-st"><i class="cx-dot ' + (bad ? 'err' : (c.on ? 'ok' : 'off')) + '"></i>' + esc(stText) + '</span></div>' +
+      '<button type="button" class="lb-sw' + (c.on ? ' on' : '') + '" data-a="lbtog" aria-label="ऑटो बैकअप चालू या बंद"><i></i></button></div>' +
+      '<p class="lb-desc">हर बदलाव के 4 सेकंड बाद और ऐप बंद करते ही तुरंत बैकअप सेव होता है। हर फ़ोल्डर में <b>10 ताज़ा + 5 रोज़ाना (कुल 15)</b> कॉपियाँ सुरक्षित रहती हैं। फ़ोल्डर चुनते समय Google Drive का फ़ोल्डर भी चुना जा सकता है।</p>' +
+      warnHtml +
+      '<button type="button" class="tl-btn pri tl-wide" data-a="lbnow"' + (c.on ? '' : ' disabled') + '>' + IC.sync + '<span>अभी बैकअप लें</span></button>' +
+      '</div>' +
+      undoHtml +
+      slotCard(1, c.fn, c.ft) +
+      slotCard(2, c.fn2, c.ft2) +
+      '<div class="tl-card"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#a78bfa">' + IC.db + '</span><div class="tl-li-t"><b>डिफ़ॉल्ट फ़ोल्डर (RevisionUniverse)</b><span class="tl-st">कस्टम फ़ोल्डर न चुनने पर Documents/RevisionUniverse में सेव</span></div></div>' +
+      '<button type="button" class="tl-btn tl-wide" data-a="lbrsdef">' + IC.restore + '<span>डिफ़ॉल्ट फ़ोल्डर से रीस्टोर</span></button></div>' +
+      '<div class="tl-card"><div class="tl-shc-h"><div class="tl-li-t"><b>हाल की गतिविधि</b></div>' + (logs.length ? '<button type="button" class="tl-btn" data-a="lbclr" style="min-height:32px;padding:0 10px;font-size:12px">साफ़ करें</button>' : '') + '</div>' +
+      (logRows || '<p class="lb-desc">अभी कोई लोकल बैकअप नहीं हुआ है। बदलाव करते ही यहाँ दिखेगा।</p>') + '</div>';
+  }
+  KINDS.localbk = {
+    static: true,
+    init: () => ({}),
+    head() { const b = window.lbSbInfo ? window.lbSbInfo() : { badge: '' }; return { title: 'Local Auto-Backup', sub: '10 ताज़ा + 5 रोज़ाना', badge: b.badge }; },
+    mount(pg) { const b = pg.el.querySelector('.tl-sub-body'); b.innerHTML = '<div class="tl-lbslot"></div>'; },
+    unmount(pg) {},
+    refresh(pg, body) { const sl = body.querySelector('.tl-lbslot'); if (sl) sl.innerHTML = lbPageHtml(); },
+    act(pg, a, el) {
+      if (a === 'lbtog') { lbToggleOn(); renderPage(pg); }
+      else if (a === 'lbnow') { lbBackup(true); }
+      else if (a === 'lbpick') { lbPickFolder(+(el && el.dataset.s) || 1); }
+      else if (a === 'lbrm2') { lbRemoveFolder2(); renderPage(pg); }
+      else if (a === 'lbrs') { const s = +(el && el.dataset.s) || 1; openLbRestoreSheet(s, 'फ़ोल्डर ' + s + ' से रीस्टोर'); }
+      else if (a === 'lbrsdef') { openLbRestoreSheet('def', 'डिफ़ॉल्ट फ़ोल्डर से रीस्टोर'); }
+      else if (a === 'lbundo') { lbUndoRestore(); }
+      else if (a === 'lbclr') { try { localStorage.removeItem(LB_LOG); } catch (e) {} lbSyncWarnDot(); renderPage(pg); }
+    }
+  };
+
 KINDS.backup = {
     static: true,
     init: () => ({}),
@@ -13839,12 +14294,14 @@ KINDS.backup = {
       b.innerHTML = '<div class="tl-shslot"></div>';
     },
     unmount(pg) {},
-    refresh(pg, body) { const sl = body.querySelector('.tl-shslot'); if (sl) sl.innerHTML = shCardHtml() + drCardHtml(); },
+    refresh(pg, body) { const sl = body.querySelector('.tl-shslot'); if (sl) sl.innerHTML = shCardHtml() + drCardHtml() + lbSummaryCardHtml(); },
     act(pg, a) {
       if (a === 'shcfg') openShSheet();
       else if (a === 'drnow') { if (!sheetOn()) openShSheet(); else { try { drPush(true); } catch (e) {} } }
- else if (a === 'drrs') { try { drRestore(); } catch (e) {} }
- else if (a === 'shnow') { if (!sheetOn()) openShSheet(); else { try { shPush(true); } catch (e) {} } }
+      else if (a === 'drrs') { try { drRestore(); } catch (e) {} }
+      else if (a === 'shnow') { if (!sheetOn()) openShSheet(); else { try { shPush(true); } catch (e) {} } }
+      else if (a === 'lbopen') pushPage('localbk');
+      else if (a === 'lbnow') lbBackup(true);
     }
   };
 
@@ -14093,7 +14550,7 @@ KINDS.backup = {
   function act(a, el) {
     hap();
     switch (a) {
-      case 'subjects': case 'backup': case 'bg': case 'eximp': pushPage(a); break;
+      case 'subjects': case 'backup': case 'localbk': case 'bg': case 'eximp': pushPage(a); break;
       case 'goal': openGoal(); break;
       case 'sess': openSess(); break;
       case 'hist': go('history'); break;
