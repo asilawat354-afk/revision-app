@@ -229,6 +229,87 @@ jobs:
           sed -i '0,/^dependencies {/s//dependencies {\n    implementation "androidx.documentfile:documentfile:1.0.1"/' android/app/build.gradle
           grep -n "documentfile" android/app/build.gradle | head -3
 
+      - name: Fix Kotlin plugin for Capacitor Android plugins (e.g. @capacitor/filesystem)
+        run: |
+          python3 - << 'PY'
+          import glob, json, os, re
+
+          # Log installed Capacitor versions for visibility
+          for pkg in ['@capacitor/core', '@capacitor/android', '@capacitor/filesystem', '@capacitor/share', '@capacitor/app', '@capacitor-firebase/authentication']:
+              p = os.path.join('node_modules', pkg, 'package.json')
+              if os.path.exists(p):
+                  print(pkg, json.load(open(p)).get('version'))
+
+          # Inspect filesystem build.gradle if present
+          fs_gradle = 'node_modules/@capacitor/filesystem/android/build.gradle'
+          if os.path.exists(fs_gradle):
+              print('--- @capacitor/filesystem/android/build.gradle (first 75 lines) ---')
+              with open(fs_gradle, encoding='utf-8') as f:
+                  for idx, line in enumerate(f.readlines()[:75], 1):
+                      print(f'{idx:2d}: {line.rstrip()}')
+
+          # Detect Kotlin version if defined anywhere, else default to 2.2.0 (Gradle 8.14 + Java 21 compatible)
+          kver = None
+          for candidate in ['android/variables.gradle', 'android/build.gradle', fs_gradle]:
+              if os.path.exists(candidate):
+                  txt = open(candidate, encoding='utf-8').read()
+                  m = re.search(r"kotlin[_]?[Vv]ersion\s*=\s*['\"]([0-9]+\.[0-9]+\.[0-9]+)['\"]", txt)
+                  if not m:
+                      m = re.search(r"kotlin-gradle-plugin:([0-9]+\.[0-9]+\.[0-9]+)", txt)
+                  if m and int(m.group(1).split('.')[0]) >= 2:
+                      kver = m.group(1)
+                      break
+          if not kver:
+              kver = '2.2.0'
+          print('Selected Kotlin Gradle Plugin version:', kver)
+
+          # Patch any Capacitor plugin android/build.gradle that uses top-level `kotlin {`
+          patched_any = False
+          guard = (
+              "\nif (!project.plugins.hasPlugin('kotlin-android') && "
+              "!project.plugins.hasPlugin('org.jetbrains.kotlin.android')) {\n"
+              "    apply plugin: 'kotlin-android'\n"
+              "}\n"
+          )
+
+          for path in sorted(glob.glob('node_modules/@capacitor*/**/android/build.gradle', recursive=True)):
+              txt = open(path, encoding='utf-8').read()
+              if not re.search(r'(?m)^\s*kotlin\s*\{', txt):
+                  continue
+              if 'hasPlugin(\'kotlin-android\')' in txt:
+                  continue
+              new_txt = None
+              m_app = re.search(r"(?m)^(\s*apply\s+plugin:\s*['\"]com\.android\.library['\"].*)$", txt)
+              if m_app:
+                  pos = m_app.end()
+                  new_txt = txt[:pos] + guard + txt[pos:]
+              else:
+                  m_kot = re.search(r'(?m)^(\s*kotlin\s*\{)', txt)
+                  if m_kot:
+                      pos = m_kot.start()
+                      new_txt = txt[:pos] + guard + txt[pos:]
+              if new_txt and new_txt != txt:
+                  with open(path, 'w', encoding='utf-8') as f:
+                      f.write(new_txt)
+                  print('Patched kotlin-android guard into:', path)
+                  patched_any = True
+
+          # Ensure root android/build.gradle has kotlin-gradle-plugin on buildscript classpath
+          root_gradle = 'android/build.gradle'
+          if patched_any and os.path.exists(root_gradle):
+              rtxt = open(root_gradle, encoding='utf-8').read()
+              if 'kotlin-gradle-plugin' not in rtxt:
+                  m_agp = re.search(r"(?m)^(\s*classpath\s+['\"]com\.android\.tools\.build:gradle:[^'\"]+['\"].*)$", rtxt)
+                  if m_agp:
+                      ins = f"\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:{kver}'"
+                      rtxt = rtxt[:m_agp.end()] + ins + rtxt[m_agp.end():]
+                      with open(root_gradle, 'w', encoding='utf-8') as f:
+                          f.write(rtxt)
+                      print('Added kotlin-gradle-plugin classpath to android/build.gradle')
+                  else:
+                      print('WARNING: Could not find AGP classpath line in android/build.gradle')
+          PY
+
       - name: Use fixed debug keystore
         run: |
           test -f debug.keystore || { echo "ERROR: debug.keystore repo me nahi mili"; exit 1; }
