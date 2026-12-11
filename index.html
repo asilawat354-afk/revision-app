@@ -3919,8 +3919,60 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
 .lb-rf-row b{display:block;font-size:13.5px;font-weight:750;color:var(--text)}
 .lb-rf-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .lb-rf-row .tl-btn{min-height:36px;padding:0 14px;font-size:12.5px;flex:none}
-.sb-row .sb-bd.err{background:rgba(248,113,113,.18);color:var(--d-hard,#f87171)}
-#wsBack.has-lb-err::after{content:"";position:absolute;top:7px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--d-hard,#f87171);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+#wsBack.has-lb-err::after,#sbDots.has-lb-err::after{content:"";position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--d-hard,#f87171);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+#sbDots{position:relative}
+#sbPop{min-width:196px}
+#sbPop button{gap:10px;padding:10px 10px}
+#sbPop button .sb-lbl{flex:1;min-width:0;white-space:nowrap}
+#sbPop .sb-st{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px}
+#sbPop .sb-st svg{width:15px;height:15px;stroke-width:2.2;color:currentColor}
+#sbPop .sb-st.ok{color:#34d399}
+#sbPop .sb-st.off{color:var(--muted);opacity:.55}
+#sbPop .sb-st.err{color:var(--d-hard,#f87171)}
+#sbPop .sb-ar{margin-left:auto;width:15px;height:15px;color:var(--muted);opacity:.7;flex:none}
+#sbPop .sb-bk{padding:7px 8px 6px;font-size:12.5px;font-weight:800;color:var(--muted);gap:6px}
+#sbPop .sb-bk svg{width:16px;height:16px;color:var(--muted)}
+#sbPop .sb-fmt{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--muted);opacity:.72;white-space:nowrap;flex:none}
+#sbPop button[data-ic] svg{color:var(--ic,var(--primary))}
+
+/* ===== Sidebar Menu: Style 2 (Uniform Rows) + Compact Content-Fit Popover ===== */
+[data-theme="light"] .sb-pro,[data-theme="light"] .sb-gl{color:#fff}
+.sb-body{padding:10px 10px 18px}
+.sb-sec{font-size:10.5px;font-weight:800;letter-spacing:.7px;color:var(--muted);margin:14px 8px 5px}
+.sb-sec:first-child{margin-top:4px}
+.sb-row{min-height:42px;padding:7px 8px;gap:10px;border-radius:11px;font-size:13.5px;font-weight:650;transition:background .14s}
+.sb-row.sb-inline{cursor:default}
+.sb-row.sb-inline:active{background:transparent}
+.sb-row.open{background:var(--surface-hover)}
+.sb-row .sb-ic{width:28px;height:28px;border-radius:8px;background:var(--primary-dim);color:var(--primary);display:grid;place-items:center;flex:none}
+.sb-row .sb-ic svg{width:16px;height:16px;stroke-width:2.1}
+.sb-row .sb-nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-row .sb-bd{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface-hover);padding:3px 8px;border-radius:8px;white-space:nowrap;flex:none}
+.sb-row .sb-bd i.sb-dd{width:6px;height:6px;border-radius:50%;flex:none}
+.sb-row .sb-cv{width:15px;height:15px;stroke:var(--muted);opacity:.72;transition:transform .16s ease}
+.sb-row.open .sb-cv{transform:rotate(180deg);opacity:1}
+.sb-row .sb-nav{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;opacity:.55;flex:none}
+
+/* Compact Inline Theme Segmented Pill (Elevated Matte Thumb) */
+.sb-th-seg{display:inline-flex;align-items:center;background:var(--surface-hover);padding:2.5px;border-radius:10px;gap:2px;flex:none;border:1px solid var(--border)}
+.sb-th-seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:7.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;line-height:1.2;transition:background .15s,color .15s,box-shadow .15s;white-space:nowrap}
+.sb-th-seg button svg{width:12.5px;height:12.5px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sb-th-seg button.on{background:var(--surface-elevated);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.32),inset 0 0 0 1px rgba(255,255,255,.08)}
+[data-theme="light"] .sb-th-seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.14),0 0 0 1px rgba(15,23,42,.04)}
+
+/* Content-Fit Popover (#sbOpt) — Zero wasted empty space */
+#sbOpt{right:10px;width:max-content;min-width:146px;max-width:calc(100% - 20px);padding:5px;border-radius:13px;box-shadow:0 10px 28px rgba(0,0,0,.44)}
+[data-theme="light"] #sbOpt,[data-theme="light"] #sbPop{background:#fff;box-shadow:0 10px 28px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.06)}
+#sbOpt button{padding:8px 10px;gap:9px;font-size:13.5px;font-weight:650;border-radius:9px;white-space:nowrap}
+#sbOpt button.sel{background:var(--primary-dim);color:var(--primary)}
+#sbOpt button.sel svg:not(.ck){color:var(--primary)}
+#sbOpt button span{flex:1;white-space:nowrap}
+#sbOpt svg{width:16px;height:16px;flex:none}
+#sbOpt svg.ck{width:15px;height:15px;margin-left:10px;color:var(--primary)}
+#sbOpt i.sb-dd{width:8px;height:8px;border-radius:50%;flex:none;margin:0 4px}
+#sbPop{width:max-content;min-width:190px;max-width:calc(100% - 20px);padding:5px;border-radius:13px}
+#sbPop button{padding:9px 10px;font-size:13.5px;font-weight:650;border-radius:9px}
+#sbPop svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -4129,6 +4181,7 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
             <div style="font-size:11px; color:var(--muted);">एक साथ कई फ़ाइलें · दोहराव अपने-आप छूटेगा</div>
           </div>
           <input type="file" id="impFileIn" accept=".csv,.xlsx" multiple hidden onchange="toolsImport(this)">
+          <input type="file" id="impJsonIn" accept=".json,application/json" hidden onchange="manualJsonImport(this)">
           <button type="button" class="btn btn-accent" onclick="g('impFileIn').click()">
             <svg class="ic"><use href="#i-upload"/></svg>
             <span>फ़ाइलें चुनें</span>
@@ -4551,13 +4604,21 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <div id="sbOpt" role="menu"></div>
   <div class="sb-foot" id="sbFoot">
     <div id="sbPop" role="menu">
-      <div class="sb-ph">Google</div>
-      <button type="button" data-f="sh"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>Sheet &amp; Drive<span class="sb-st" id="sbShSt"></span></button>
-      <div class="sb-div on-only"></div>
-      <div class="sb-ph on-only">Firebase</div>
-      <button type="button" data-f="bk" class="on-only"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Backup</button>
-      <button type="button" data-f="rs" class="on-only"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Restore</button>
-      <button type="button" data-f="lo" class="out on-only"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>Logout</button>
+      <div id="sbPopMain">
+        <div class="sb-ph">Auto Backup</div>
+        <button type="button" data-f="lb"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="sb-lbl">Local Folder</span><span class="sb-st" id="sbLbSt"></span></button>
+        <button type="button" data-f="sh"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><span class="sb-lbl">Sheet &amp; Drive</span><span class="sb-st" id="sbShSt"></span></button>
+        <div class="sb-div on-only"></div>
+        <div class="sb-ph on-only">Firebase</div>
+        <button type="button" data-f="bk" class="on-only"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span class="sb-lbl">Backup</span></button>
+        <button type="button" data-f="rs" class="on-only"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span class="sb-lbl">Restore</span></button>
+        <button type="button" data-f="lo" class="out on-only"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg><span class="sb-lbl">Logout</span></button>
+        <div class="sb-div"></div>
+        <div class="sb-ph">Manual Backup</div>
+        <button type="button" data-f="ex"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span class="sb-lbl">Export</span><svg class="sb-ar" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" data-f="im"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span class="sb-lbl">Import</span><svg class="sb-ar" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div id="sbPopSub" style="display:none"></div>
     </div>
     <div class="sb-av" id="sbAv"></div>
     <div class="sb-fi"><div class="sb-fn" id="sbFn">Cloud Backup</div><div class="sb-fs" id="sbFs"><i id="sbFd"></i><span id="sbFt"></span></div></div>
@@ -4568,27 +4629,73 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
 <script id="v3sbjs">
 (function(){
 var $=function(i){return document.getElementById(i)},LS=function(k,v){try{localStorage.setItem(k,v)}catch(e){}},LG=function(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}};
-var IC={sub:'<path d="M4 5h16M4 12h16M4 19h10"/>',fd:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',ex:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',im:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',sh:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',bg:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',vw:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',cl:'<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/>',hi:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',sy:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'};
-var sv=function(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'},CV='<svg class="sb-cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
-function row(a,ic,nm,bd,opt,err){return '<button type="button" class="sb-row" '+(opt?'data-opt="'+opt+'"':'data-a="'+a+'"')+'><span class="sb-ic">'+sv(ic)+'</span><span class="sb-nm">'+nm+'</span>'+(bd?'<span class="sb-bd'+(err?' err':'')+'">'+bd+'</span>':'')+(opt?CV:'')+'</button>';}
-function seg(id,arr,cur){return '<div class="sb-seg" id="'+id+'">'+arr.map(function(a){return '<button type="button" data-v="'+a[0]+'" class="'+(a[0]===cur?'on':'')+'">'+a[1]+'</button>'}).join('')+'</div>';}
-function vwList(){return WS_VIEWS.map(function(v){return [v.key,v.label.replace(' View','')]})}
-function vwLabel(){var k=LG('ru_ws_default_view','list'),f=vwList().filter(function(x){return x[0]===k})[0];return f?f[1]:'List'}
-function build(){
- var th=document.documentElement.getAttribute('data-theme')||'dark',md=LG('ru_def_mode','revision'),df=LG('ru_def_diff','Medium');
- var subs=0;try{subs=Object.keys(masterData||{}).length}catch(e){}
- var shOn=false;try{shOn=window.__tl&&window.__tl.sheetOn()}catch(e){}
- var bgv=document.documentElement.getAttribute('data-bg')||'1',cd=document.documentElement.getAttribute('data-card')||'1';
- $('sbBody').innerHTML='<div class="sb-sec">Quick Controls</div>'
- +'<div class="sb-ctl"><span>Theme</span>'+seg('sbTh',[['dark','Dark'],['light','Light']],th)+'</div>'
- +'<div class="sb-ctl"><span>Default Study Mode</span>'+seg('sbMd',[['revision','Revision'],['first_study','New']],md==='revision'?'revision':'first_study')+'</div>'
- +'<div class="sb-ctl"><span>Default Difficulty</span>'+seg('sbDf',[['Easy','Clear'],['Medium','Practice'],['Hard','दोहराना']],df)+'</div>'
- +row('','vw','Default View Mode',vwLabel(),'view')
- +'<div class="sb-sec">Tools</div>'
- +row('syllabus','sy','Syllabus',subs+' विषय')
- +(function(){var b='',er=false;try{if(window.lbSbInfo){var x=window.lbSbInfo();b=x.badge;er=x.err}}catch(e){}return row('localbk','fd','Local Auto-Backup',b,'',er)})()
- +row('','im','Import','','import')+row('','ex','Export','','export')+row('bg','bg','Background &amp; Cards','BG '+bgv+' · Card '+cd);
+var IC={
+ sub:'<path d="M4 5h16M4 12h16M4 19h10"/>',
+ fd:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ ex:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+ im:'<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+ sh:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+ bg:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/>',
+ vw:'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+ cl:'<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.8 4.8 0 0 1 0 9.5z"/>',
+ hi:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ sy:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
+ mn:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+ sn:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ md:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+ nw:'<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/>',
+ df:'<path d="M4 20h4v-6H4zM10 20h4V10h-4zM16 20h4V4h-4z"/>'
+};
+var sv=function(k){return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'};
+var CV='<svg class="sb-cv" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+var NV='<svg class="sb-nav" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+
+function row(a,ic,nm,bd,opt){
+ return '<button type="button" class="sb-row" '+(opt?'data-opt="'+opt+'"':'data-a="'+a+'"')+'>'
+  +'<span class="sb-ic">'+sv(ic)+'</span>'
+  +'<span class="sb-nm">'+nm+'</span>'
+  +(bd?'<span class="sb-bd">'+bd+'</span>':'')
+  +(opt?CV:NV)+'</button>';
 }
+function vwList(){
+ return WS_VIEWS.map(function(v){return [v.key,v.label.replace(' View',''),v.icon]});
+}
+function vwLabel(){
+ var k=LG('ru_ws_default_view','list'),f=vwList().filter(function(x){return x[0]===k})[0];
+ return f?f[1]:'List';
+}
+function modeLabel(v){return v==='first_study'?'New':'Revision'}
+var DIFF_META={Easy:['Clear','#34d399'],Medium:['Practice','#fbbf24'],Hard:['Relearn','#f87171']};
+function diffBadge(v){
+ var d=DIFF_META[v]||DIFF_META.Medium;
+ return '<i class="sb-dd" style="background:'+d[1]+'"></i><span>'+d[0]+'</span>';
+}
+
+function build(){
+ var th=document.documentElement.getAttribute('data-theme')||'dark';
+ var md=LG('ru_def_mode','revision')==='first_study'?'first_study':'revision';
+ var df=LG('ru_def_diff','Medium');if(!DIFF_META[df])df='Medium';
+ var subs=0;try{subs=Object.keys(masterData||{}).length}catch(e){}
+ var bgv=document.documentElement.getAttribute('data-bg')||'1',cd=document.documentElement.getAttribute('data-card')||'1';
+
+ var thRow='<div class="sb-row sb-inline">'
+  +'<span class="sb-ic" id="sbThIc">'+sv(th==='light'?'sn':'mn')+'</span>'
+  +'<span class="sb-nm">Theme</span>'
+  +'<div class="sb-th-seg" id="sbTh">'
+  +'<button type="button" data-v="dark" class="'+(th!=='light'?'on':'')+'">'+sv('mn')+'<span>Dark</span></button>'
+  +'<button type="button" data-v="light" class="'+(th==='light'?'on':'')+'">'+sv('sn')+'<span>Light</span></button>'
+  +'</div></div>';
+
+ $('sbBody').innerHTML='<div class="sb-sec">Quick Controls</div>'
+  +thRow
+  +row('','md','Study Mode',modeLabel(md),'mode')
+  +row('','df','Difficulty',diffBadge(df),'diff')
+  +row('','vw','View Mode',vwLabel(),'view')
+  +'<div class="sb-sec">Tools</div>'
+  +row('syllabus','sy','Syllabus',subs+' विषय')
+  +row('bg','bg','Background &amp; Cards','BG '+bgv+' · Card '+cd);
+}
+
 function fbSync(){
  var t=$('fbTitle'),st=$('fbStatus'),d=$('fbDot'),av=$('fbAvatar'),ac=$('fbActions'),lb=$('fbLoginBtn');if(!t||!$('sbFn'))return;
  var on=!!ac&&ac.style.display!=='none',canLogin=!!lb&&lb.style.display!=='none';
@@ -4597,13 +4704,69 @@ function fbSync(){
  $('sbFt').textContent=on?(st?st.textContent:''):'लॉगिन नहीं है';
  $('sbFd').className=on&&d&&/(^|\s)ok(\s|$)/.test(d.className)?'ok':'';
  $('sbLogin').style.display=(!on&&canLogin)?'':'none';
- var shOn=false;try{shOn=window.__tl&&window.__tl.sheetOn()}catch(e){}
- $('sbShSt').textContent=shOn?'Connected':'';
+ var ST_IC={
+  ok:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg>',
+  off:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6.5 17.5l11-11"/></svg>',
+  err:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><circle cx="12" cy="16" r="0.9" fill="currentColor" stroke="none"/></svg>'
+ };
+ function setSt(id,mode,lbl){var e=$(id);if(!e)return;e.className='sb-st '+mode;e.innerHTML=ST_IC[mode];e.setAttribute('aria-label',lbl);e.title=lbl}
+ var shOn=false,shErr=false;try{shOn=window.__tl&&window.__tl.sheetOn()}catch(e){}
+ try{var sd=$('shDot');if(shOn&&((sd&&sd.classList.contains('err'))||(typeof drSt!=='undefined'&&drSt&&drSt.kind==='err')))shErr=true}catch(e){}
+ setSt('sbShSt',!shOn?'off':shErr?'err':'ok',!shOn?'Not connected':shErr?'Error':'Connected');
+ var lbMode='off',lbLbl='Off';try{if(window.lbCfg){var lc=lbCfg();if(lc.on){if(window.lbBad&&lbBad()){lbMode='err';lbLbl='Error'}else{lbMode='ok';lbLbl='Active'}}}}catch(e){}
+ setSt('sbLbSt',lbMode,lbLbl);
+ var dt=$('sbDots');if(dt)dt.classList.toggle('has-lb-err',lbMode==='err');
  document.querySelectorAll('#sbPop .on-only').forEach(function(x){x.style.display=on?'':'none'});
  $('sbAv').innerHTML=(on&&av&&av.src&&av.style.display!=='none')?'<img alt="" referrerpolicy="no-referrer" src="'+av.src+'">':'<svg viewBox="0 0 24 24">'+IC.cl+'</svg>';
 }
-function popClose(){var p=$('sbPop');if(p)p.classList.remove('on')}
-function optClose(){var o=$('sbOpt');o.classList.remove('on');o.dataset.for=''}
+
+var IC2={
+ js:'<path d="M8 4a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2"/><path d="M16 4a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2"/>',
+ xl:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+ cs:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ sh:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+ cp:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+ ar:'<svg class="sb-ar" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'
+};
+function popReset(){var m=$('sbPopMain'),s=$('sbPopSub');if(m)m.style.display='';if(s){s.style.display='none';s.innerHTML=''}}
+function popClose(){var p=$('sbPop');if(p)p.classList.remove('on');popReset()}
+function popShowSub(mode){
+ var m=$('sbPopMain'),s=$('sbPopSub');if(!m||!s)return;
+ var isEx=mode==='export',ttl=isEx?'Export':'Import';
+ var h='<button type="button" class="sb-bk" data-f="pback"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>'+ttl+'</span></button><div class="sb-div"></div>';
+ if(isEx){
+  h+='<button type="button" data-f="exsc" data-sc="full"><svg viewBox="0 0 24 24">'+IC2.js+'</svg><span class="sb-lbl">Full (.json)</span>'+IC2.ar+'</button>'
+   +'<button type="button" data-f="exsc" data-sc="hist"><svg viewBox="0 0 24 24">'+IC.hi+'</svg><span class="sb-lbl">History</span>'+IC2.ar+'</button>'
+   +'<button type="button" data-f="exsc" data-sc="syl"><svg viewBox="0 0 24 24">'+IC.sy+'</svg><span class="sb-lbl">Syllabus</span>'+IC2.ar+'</button>';
+ }else{
+  h+='<button type="button" data-f="imgo" data-sc="full"><svg viewBox="0 0 24 24">'+IC2.js+'</svg><span class="sb-lbl">Full</span><span class="sb-fmt">.json</span></button>'
+   +'<button type="button" data-f="imgo" data-sc="hist"><svg viewBox="0 0 24 24">'+IC.hi+'</svg><span class="sb-lbl">History</span><span class="sb-fmt">.csv/.xlsx</span></button>'
+   +'<button type="button" data-f="imgo" data-sc="syl"><svg viewBox="0 0 24 24">'+IC.sy+'</svg><span class="sb-lbl">Syllabus</span><span class="sb-fmt">.csv/.xlsx</span></button>';
+ }
+ s.innerHTML=h;m.style.display='none';s.style.display='';
+}
+function popShowExpFmt(sc){
+ var s=$('sbPopSub');if(!s)return;
+ var ttl=sc==='full'?'Full (.json)':(sc==='syl'?'Syllabus':'History');
+ var h='<button type="button" class="sb-bk" data-f="pback2"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg><span>'+ttl+'</span></button><div class="sb-div"></div>';
+ if(sc==='full'){
+  h+='<button type="button" data-f="exgo" data-sc="full" data-fmt="save" data-ic="1" style="--ic:#34d399"><svg viewBox="0 0 24 24">'+IC2.js+'</svg><span class="sb-lbl">Save .json</span></button>'
+   +'<button type="button" data-f="exgo" data-sc="full" data-fmt="share" data-ic="1" style="--ic:#a78bfa"><svg viewBox="0 0 24 24">'+IC2.sh+'</svg><span class="sb-lbl">Share .json</span></button>';
+ }else{
+  h+='<button type="button" data-f="exgo" data-sc="'+sc+'" data-fmt="xlsx" data-ic="1" style="--ic:#34d399"><svg viewBox="0 0 24 24">'+IC2.xl+'</svg><span class="sb-lbl">Excel</span><span class="sb-fmt">.xlsx</span></button>'
+   +'<button type="button" data-f="exgo" data-sc="'+sc+'" data-fmt="csv" data-ic="1" style="--ic:#38bdf8"><svg viewBox="0 0 24 24">'+IC2.cs+'</svg><span class="sb-lbl">CSV</span><span class="sb-fmt">.csv</span></button>'
+   +'<button type="button" data-f="exgo" data-sc="'+sc+'" data-fmt="share" data-ic="1" style="--ic:#a78bfa"><svg viewBox="0 0 24 24">'+IC2.sh+'</svg><span class="sb-lbl">Share</span></button>'
+   +'<button type="button" data-f="exgo" data-sc="'+sc+'" data-fmt="copy" data-ic="1" style="--ic:#fbbf24"><svg viewBox="0 0 24 24">'+IC2.cp+'</svg><span class="sb-lbl">Copy</span></button>';
+ }
+ s.innerHTML=h;
+}
+
+function optClose(){
+ var o=$('sbOpt');if(o){o.classList.remove('on');o.dataset.for=''}
+ document.querySelectorAll('#sbBody .sb-row.open').forEach(function(r){r.classList.remove('open')});
+}
+
+window.__sbSync=fbSync;
 var mo=new MutationObserver(fbSync),mi=setInterval(function(){var b=$('fbBox');if(b){mo.observe(b,{subtree:true,childList:true,attributes:true,characterData:true});clearInterval(mi);fbSync();}},400);
 window.sbOpen=function(){
  if(window.__sbIsOpen())return;
@@ -4614,35 +4777,87 @@ window.sbOpen=function(){
 };
 window.sbClose=function(){popClose();optClose();var sb=$('appSidebar');sb.style.transition=sb.style.transform='';$('appSbScrim').style.opacity='';document.body.classList.remove('sb-open');sb.setAttribute('aria-hidden','true');};
 window.__sbIsOpen=function(){return document.body.classList.contains('sb-open')};
+
 function showOpt(anchor,key,items,cur){
- var o=$('sbOpt');if(o.classList.contains('on')&&o.dataset.for===key){optClose();return}
- o.innerHTML=items.map(function(it){return '<button type="button" data-v="'+it[0]+'">'+(it[2]?'<svg viewBox="0 0 24 24">'+it[2]+'</svg>':'')+'<span>'+it[1]+'</span>'+(it[0]===cur?'<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</button>'}).join('');
- o.dataset.for=key;var a=$('appSidebar').getBoundingClientRect(),r=anchor.getBoundingClientRect(),top=r.bottom-a.top+4;
- if(top+o.offsetHeight>a.height-90)top=Math.max(8,r.top-a.top-o.offsetHeight-4);
- o.style.top=top+'px';o.classList.add('on');
+ var o=$('sbOpt');
+ if(o.classList.contains('on')&&o.dataset.for===key){optClose();return}
+ optClose();popClose();
+ o.innerHTML=items.map(function(it){
+  var lead='';
+  if(it[3]){lead='<i class="sb-dd" style="background:'+it[3]+'"></i>';}
+  else if(it[2]){lead=it[2].indexOf('<svg')===0?it[2]:'<svg viewBox="0 0 24 24">'+it[2]+'</svg>';}
+  var isSel=it[0]===cur;
+  return '<button type="button" data-v="'+it[0]+'" class="'+(isSel?'sel':'')+'">'+lead+'<span>'+it[1]+'</span>'+(isSel?'<svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</button>';
+ }).join('');
+ o.dataset.for=key;
+ anchor.classList.add('open');
+ var a=$('appSidebar').getBoundingClientRect(),r=anchor.getBoundingClientRect(),top=r.bottom-a.top+4;
+ var h=o.offsetHeight||160;
+ if(top+h>a.height-82)top=Math.max(8,r.top-a.top-h-4);
+ o.style.top=top+'px';
+ o.classList.add('on');
+ try{haptic('light')}catch(e){}
 }
+
 $('sbBody').addEventListener('click',function(e){
- var b=e.target.closest('button');if(!b)return;var p=b.parentNode,v=b.dataset.v,a=b.dataset.a,op=b.dataset.opt;
+ var b=e.target.closest('button');if(!b)return;
+ var p=b.parentNode,v=b.dataset.v,a=b.dataset.a,op=b.dataset.opt;
+ if(p&&p.id==='sbTh'){
+  if(v!==(document.documentElement.getAttribute('data-theme')||'dark'))toggleTheme();
+  p.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+  var ic=$('sbThIc');if(ic)ic.innerHTML=sv(v==='light'?'sn':'mn');
+  try{haptic('light')}catch(x){}
+  return;
+ }
  if(op){
   if(op==='view')showOpt(b,'view',vwList(),LG('ru_ws_default_view','list'));
-  else showOpt(b,op,[['hist','History',IC.hi],['syl','Syllabus',IC.sy]],'');
-  return;}
- if(p.id==='sbTh'){if(v!==(document.documentElement.getAttribute('data-theme')||'dark'))toggleTheme();p.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});return;}
- if(p.id==='sbMd'){LS('ru_def_mode',v);try{if(!state.run&&!(state.elapsed>0))setMode(v)}catch(x){}}
- else if(p.id==='sbDf'){LS('ru_def_diff',v);try{setDiff(v)}catch(x){}}
- else if(a){sbClose();setTimeout(function(){window.__tl&&window.__tl.act(a==='syllabus'?'subjects':a,b)},200);return;}
- else return;
- p.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});try{haptic('light')}catch(x){}
+  else if(op==='mode')showOpt(b,'mode',[['revision','Revision',IC.md],['first_study','New',IC.nw]],LG('ru_def_mode','revision')==='first_study'?'first_study':'revision');
+  else if(op==='diff')showOpt(b,'diff',[['Easy','Clear','',DIFF_META.Easy[1]],['Medium','Practice','',DIFF_META.Medium[1]],['Hard','Relearn','',DIFF_META.Hard[1]]],LG('ru_def_diff','Medium'));
+  return;
+ }
+ if(a){sbClose();setTimeout(function(){window.__tl&&window.__tl.act(a==='syllabus'?'subjects':a,b)},200);}
 });
+
 $('sbOpt').addEventListener('click',function(e){
- var b=e.target.closest('button');if(!b)return;var k=$('sbOpt').dataset.for,v=b.dataset.v;optClose();
- if(k==='view'){LS('ru_ws_default_view',v);try{wsDefKey=v;wsViewIdx=Math.max(0,WS_VIEWS.findIndex(function(m){return m.key===v}));wsRender();}catch(x){}
-  var bd=document.querySelector('[data-opt=view] .sb-bd');if(bd)bd.textContent=vwLabel();try{haptic('light')}catch(x){}}
- else{sbClose();setTimeout(function(){window.__tl&&window.__tl.openEx(k,v)},200);}
+ var b=e.target.closest('button');if(!b)return;
+ var k=$('sbOpt').dataset.for,v=b.dataset.v;optClose();
+ if(k==='view'){
+  LS('ru_ws_default_view',v);
+  try{wsDefKey=v;wsViewIdx=Math.max(0,WS_VIEWS.findIndex(function(m){return m.key===v}));wsRender();}catch(x){}
+  var bd=document.querySelector('[data-opt=view] .sb-bd');if(bd)bd.textContent=vwLabel();
+ }else if(k==='mode'){
+  LS('ru_def_mode',v);
+  try{if(!state.run&&!(state.elapsed>0))setMode(v)}catch(x){}
+  var bd2=document.querySelector('[data-opt=mode] .sb-bd');if(bd2)bd2.textContent=modeLabel(v);
+ }else if(k==='diff'){
+  LS('ru_def_diff',v);
+  try{setDiff(v)}catch(x){}
+  var bd3=document.querySelector('[data-opt=diff] .sb-bd');if(bd3)bd3.innerHTML=diffBadge(v);
+ }
+ try{haptic('light')}catch(x){}
 });
-$('sbDots').addEventListener('click',function(e){e.stopPropagation();optClose();$('sbPop').classList.toggle('on')});
-$('sbPop').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var f=b.dataset.f;popClose();
- if(f==='bk'){try{fbBackup()}catch(x){}}else if(f==='sh'){sbClose();setTimeout(function(){window.__tl&&window.__tl.act('backup')},200);}else{sbClose();setTimeout(function(){try{f==='rs'?fbRestore():fbLogout()}catch(x){}},200);}});
+
+$('sbDots').addEventListener('click',function(e){e.stopPropagation();optClose();var p=$('sbPop');if(p.classList.contains('on')){popClose()}else{popReset();fbSync();p.classList.add('on')}});
+$('sbPop').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var f=b.dataset.f;
+ if(f==='ex'||f==='im'){e.stopPropagation();popShowSub(f==='ex'?'export':'import');try{haptic('light')}catch(x){}return;}
+ if(f==='exsc'){e.stopPropagation();popShowExpFmt(b.dataset.sc);try{haptic('light')}catch(x){}return;}
+ if(f==='pback'){e.stopPropagation();popReset();try{haptic('light')}catch(x){}return;}
+ if(f==='pback2'){e.stopPropagation();popShowSub('export');try{haptic('light')}catch(x){}return;}
+ popClose();
+ if(f==='exgo'){
+  var sc=b.dataset.sc,fmt=b.dataset.fmt;sbClose();
+  try{if(sc==='full'){manualJsonExport(fmt)}else{setBakScope(sc);toolsExport(fmt)}}catch(x){}
+ }else if(f==='imgo'){
+  var sc2=b.dataset.sc;sbClose();
+  try{
+   if(sc2==='full'){var jf=$('impJsonIn');if(jf)jf.click();}
+   else{setBakScope(sc2);var cf=$('impFileIn');if(cf)cf.click();}
+  }catch(x){}
+ }
+ else if(f==='bk'){try{fbBackup()}catch(x){}}
+ else if(f==='lb'){sbClose();setTimeout(function(){window.__tl&&window.__tl.act('localbk')},200);}
+ else if(f==='sh'){sbClose();setTimeout(function(){window.__tl&&window.__tl.act('backup')},200);}
+ else{sbClose();setTimeout(function(){try{f==='rs'?fbRestore():fbLogout()}catch(x){}},200);}});
 $('appSidebar').addEventListener('click',function(e){if(!e.target.closest('#sbOpt,[data-opt]'))optClose();if(!e.target.closest('#sbPop,#sbDots'))popClose();},true);
 /* उँगली के साथ खिसकने वाला close-swipe: सिर्फ़ साफ़ बाईं ओर के इशारे पर */
 var dr=null,sb=$('appSidebar'),sc=$('appSbScrim'),EA='transform .24s cubic-bezier(.22,1,.36,1)';
@@ -10026,7 +10241,7 @@ function shCfg() {
   try { u = localStorage.getItem(SH_URL) || ''; k = localStorage.getItem(SH_KEY) || ''; } catch (e) {}
   return { url: u, key: k };
 }
-function shState(kind, text) { cxState('shDot', 'shStatus', kind, text); if (window.tlRender) tlRender(); }
+function shState(kind, text) { cxState('shDot', 'shStatus', kind, text); if (window.tlRender) tlRender(); if (window.__sbSync) window.__sbSync(); }
 function shUI() {
   const c = shCfg();
   const u = g('shUrl'), k = g('shKey');
@@ -10119,7 +10334,7 @@ async function shPush(manual) {
 }
 /* Drive: Sheet से अलग भेजा जाता है। एक में गड़बड़ हो तो दूसरा चलता रहता है। */
 let drTimer = null, drBusy = false, drLastHash = null, drSt = null;
-function drState(kind, text) { drSt = { kind: kind, text: text }; if (window.tlRender) tlRender(); }
+function drState(kind, text) { drSt = { kind: kind, text: text }; if (window.tlRender) tlRender(); if (window.__sbSync) window.__sbSync(); }
 async function drPush(manual) {
   const c = shCfg();
   if (!c.url) { if (manual) showIsland('पहले Sheet का Web app URL जोड़ें', 'warning'); return; }
@@ -10273,8 +10488,12 @@ function lbPreInfo() {
 }
 function lbSyncWarnDot() {
   try {
+    const err = lbBad();
     const btn = document.getElementById('wsBack');
-    if (btn) btn.classList.toggle('has-lb-err', lbBad());
+    if (btn) btn.classList.toggle('has-lb-err', err);
+    const dt = document.getElementById('sbDots');
+    if (dt) dt.classList.toggle('has-lb-err', err);
+    if (window.__sbSync) window.__sbSync();
   } catch (e) {}
   try { if (window.tlRender) tlRender(); } catch (e) {}
 }
@@ -10518,6 +10737,77 @@ function lbUndoRestore() {
     goUndo();
   }
 }
+/* ===== Manual Full Backup (.json) Export & Import ===== */
+async function manualJsonExport(kind) {
+  try {
+    const payload = shDrive();
+    const jsonStr = JSON.stringify(payload);
+    let recCount = 0;
+    try { recCount = JSON.parse(payload.keys.ru_local_history || '[]').length; } catch (e) {}
+    const name = 'revuniv_manual_' + lbTs() + '_' + recCount + 'r.json';
+    const kb = Math.max(1, Math.round(jsonStr.length / 1024));
+    const C = window.Capacitor, P = C && C.Plugins;
+
+    if (kind === 'share') {
+      if (lbIsNative() && P && P.Filesystem && P.Share) {
+        try {
+          const r = await P.Filesystem.writeFile({ path: name, data: jsonStr, directory: 'CACHE', encoding: 'utf8' });
+          await P.Share.share({ title: 'Revision Universe Backup', url: r.uri, dialogTitle: 'JSON बैकअप शेयर / सेव करें' });
+          showIsland('JSON बैकअप शेयर किया गया (' + kb + ' KB)');
+          return;
+        } catch (e) {
+          const s = String((e && e.message) || e || '');
+          if (/cancel/i.test(s)) return showIsland('शेयर रद्द हुआ', 'warning');
+          return showIsland('शेयर नहीं हो सका: ' + s, 'error');
+        }
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ files: [new File([jsonStr], name, { type: 'application/json' })], title: 'Revision Universe Backup' });
+          showIsland('JSON बैकअप शेयर किया गया (' + kb + ' KB)');
+          return;
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      kind = 'save';
+    }
+
+    if (kind === 'save') {
+      if (lbIsNative() && P && P.Filesystem) {
+        for (const dir of ['DOCUMENTS', 'EXTERNAL']) {
+          try {
+            await P.Filesystem.writeFile({ path: 'RevisionUniverse/' + name, data: jsonStr, directory: dir, encoding: 'utf8', recursive: true });
+            showIsland((dir === 'DOCUMENTS' ? 'Documents/RevisionUniverse' : 'ऐप-फ़ोल्डर') + ' में सेव हुआ: ' + name);
+            return;
+          } catch (e) {}
+        }
+        showIsland('फ़ोन में सेव नहीं हो सका — Share विकल्प आज़माएँ', 'error');
+        return;
+      }
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showIsland('JSON बैकअप डाउनलोड हुआ (' + kb + ' KB)');
+    }
+  } catch (e) {
+    showIsland('JSON एक्सपोर्ट नहीं हो सका: ' + ((e && e.message) || e), 'error');
+  }
+}
+
+async function manualJsonImport(input) {
+  const f = input && input.files && input.files[0];
+  if (input) input.value = '';
+  if (!f) return;
+  try {
+    const txt = await f.text();
+    lbApplyRestoreText(txt, f.name);
+  } catch (e) {
+    showIsland((e && e.message) || 'अमान्य JSON बैकअप फ़ाइल', 'error');
+  }
+}
+
 
 /* हर बदलाव पर अपने-आप बैकअप */
 (function () {
@@ -14159,19 +14449,51 @@ html.tl-kb .bbw{transform:translateY(105%)!important;pointer-events:none}
     try { new MutationObserver(() => { const t = (ir.textContent || '').trim(); if (IMP_IDLE(t)) return; impReport = t; impBusy = false; clearTimeout(impBusyT); const pg = pages.find(p => p.kind === 'eximp'); if (pg) renderPage(pg); }).observe(ir, { childList: true, characterData: true, subtree: true }); } catch (e) {}
   })();
   KINDS.eximp = {
-    init: p => ({ mode: (p && p.mode) || 'export' }),
-    head(pg) { const syl = uSt.bakScope === 'syl', n = sylNums(); let ln = 0; try { ln = getLogs().length; } catch (e) {} return { title: (pg.st.mode === 'import' ? 'Import ' : 'Export ') + (syl ? 'Syllabus' : 'History'), sub: syl ? n.s + ' विषय · ' + n.l + ' लेक्चर' : ln + ' सेशन' }; },
+    init: p => ({ mode: (p && p.mode) || 'export', scope: (p && p.scope) || 'full' }),
+    head(pg) {
+      const sc = pg.st.scope || 'full', imp = pg.st.mode === 'import', n = sylNums();
+      let ln = 0; try { ln = getLogs().length; } catch (e) {}
+      const nm = sc === 'full' ? 'Full Backup' : (sc === 'syl' ? 'Syllabus' : 'History');
+      const sub = sc === 'full' ? (ln + ' सेशन · ' + n.s + ' विषय · नोट्स') : (sc === 'syl' ? (n.s + ' विषय · ' + n.l + ' लेक्चर') : (ln + ' सेशन'));
+      return { title: (imp ? 'Import ' : 'Export ') + nm, sub: sub };
+    },
     body(pg) {
-      const syl = uSt.bakScope === 'syl', n = sylNums(); let ln = 0; try { ln = getLogs().length; } catch (e) {}
-      const I2 = { hist: P('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), syl: P('<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>'), xl: P('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'), csv: P('<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'), sh: P('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'), cp: P('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>') };
+      const sc = pg.st.scope || 'full', imp = pg.st.mode === 'import';
+      const I2 = {
+        js: P('<path d="M8 4a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2"/><path d="M16 4a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2"/>'),
+        xl: P('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>'),
+        csv: P('<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'),
+        sh: P('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'),
+        cp: P('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>')
+      };
+
+      if (sc === 'full') {
+        if (imp) {
+          const pre = lbPreInfo();
+          const undoHtml = pre
+            ? '<div class="tl-card"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#fbbf24">' + IC.restore + '</span><div class="tl-li-t"><b>पिछली हालत सुरक्षित है</b><span class="tl-st">' + esc(lbRelTime(pre.t)) + ' की कॉपी</span></div></div><button type="button" class="tl-btn tl-wide" data-a="lbundo">' + IC.restore + '<span>पहले की हालत वापस लाएँ (Undo)</span></button></div>'
+            : '';
+          return '<div class="tl-drop" role="button" tabindex="0" data-a="impjson"><span class="tl-drop-ic">' + IC.fileup + '</span><b>JSON बैकअप फ़ाइल चुनें</b><span class="tl-fmts"><i>JSON</i></span></div>' +
+            '<p class="lb-desc" style="margin:0 4px 14px">Manual Export, Local Folder या Google Drive से ली गई .json फ़ाइल चुनकर पूरा ऐप वापस लाएँ।</p>' +
+            undoHtml;
+        }
+        return '<div class="tl-tiles2">' +
+          '<button type="button" class="tl-xt" data-a="xpjson" data-f="save" style="--ac:#34d399"><span class="tl-ib">' + I2.js + '</span><b>Save .json</b><span class="s">फ़ोन में सेव</span></button>' +
+          '<button type="button" class="tl-xt" data-a="xpjson" data-f="share" style="--ac:#a78bfa"><span class="tl-ib">' + I2.sh + '</span><b>Share .json</b><span class="s">अन्य ऐप / Drive</span></button>' +
+        '</div>' +
+        '<p class="lb-desc" style="margin:0 4px">हिस्ट्री, सिलेबस, नोट्स, गोल, थीम और सभी सेटिंग्स एक ही <b>.json</b> फ़ाइल में सुरक्षित होती हैं।</p>';
+      }
+
       const X = [['xlsx', 'Excel', '', I2.xl, '#34d399'], ['csv', 'CSV', '', I2.csv, '#38bdf8'], ['share', 'Share', '', I2.sh, '#a78bfa'], ['copy', 'Copy', '', I2.cp, '#fbbf24']];
-      const imp = pg.st.mode === 'import';
-      return (imp ? '<div class="tl-drop' + (impBusy ? ' busy' : '') + '" role="button" tabindex="0" data-a="imp"><span class="tl-drop-ic">' + (impBusy ? IC.loader.replace('class="tl-i"', 'class="tl-i tl-spin"') : IC.fileup) + '</span><b>' + (impBusy ? 'Importing…' : 'फ़ाइलें चुनें') + '</b><span class="tl-fmts"><i>CSV</i><i>XLSX</i></span></div>' +
-        (impReport ? '<div class="tl-report">' + IC.circlecheck + '<span>' + esc(impReport) + '</span><button type="button" class="tl-rep-x" data-a="repx" aria-label="Dismiss">' + IC.x + '</button></div>' : '') : '') +
-        (imp ? '' : '<div class="tl-tiles2">' + X.map(x => '<button type="button" class="tl-xt" data-a="xp" data-f="' + x[0] + '" style="--ac:' + x[4] + '"><span class="tl-ib">' + x[3] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>');
+      return imp
+        ? '<div class="tl-drop' + (impBusy ? ' busy' : '') + '" role="button" tabindex="0" data-a="imp"><span class="tl-drop-ic">' + (impBusy ? IC.loader.replace('class="tl-i"', 'class="tl-i tl-spin"') : IC.fileup) + '</span><b>' + (impBusy ? 'Importing…' : 'फ़ाइलें चुनें') + '</b><span class="tl-fmts"><i>CSV</i><i>XLSX</i></span></div>' +
+          (impReport ? '<div class="tl-report">' + IC.circlecheck + '<span>' + esc(impReport) + '</span><button type="button" class="tl-rep-x" data-a="repx" aria-label="Dismiss">' + IC.x + '</button></div>' : '')
+        : '<div class="tl-tiles2">' + X.map(x => '<button type="button" class="tl-xt" data-a="xp" data-f="' + x[0] + '" style="--ac:' + x[4] + '"><span class="tl-ib">' + x[3] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
     },
     act(pg, a, el) {
-      if (a === 'sc') { try { setBakScope(el.dataset.sc); } catch (e) {} renderPage(pg); }
+      if (a === 'impjson') { const f = $('impJsonIn'); if (f) f.click(); }
+      else if (a === 'xpjson') { manualJsonExport(el.dataset.f || 'save'); }
+      else if (a === 'lbundo') { lbUndoRestore(); }
       else if (a === 'imp') { const f = $('impFileIn'); if (f) f.click(); }
       else if (a === 'xp') { try { toolsExport(el.dataset.f); } catch (e) {} }
       else if (a === 'repx') { impReport = ''; renderPage(pg); }
@@ -14195,13 +14517,6 @@ html.tl-kb .bbw{transform:translateY(105%)!important;pointer-events:none}
   return '<div class="tl-card tl-shc"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#60a5fa">' + IC.cloud + '</span><div class="tl-li-t"><b>Google Drive Backup</b><span class="tl-st"><i class="cx-dot ' + (bad ? 'err' : (on && last ? 'ok' : 'off')) + '"></i>' + esc(st) + '</span></div></div>' +
     '<div class="tl-btns"><button type="button" class="tl-btn pri" data-a="drnow"' + (on ? '' : ' disabled') + '>' + IC.sync + '<span>Backup Now</span></button><button type="button" class="tl-btn" data-a="drrs"' + (on ? '' : ' disabled') + '>' + IC.fileup + '<span>Restore</span></button></div></div>';
 }
-  function lbSummaryCardHtml() {
-    const c = lbCfg(), logs = lbLogs(), lastOk = logs.find(x => x.ok), bad = lbBad();
-    const loc = (c.fn || c.fn2) ? [c.fn, c.fn2].filter(Boolean).join(' + ') : 'डिफ़ॉल्ट (Documents/RevisionUniverse)';
-    const st = !c.on ? 'बंद है' : bad ? ('दिक्कत: ' + (logs[0].m || 'सेव नहीं हुआ')) : (lastOk ? ('आख़िरी सेव ' + lbRelTime(lastOk.t) + ' · ' + lastOk.r + ' रिकॉर्ड') : 'चालू · ' + loc);
-    return '<div class="tl-card tl-shc"><div class="tl-shc-h"><span class="tl-ib" style="--ac:#38bdf8">' + IC.folder + '</span><div class="tl-li-t"><b>Local Folder Auto-Backup</b><span class="tl-st"><i class="cx-dot ' + (bad ? 'err' : (c.on ? 'ok' : 'off')) + '"></i>' + esc(st) + '</span></div></div>' +
-      '<div class="tl-btns"><button type="button" class="tl-btn" data-a="lbopen">' + IC.settings + '<span>फ़ोल्डर सेटिंग्स</span></button><button type="button" class="tl-btn pri" data-a="lbnow"' + (c.on ? '' : ' disabled') + '>' + IC.sync + '<span>अभी बैकअप</span></button></div></div>';
-  }
   let lbRestList = [];
   async function openLbRestoreSheet(src, title) {
     try {
@@ -14294,14 +14609,12 @@ KINDS.backup = {
       b.innerHTML = '<div class="tl-shslot"></div>';
     },
     unmount(pg) {},
-    refresh(pg, body) { const sl = body.querySelector('.tl-shslot'); if (sl) sl.innerHTML = shCardHtml() + drCardHtml() + lbSummaryCardHtml(); },
+    refresh(pg, body) { const sl = body.querySelector('.tl-shslot'); if (sl) sl.innerHTML = shCardHtml() + drCardHtml(); },
     act(pg, a) {
       if (a === 'shcfg') openShSheet();
       else if (a === 'drnow') { if (!sheetOn()) openShSheet(); else { try { drPush(true); } catch (e) {} } }
       else if (a === 'drrs') { try { drRestore(); } catch (e) {} }
       else if (a === 'shnow') { if (!sheetOn()) openShSheet(); else { try { shPush(true); } catch (e) {} } }
-      else if (a === 'lbopen') pushPage('localbk');
-      else if (a === 'lbnow') lbBackup(true);
     }
   };
 
@@ -14341,6 +14654,11 @@ KINDS.backup = {
     sub.addEventListener('drop', e => {
       const z = zoneOf(e); if (!z) return; e.preventDefault(); z.classList.remove('over');
       const f = e.dataTransfer && e.dataTransfer.files; if (!f || !f.length) return;
+      if (f[0] && /\.json$/i.test(f[0].name)) {
+        const jIn = $('impJsonIn'); if (!jIn) return;
+        try { jIn.files = f; } catch (x) { return; }
+        manualJsonImport(jIn); return;
+      }
       const inp = $('impFileIn'); if (!inp) return;
       try { inp.files = f; } catch (x) { return; }
       setImpBusy(true); try { toolsImport(inp); } catch (x) { setImpBusy(false); }
@@ -14546,7 +14864,7 @@ KINDS.backup = {
   }
 
   /* ---- actions ---- */
-  window.__tl = { modal: function () { return modal.apply(null, arguments); }, openEx: function (mode, scope) { try { setBakScope(scope); } catch (e) {} pushPage('eximp', { mode: mode }); }, act: function (a, el) { return act(a, el); }, K: K, sync: function () { try { return syncBadge(); } catch (e) { return ''; } }, sheetOn: function () { return sheetOn(); } };
+  window.__tl = { modal: function () { return modal.apply(null, arguments); }, openEx: function (mode, scope) { const sc = scope || 'full'; if (sc === 'hist' || sc === 'syl') { try { setBakScope(sc); } catch (e) {} } pushPage('eximp', { mode: mode, scope: sc }); }, act: function (a, el) { return act(a, el); }, K: K, sync: function () { try { return syncBadge(); } catch (e) { return ''; } }, sheetOn: function () { return sheetOn(); } };
   function act(a, el) {
     hap();
     switch (a) {
