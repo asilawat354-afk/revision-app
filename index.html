@@ -4878,71 +4878,58 @@ sb.addEventListener('touchend',fin,{passive:true});sb.addEventListener('touchcan
     <!-- 3) CARD 2 (#timerPanelCard) — LOCKED 2B TACTILE DIAL & BUTTONLESS TIMER (148px fixed, 0px jump) -->
     <div class="sx-card timer-card" id="timerPanelCard">
 
-      <!-- MANUAL VIEW (#manualPane, default) -->
-      <div id="manualPane" class="dial-pane">
-        <!-- Top Row (42px) -->
-        <div class="dial-top">
-          <div class="dial-manual-left">
-            <button type="button" class="step-circle" id="decMin" aria-label="1 मिनट कम करें">
-              <svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>
-            </button>
+      <!-- Hidden #manualTime input (preserves 100% real-app session/save contract) -->
+      <input type="number" id="manualTime" min="1" max="1440" value="25" hidden aria-hidden="true" tabindex="-1" />
 
-            <label class="num-readout" for="manualTime">
-              <input type="number" id="manualTime" min="1" max="1440" inputmode="numeric" placeholder="25" value="25" aria-label="पढ़ाई का समय (मिनट)" />
-              <span class="num-unit">min</span>
-            </label>
-
-            <button type="button" class="step-circle" id="incMin" aria-label="1 मिनट बढ़ाएँ">
-              <svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
-            </button>
+      <!-- MANUAL VIEW (#manualPane, default · 168px fixed height) -->
+      <div id="manualPane" class="rw-pane">
+        <!-- Top Row (36px): 4 Quick Presets + Circular Play Button -->
+        <div class="rw-top">
+          <div class="rw-presets" id="s2Presets" role="group" aria-label="Quick presets">
+            <button type="button" class="rw-pill" data-min="15">15m</button>
+            <button type="button" class="rw-pill active" data-min="25">25m</button>
+            <button type="button" class="rw-pill" data-min="45">45m</button>
+            <button type="button" class="rw-pill" data-min="60">60m</button>
           </div>
 
-          <!-- 38px Pure Circular Solid Matte Play Button (Seamless Switch to Timer) -->
-          <button type="button" class="ctrl-circle primary" id="dialStartBtn" aria-label="Start Live Timer" title="Start Live Timer">
+          <button type="button" class="ctrl-circle primary rw-play" id="dialStartBtn" aria-label="Start Live Timer" title="Start Live Timer">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8.5 6.4c0-.9.98-1.45 1.75-.98l8.1 4.9c.73.44.73 1.52 0 1.96l-8.1 4.9c-.77.47-1.75-.08-1.75-.98V6.4z" fill="currentColor" stroke="none"/>
             </svg>
           </button>
         </div>
 
-        <!-- Middle (44px): Draggable + Wheel-Scrubbable Tactile Ruler Dial (5m–180m) inside #mwBox -->
-        <div class="dial-mid">
-          <div class="ruler-needle-box">
-            <div class="ruler-frame" id="mwBox" role="slider" aria-label="Study time ruler (5 to 180 minutes)" aria-valuemin="5" aria-valuemax="180" aria-valuenow="25">
-              <div class="ruler-strip" id="rulerStrip"></div>
-            </div>
-            <div class="ruler-needle" aria-hidden="true"></div>
+        <!-- Middle (112px): Pure Floating Lineless & Bandless 3-Column Rolling Wheel -->
+        <div class="rw-stage" id="mwBox">
+          <div class="rw-labels" aria-hidden="true">
+            <span>घंटे</span>
+            <span>मिनट</span>
+            <span>सेकंड</span>
           </div>
-        </div>
-
-        <!-- Bottom (34px): 4 Calm Matte Preset Pills -->
-        <div class="dial-foot">
-          <div class="s2-presets" id="s2Presets" role="group" aria-label="Quick presets">
-            <button type="button" class="s2-pill" data-min="15">15m</button>
-            <button type="button" class="s2-pill active" data-min="25">25m</button>
-            <button type="button" class="s2-pill" data-min="45">45m</button>
-            <button type="button" class="s2-pill" data-min="60">60m</button>
+          <div class="rw-wheel" id="rwManualWheel" role="group" aria-label="Study duration picker">
+            <div class="rw-col" data-unit="h" role="spinbutton" aria-label="घंटे" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0" tabindex="0"></div>
+            <span class="rw-colon" aria-hidden="true">:</span>
+            <div class="rw-col" data-unit="m" role="spinbutton" aria-label="मिनट" aria-valuemin="0" aria-valuemax="59" aria-valuenow="25" tabindex="0"></div>
+            <span class="rw-colon" aria-hidden="true">:</span>
+            <div class="rw-col" data-unit="s" role="spinbutton" aria-label="सेकंड" aria-valuemin="0" aria-valuemax="59" aria-valuenow="0" tabindex="0"></div>
           </div>
-        </div>
-
-        <!-- Subtle 2px Bottom Progress Line (#s2Bar) -->
-        <div class="s2-progress-track" aria-hidden="true">
-          <div class="s2-progress-bar" id="s2Bar"></div>
         </div>
       </div>
 
-      <!-- TIMER VIEW (#stopwatchPane, identical 148px height = 0px jump) -->
-      <div id="stopwatchPane" class="dial-pane" style="display:none;">
-        <!-- Top Row (42px): Clock + State & 3 Pure Circular 38px Transport Buttons -->
-        <div class="dial-top">
-          <div class="dial-timer-left">
-            <div class="sx-clock" id="clock">00:00</div>
-            <div class="sx-cs" id="clockState">Focusing</div>
+      <!-- TIMER VIEW (#stopwatchPane · identical 168px height = 0px jump) -->
+      <div id="stopwatchPane" class="rw-pane" style="display:none;">
+        <!-- Hidden #clock text node for legacy paintT() sync -->
+        <span id="clock" hidden aria-hidden="true">00:00</span>
+
+        <!-- Top Row (36px): Live Status Pill + 3 Circular Transport Controls -->
+        <div class="rw-top">
+          <div class="rw-status-pill" id="rwStatusPill">
+            <i class="rw-live-dot" aria-hidden="true"></i>
+            <span class="sx-cs" id="clockState">Focusing</span>
           </div>
 
           <div class="circle-controls">
-            <!-- 1. Solid Matte Circle: Pause / Resume (Zero Width Jitter) -->
-            <button type="button" class="ctrl-circle primary" id="startBtn" onclick="toggleTimer()" aria-label="Pause or Resume Timer" title="Pause / Resume">
+            <button type="button" class="ctrl-circle primary rw-play" id="startBtn" onclick="toggleTimer()" aria-label="Pause or Resume Timer" title="Pause / Resume">
               <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8.5 6.4c0-.9.98-1.45 1.75-.98l8.1 4.9c.73.44.73 1.52 0 1.96l-8.1 4.9c-.77.47-1.75-.08-1.75-.98V6.4z" fill="currentColor" stroke="none"/>
               </svg>
@@ -4953,16 +4940,14 @@ sb.addEventListener('touchend',fin,{passive:true});sb.addEventListener('touchcan
               <span class="sr-only">Start</span>
             </button>
 
-            <!-- 2. Soft Rose-Tinted Matte Circle: Rounded Stop Square -->
-            <button type="button" class="ctrl-circle stop" id="endBtn" onclick="stopTimer()" aria-label="End Session" title="End Session">
+            <button type="button" class="ctrl-circle stop rw-play" id="endBtn" onclick="stopTimer()" aria-label="End Session" title="End Session">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="7" y="7" width="10" height="10" rx="2.2" fill="currentColor" stroke="none"/>
               </svg>
               <span class="sr-only">End Session</span>
             </button>
 
-            <!-- 3. Quiet Matte Circle: Perfected 270° rotate-ccw Reset SVG (Zero Gaps) -->
-            <button type="button" class="ctrl-circle" id="resetBtn" onclick="resetTimer()" aria-label="Reset Timer" title="Reset">
+            <button type="button" class="ctrl-circle rw-play" id="resetBtn" onclick="resetTimer()" aria-label="Reset Timer" title="Reset">
               <svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                 <path d="M3 3v5h5"/>
@@ -4972,23 +4957,10 @@ sb.addEventListener('touchend',fin,{passive:true});sb.addEventListener('touchcan
           </div>
         </div>
 
-        <!-- Middle (44px): 60-Tick Swiss Linear Chronograph -->
-        <div class="dial-mid">
-          <div class="chrono-wrap">
-            <div class="chrono-ticks" id="chronoTicks" aria-hidden="true"></div>
-            <div class="chrono-scale" aria-hidden="true">
-              <span>0m</span><span>15m</span><span>30m</span><span>45m</span><span>60m</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bottom (34px): Elapsed Track + Quiet Single-Line Hindi Hint -->
-        <div class="dial-foot">
-          <div class="sw-foot-row">
-            <div class="sw-elapsed-track" aria-hidden="true">
-              <div class="sw-elapsed-fill" id="swElapsedFill"></div>
-            </div>
-            <span class="sw-hint-txt" id="swHintTxt">लाइव सेशन चल रहा है</span>
+        <!-- Middle (114px): 1C · Digital Stopwatch with Inline Hindi Units (00मि : 03से .96) -->
+        <div class="sw1c-stage">
+          <div class="sw1c-readout" id="sw1cReadout" aria-live="off">
+            <span class="sw1c-hr-wrap" id="sw1cHrWrap" style="display:none;"><span class="sw1c-dig" id="sw1cH">00</span><span class="sw1c-u">घं</span><span class="sw1c-sep">:</span></span><span class="sw1c-dig" id="sw1cM">00</span><span class="sw1c-u">मि</span><span class="sw1c-sep">:</span><span class="sw1c-dig" id="sw1cS">00</span><span class="sw1c-u">से</span><span class="sw1c-cs" id="sw1cCs">.00</span>
           </div>
         </div>
       </div>
@@ -5232,7 +5204,7 @@ const RADIUS = 816;
 
 let currentFlowMode = 'manual';
 let masterData = {};
-let state = { mode: 'revision', diff: 'Medium', run: false, elapsed: 0, start: 0 };
+let state = { mode: 'revision', diff: 'Medium', run: false, elapsed: 0, remMs: 0, start: 0 };
 let tick = null;
 let islandTimer = null;
 
@@ -5320,7 +5292,7 @@ function islandArm(ms) {
 
 function uiShakeEmpty() {
   ['mSub', 'mChap', 'mLec'].forEach(function (id) { var e = document.getElementById(id); if (e && !e.value && !e.disabled) { e.classList.remove('ui-shake'); void e.offsetWidth; e.classList.add('ui-shake'); setTimeout(function () { e.classList.remove('ui-shake'); }, 450); } });
-  if (currentFlowMode === 'manual') { var m = document.getElementById('manualTime'); var v = parseInt(m && m.value, 10); if (m && (isNaN(v) || v <= 0 || v > 1440)) { m.classList.remove('ui-shake'); void m.offsetWidth; m.classList.add('ui-shake'); setTimeout(function () { m.classList.remove('ui-shake'); }, 450); } }
+  if (currentFlowMode === 'manual') { var m = document.getElementById('manualTime'), tc = document.getElementById('timerPanelCard'); var v = parseInt(m && m.value, 10); if (tc && (isNaN(v) || v <= 0 || v > 1440)) { tc.classList.remove('ui-shake'); void tc.offsetWidth; tc.classList.add('ui-shake'); setTimeout(function () { tc.classList.remove('ui-shake'); }, 450); } }
 }
 function showFlowError(msg) {
   try { uiShakeEmpty(); } catch (e) {}
@@ -6490,7 +6462,7 @@ function persistSession() {
   jset(SESS_KEY, {
     mode: state.mode, diff: state.diff, sub: g('mSub').value, chap: g('mChap').value, lec: g('mLec').value,
     flowMode: currentFlowMode,
-    run: state.run, elapsed: state.elapsed, start: state.start, manual: g('manualTime') ? g('manualTime').value : '',
+    run: state.run, elapsed: state.elapsed, remMs: state.remMs || 0, start: state.start, manual: g('manualTime') ? g('manualTime').value : '',
     notes: g('notes') ? g('notes').value : '',
     notesManual: g('notesManual') ? g('notesManual').value : '',
     nc: NT[''].cards, ncM: NT.Manual.cards,
@@ -6522,6 +6494,7 @@ function restoreSession() {
     applySelection(s.sub, s.chap, s.lec);
     setFlowMode(s.flowMode || 'manual');
     state.elapsed = Math.max(0, Number(s.elapsed) || 0);
+    state.remMs = Math.max(0, Math.min(999, Number(s.remMs) || 0));
     state.start = Number(s.start) || 0;
     state.run = !!s.run && state.start > 0;
     const sb = g('startBtn');
@@ -6621,8 +6594,13 @@ function setDiff(v) {
   if (window.__studyBridge) window.__studyBridge.syncStatus();
 }
 
+function totalMs() {
+  const base = (state.elapsed * 1000) + (state.remMs || 0);
+  return state.run && state.start > 0 ? Math.max(0, base + (Date.now() - state.start)) : Math.max(0, base);
+}
+
 function totalT() {
-  return state.run ? state.elapsed + Math.floor((Date.now() - state.start) / 1000) : state.elapsed;
+  return Math.floor(totalMs() / 1000);
 }
 
 function paintT() {
@@ -6635,7 +6613,9 @@ function paintT() {
 function toggleTimer() {
   const sb = g('startBtn');
   if (state.run) {
-    state.elapsed = totalT();
+    const msNow = totalMs();
+    state.elapsed = Math.floor(msNow / 1000);
+    state.remMs = msNow % 1000;
     state.run = false;
     clearInterval(tick);
     g('clockState').textContent = 'Paused';
@@ -6673,6 +6653,7 @@ function resetTimer() {
   clearInterval(tick);
   state.run = false;
   state.elapsed = 0;
+  state.remMs = 0;
   state.start = 0;
   const sb = g('startBtn');
   if (sb) {
@@ -6693,7 +6674,9 @@ function resetTimer() {
 function stopTimer() {
   document.body.classList.remove('flow-active');
   if (state.run) {
-    state.elapsed = totalT();
+    const msNow = totalMs();
+    state.elapsed = Math.floor(msNow / 1000);
+    state.remMs = msNow % 1000;
     state.run = false;
     clearInterval(tick);
     const sb = g('startBtn');
@@ -6740,6 +6723,7 @@ function saveSession() {
   state.run = false;
   clearInterval(tick);
   state.elapsed = 0;
+  state.remMs = 0;
   state.start = 0;
   const sb = g('startBtn');
   if (sb) {
@@ -13335,7 +13319,7 @@ try { ntPaint(''); ntPaint('Manual'); } catch(e) {}
 
   function findScroller(target) {
     if (!target || !target.closest) return null;
-    if (target.closest('input[type="range"], select')) return null;
+    if (target.closest('input[type="range"], select, .rw-wheel')) return null;
     if (target.closest(FIXED_CHROME)) return null;
 
     for (let el = target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
@@ -16439,7 +16423,6 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
 </style>
 
 <script id="study-page-js">
-
 (function(){
   'use strict';
 
@@ -16449,31 +16432,27 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
   var selectorCard = $('selectorCard');
   var mSub = $('mSub'), mChap = $('mChap'), mLec = $('mLec');
   var manPane = $('manualPane'), swPane = $('stopwatchPane');
-  var mi = $('manualTime'), mwBox = $('mwBox'), rulerStrip = $('rulerStrip');
-  var dec = $('decMin'), inc = $('incMin'), bar = $('s2Bar');
-  var presets = document.querySelectorAll('#s2Presets .s2-pill');
+  var mi = $('manualTime');
+  var presets = document.querySelectorAll('#s2Presets .rw-pill');
   var dialStartBtn = $('dialStartBtn');
   var resetBtn = $('resetBtn');
-  var chronoTicksWrap = $('chronoTicks');
-  var swElapsedFill = $('swElapsedFill');
-  var swHintTxt = $('swHintTxt');
+  var rwStatusPill = $('rwStatusPill');
 
   var actionDock = $('actionDock'), saveCard = $('saveCard');
   var dockManual = $('dockManual'), dockTimer = $('dockTimer');
   var svTimerDot = $('svTimerDot'), svTimerState = $('svTimerState'), svTimerClock = $('svTimerClock');
   var svManualDur = document.querySelector('[data-sv-manual-dur]');
 
-  var statusHint = $('statusHint'), infoDrawer = $('statusInfoDrawer');
-  var infoBtn = document.querySelector('.sx-info[data-info="status"]');
+  var statusHint = $('statusHint');
   var ntCapsuleBtn = $('ntCapsuleBtn');
 
   var MIN = 1, MAX = 1440;
-  var RULER_MIN = 5, RULER_MAX = 180, PX_PER_MIN = 8;
-  var RULER_LABEL_SET = { 15: 1, 30: 1, 45: 1, 60: 1, 90: 1, 120: 1, 150: 1, 180: 1 };
-  var RING_CIRC = 2 * Math.PI * 130; // Exact r=130 contract
+  var ROW_H = 32;
   var ds = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 
   function clamp(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+  function pad2(n){ return n < 10 ? '0' + n : String(n); }
+  function mod(n, m){ return ((n % m) + m) % m; }
 
   function curMin(){
     if(!mi) return 25;
@@ -16481,10 +16460,24 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
     return isNaN(v) ? 0 : v;
   }
 
-  function formatDockDur(mins){
-    if(mins < 60) return mins + ' min';
-    var h = Math.floor(mins / 60), r = mins % 60;
-    return r ? (h + 'h ' + r + 'm') : (h + ' hr');
+  function formatDockHMS(h, m, s){
+    var tot = h * 3600 + m * 60 + s;
+    if(tot <= 0) return '0 min';
+    if(h > 0){
+      return h + 'h' + (m ? ' ' + m + 'm' : '') + (s ? ' ' + s + 's' : '');
+    }
+    if(m > 0){
+      return s ? (m + 'm ' + s + 's') : (m + ' min');
+    }
+    return s + ' sec';
+  }
+
+  function formatLiveClock(sec){
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    return h > 0 ? (pad2(h) + ':' + pad2(m) + ':' + pad2(s)) : (pad2(m) + ':' + pad2(s));
   }
 
   /* ------------------------------------------------------------------------
@@ -16527,7 +16520,6 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
       }
     });
 
-    // Vertical emerald thread segments between completed steps
     var subDone = Boolean(mSub && mSub.value);
     var chapDone = Boolean(mChap && mChap.value);
     var s1 = selectorCard.querySelector('[data-b1-seg="sub-bot"]');
@@ -16544,182 +16536,353 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
   [mSub, mChap, mLec].forEach(function(sel){
     if(!sel) return;
     sel.addEventListener('change', function(){
-      this.blur(); // Prevents Android Chrome stuck highlight immediately
+      this.blur();
       setTimeout(syncConnectedThread, 0);
     });
   });
 
   /* ------------------------------------------------------------------------
-     2. CARD 2A: BUILD TACTILE RULER (5m–180m) & 60-TICK SWISS LINEAR CHRONO
+     2. CARD 2: PURE FLOATING 3-COLUMN VERTICAL ROLLING WHEEL (HR | MIN | SEC)
+        Zero vertical lines, zero horizontal lines, zero soft center band.
+        5-slot virtualized roller per column -> seamless circular wrap + 60fps.
   ------------------------------------------------------------------------ */
-  var isDraggingRuler = false;
+  function createWheelColumn(el, maxVal, initialVal, opts){
+    opts = opts || {};
+    var interactive = opts.interactive !== false;
+    var onChange = opts.onChange || function(){};
 
-  if(rulerStrip){
-    var frag = document.createDocumentFragment();
-    for(var m = RULER_MIN; m <= RULER_MAX; m++){
-      var x = (m - RULER_MIN) * PX_PER_MIN;
-      var hasLbl = Boolean(RULER_LABEL_SET[m]);
-      var isMaj = hasLbl || m === 5;
-      var isMed = !isMaj && (m % 5 === 0);
+    var pos = initialVal;
+    var target = initialVal;
+    var vel = 0;
+    var dragging = false;
+    var animId = 0;
+    var lastInt = mod(Math.round(initialVal), maxVal);
 
-      var tick = document.createElement('span');
-      tick.className = 'r-tick' + (isMaj ? ' maj' : (isMed ? ' med' : ''));
-      tick.style.left = x + 'px';
-      frag.appendChild(tick);
+    el.innerHTML = '';
+    var slots = [];
+    for(var k = -2; k <= 2; k++){
+      var sp = document.createElement('span');
+      sp.className = 'rw-num';
+      el.appendChild(sp);
+      slots.push({ offset: k, el: sp });
+    }
 
-      if(hasLbl){
-        var lbl = document.createElement('span');
-        lbl.className = 'r-lbl';
-        lbl.style.left = x + 'px';
-        lbl.textContent = String(m);
-        frag.appendChild(lbl);
+    function render(){
+      var base = Math.round(pos);
+      var frac = pos - base;
+      for(var i = 0; i < slots.length; i++){
+        var s = slots[i];
+        var rel = s.offset - frac; // 0 = exact center row
+        var dist = Math.abs(rel);
+        var val = mod(base + s.offset, maxVal);
+        var y = rel * ROW_H;
+        var scale = Math.max(0.58, 1 - dist * 0.28);
+        var op = dist < 0.05 ? 1 : (dist < 1.15 ? (1 - dist * 0.66) : Math.max(0, (1.75 - dist) * 0.34));
+        var node = s.el;
+        node.textContent = pad2(val);
+        node.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) scale(' + scale.toFixed(3) + ')';
+        node.style.opacity = op.toFixed(3);
+        node.classList.toggle('is-center', dist < 0.45);
       }
     }
-    rulerStrip.innerHTML = '';
-    rulerStrip.appendChild(frag);
-  }
 
-  var chronoTickEls = [];
-  if(chronoTicksWrap){
-    var cFrag = document.createDocumentFragment();
-    for(var i = 0; i < 60; i++){
-      var ct = document.createElement('span');
-      var cls = 'c-tick';
-      if(i % 15 === 0) cls += ' quarter';
-      else if(i % 5 === 0) cls += ' fifth';
-      ct.className = cls;
-      cFrag.appendChild(ct);
-      chronoTickEls.push(ct);
+    function emitIfChanged(fireHaptic){
+      var v = mod(Math.round(pos), maxVal);
+      if(v !== lastInt){
+        lastInt = v;
+        if(interactive) el.setAttribute('aria-valuenow', String(v));
+        if(fireHaptic){
+          try{ if(typeof haptic === 'function') haptic('light'); }catch(_){}
+        }
+        onChange(v);
+      }
     }
-    chronoTicksWrap.innerHTML = '';
-    chronoTicksWrap.appendChild(cFrag);
+
+    function tickAnim(){
+      if(dragging){ animId = 0; return; }
+      if(Math.abs(vel) > 0.015){
+        pos += vel;
+        vel *= 0.89;
+        target = Math.round(pos);
+        render();
+        emitIfChanged(true);
+        animId = requestAnimationFrame(tickAnim);
+        return;
+      }
+      vel = 0;
+      var diff = target - pos;
+      if(Math.abs(diff) < 0.004){
+        pos = target;
+        render();
+        emitIfChanged(false);
+        animId = 0;
+        return;
+      }
+      pos += diff * 0.24;
+      render();
+      emitIfChanged(false);
+      animId = requestAnimationFrame(tickAnim);
+    }
+
+    function ensureAnim(){
+      if(!animId) animId = requestAnimationFrame(tickAnim);
+    }
+
+    function setValue(v, mode){
+      // mode: 'snap' | 'shortest' | 'forward'
+      v = mod(Math.round(v), maxVal);
+      var curMod = mod(Math.round(pos), maxVal);
+      if(mode === 'snap'){
+        cancelAnimationFrame(animId); animId = 0;
+        vel = 0;
+        pos = v;
+        target = v;
+        lastInt = v;
+        if(interactive) el.setAttribute('aria-valuenow', String(v));
+        render();
+        return;
+      }
+      if(mode === 'forward'){
+        var fwd = mod(v - curMod, maxVal);
+        if(fwd === 0 && Math.abs(target - pos) < 0.01) return;
+        target = Math.round(pos) + fwd;
+        vel = 0;
+        ensureAnim();
+        return;
+      }
+      // shortest circular path
+      var d = mod(v - curMod + maxVal / 2, maxVal) - maxVal / 2;
+      if(d === 0 && Math.abs(target - pos) < 0.01) return;
+      target = Math.round(pos) + d;
+      vel = 0;
+      ensureAnim();
+    }
+
+    if(interactive){
+      var startY = 0, lastY = 0, lastT = 0, startPos = 0, moved = 0;
+
+      el.addEventListener('pointerdown', function(e){
+        if(e.button && e.button !== 0) return;
+        e.preventDefault();
+        cancelAnimationFrame(animId); animId = 0;
+        dragging = true;
+        vel = 0;
+        startY = lastY = e.clientY;
+        lastT = performance.now();
+        startPos = pos;
+        moved = 0;
+        try{ el.setPointerCapture(e.pointerId); }catch(_){}
+      });
+
+      el.addEventListener('pointermove', function(e){
+        if(!dragging) return;
+        e.preventDefault();
+        var now = performance.now();
+        var dy = e.clientY - startY;
+        var stepY = e.clientY - lastY;
+        moved = Math.max(moved, Math.abs(dy));
+        pos = startPos - (dy / ROW_H);
+        var dt = Math.max(8, now - lastT);
+        var instVel = -(stepY / ROW_H) * (16 / dt);
+        vel = vel * 0.55 + clamp(instVel, -1.8, 1.8) * 0.45;
+        lastY = e.clientY;
+        lastT = now;
+        render();
+        emitIfChanged(true);
+      });
+
+      function endDrag(e){
+        if(!dragging) return;
+        dragging = false;
+        try{ if(e && e.pointerId !== undefined) el.releasePointerCapture(e.pointerId); }catch(_){}
+        if(moved < 6 && e && e.type === 'pointerup'){
+          // Tap top third -> decrement, tap bottom third -> increment
+          var rect = el.getBoundingClientRect();
+          var relY = e.clientY - rect.top;
+          vel = 0;
+          if(relY < rect.height * 0.36){
+            target = Math.round(pos) - 1;
+            try{ if(typeof haptic === 'function') haptic('light'); }catch(_){}
+          } else if(relY > rect.height * 0.64){
+            target = Math.round(pos) + 1;
+            try{ if(typeof haptic === 'function') haptic('light'); }catch(_){}
+          } else {
+            target = Math.round(pos);
+          }
+          ensureAnim();
+          return;
+        }
+        // If finger paused before lifting, drop residual velocity
+        if(performance.now() - lastT > 90) vel = 0;
+        target = Math.round(pos + vel * 3.5);
+        ensureAnim();
+      }
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+
+      el.addEventListener('wheel', function(e){
+        e.preventDefault();
+        var dir = e.deltaY > 0 ? 1 : -1;
+        vel = 0;
+        target = Math.round(target) + dir;
+        ensureAnim();
+      }, { passive: false });
+
+      el.addEventListener('keydown', function(e){
+        if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+          e.preventDefault();
+          vel = 0;
+          target = Math.round(target) + (e.key === 'ArrowDown' ? 1 : -1);
+          ensureAnim();
+        }
+      });
+    }
+
+    render();
+
+    return {
+      get: function(){ return mod(Math.round(target), maxVal); },
+      set: setValue
+    };
   }
 
-  function syncRulerVisual(exactMin){
-    if(!rulerStrip || !mwBox) return;
-    var c = clamp(exactMin, RULER_MIN, RULER_MAX);
-    var offsetPx = -(c - RULER_MIN) * PX_PER_MIN;
-    rulerStrip.style.transform = 'translate3d(' + offsetPx.toFixed(1) + 'px, 0, 0)';
-    mwBox.setAttribute('aria-valuenow', String(Math.round(c)));
+  /* Manual duration state (H, M, S) */
+  var manHMS = { h: 0, m: 25, s: 0 };
+  var syncingFromInput = false;
+
+  function applyManualFromWheels(){
+    var totSec = manHMS.h * 3600 + manHMS.m * 60 + manHMS.s;
+    var mins = totSec > 0 ? clamp(Math.max(1, Math.round(totSec / 60)), MIN, MAX) : 0;
+
+    if(mi && !syncingFromInput){
+      ds.set.call(mi, String(mins));
+      mi.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    presets.forEach(function(p){
+      p.classList.toggle('active', (+p.dataset.min * 60) === totSec);
+    });
+    if(svManualDur) svManualDur.textContent = formatDockHMS(manHMS.h, manHMS.m, manHMS.s);
+    try{ if(totSec > 0 && typeof clearFlowError === 'function') clearFlowError(); }catch(_){}
+    try{ if(!syncingFromInput && typeof persistSession === 'function') persistSession(); }catch(_){}
   }
 
-  /* ------------------------------------------------------------------------
-     3. CARD 2B: MANUAL DIAL PAINT, POINTER DRAG & WHEEL SCRUBBING
-  ------------------------------------------------------------------------ */
-  function paintManual(){
-    if(!mi) return;
-    var v = curMin();
-    var len = String(v || '').length;
-    mi.style.width = (len >= 4 ? 72 : len >= 3 ? 56 : 40) + 'px';
-
-    presets.forEach(function(p){ p.classList.toggle('active', +p.dataset.min === v); });
-    if(bar) bar.style.width = Math.min(100, Math.max(v ? 3 : 0, (v / 120) * 100)) + '%';
-    if(!isDraggingRuler) syncRulerVisual(v || 25);
-    if(svManualDur) svManualDur.textContent = formatDockDur(v || 25);
+  var manWrap = $('rwManualWheel');
+  var manWheels = {};
+  if(manWrap){
+    var specs = [
+      { key: 'h', max: 24, init: 0 },
+      { key: 'm', max: 60, init: 25 },
+      { key: 's', max: 60, init: 0 }
+    ];
+    specs.forEach(function(sp){
+      var col = manWrap.querySelector('.rw-col[data-unit="' + sp.key + '"]');
+      if(!col) return;
+      manWheels[sp.key] = createWheelColumn(col, sp.max, sp.init, {
+        interactive: true,
+        onChange: function(val){
+          manHMS[sp.key] = val;
+          applyManualFromWheels();
+        }
+      });
+    });
   }
 
-  function setManual(n){
-    if(!mi) return;
-    n = clamp(Math.round(n), MIN, MAX);
-    ds.set.call(mi, String(n));
-    paintManual();
-    mi.dispatchEvent(new Event('input', { bubbles: true }));
-    try{ if(typeof clearFlowError === 'function') clearFlowError(); }catch(_){}
-    try{ if(typeof persistSession === 'function') persistSession(); }catch(_){}
+  function setManualMinutes(mins, animMode){
+    mins = clamp(Math.round(mins || 0), 0, MAX);
+    var h = Math.min(23, Math.floor(mins / 60));
+    var m = mins >= 1440 ? 59 : (mins % 60);
+    var s = 0;
+    manHMS.h = h; manHMS.m = m; manHMS.s = s;
+    if(manWheels.h) manWheels.h.set(h, animMode || 'shortest');
+    if(manWheels.m) manWheels.m.set(m, animMode || 'shortest');
+    if(manWheels.s) manWheels.s.set(s, animMode || 'shortest');
+    applyManualFromWheels();
   }
 
   if(mi){
     Object.defineProperty(mi, 'value', {
       configurable: true,
       get: function(){ return ds.get.call(this); },
-      set: function(v){ ds.set.call(this, v); paintManual(); }
+      set: function(v){
+        ds.set.call(this, v);
+        var n = parseInt(v, 10);
+        syncingFromInput = true;
+        setManualMinutes(isNaN(n) || n <= 0 ? 25 : n, 'snap');
+        syncingFromInput = false;
+      }
     });
-
-    mi.addEventListener('focus', function(){ setTimeout(function(){ try{ mi.select(); }catch(_){} }, 0); });
-    mi.addEventListener('input', paintManual);
-    mi.addEventListener('blur', function(){
-      var v = parseInt(ds.get.call(mi), 10);
-      if(!isNaN(v) && v >= MIN) setManual(v);
-      else setManual(25);
-    });
-    mi.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); mi.blur(); } });
   }
 
   presets.forEach(function(p){
     p.addEventListener('click', function(){
       this.blur();
-      setManual(+p.dataset.min);
+      try{ if(typeof haptic === 'function') haptic('light'); }catch(_){}
+      setManualMinutes(+p.dataset.min, 'shortest');
     });
   });
 
-  /* Tap = ±1m, Press-and-Hold = smooth accelerated repeat */
-  function bindHold(btn, delta){
-    if(!btn) return;
-    var t = null, iv = null, n = 0;
-    function stop(){ clearTimeout(t); clearInterval(iv); t = iv = null; n = 0; }
-    btn.addEventListener('pointerdown', function(e){
-      e.preventDefault(); stop();
-      setManual((curMin() || 25) + delta);
-      t = setTimeout(function(){
-        iv = setInterval(function(){
-          n++;
-          setManual(curMin() + (n > 12 ? delta * 5 : delta));
-        }, 80);
-      }, 330);
-    });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(ev){ btn.addEventListener(ev, stop); });
-    btn.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-  }
-  bindHold(dec, -1);
-  bindHold(inc, 1);
+  /* Automatic Stopwatch: 1C · Inline Baseline Hindi Units (00मि : 03से .96) */
+  var sw1cReadout = $('sw1cReadout');
+  var sw1cHrWrap = $('sw1cHrWrap');
+  var sw1cH = $('sw1cH'), sw1cM = $('sw1cM'), sw1cS = $('sw1cS'), sw1cCs = $('sw1cCs');
+  var swRafId = 0;
+  var lastPainted = { h: '', m: '', s: '', cs: '', hasHr: null };
 
-  /* Smooth Pointer/Touch Drag + Mouse Wheel Scrubbing on #mwBox Ruler */
-  if(mwBox && rulerStrip){
-    var dragStartX = 0, dragStartVal = 25, dragLiveVal = 25;
+  function paint1C(ms){
+    if(!sw1cReadout) return;
+    ms = Math.max(0, Math.floor(ms || 0));
+    var totalSec = Math.floor(ms / 1000);
+    var h = Math.floor(totalSec / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    var cs = Math.floor((ms % 1000) / 10);
+    var hasHr = h > 0;
 
-    mwBox.addEventListener('pointerdown', function(e){
-      isDraggingRuler = true;
-      dragStartX = e.clientX;
-      dragStartVal = clamp(curMin() || 25, RULER_MIN, RULER_MAX);
-      dragLiveVal = dragStartVal;
-      rulerStrip.classList.add('dragging');
-      try{ mwBox.setPointerCapture(e.pointerId); }catch(_){}
-    });
-
-    mwBox.addEventListener('pointermove', function(e){
-      if(!isDraggingRuler) return;
-      var dx = e.clientX - dragStartX;
-      var raw = clamp(dragStartVal - (dx / PX_PER_MIN), RULER_MIN, RULER_MAX);
-      dragLiveVal = raw;
-      syncRulerVisual(raw);
-      var rounded = Math.round(raw);
-      if(rounded !== curMin()){
-        setManual(rounded);
-      }
-    });
-
-    function endRulerDrag(e){
-      if(!isDraggingRuler) return;
-      isDraggingRuler = false;
-      rulerStrip.classList.remove('dragging');
-      try{ if(e && e.pointerId !== undefined) mwBox.releasePointerCapture(e.pointerId); }catch(_){}
-      setManual(clamp(Math.round(dragLiveVal), RULER_MIN, RULER_MAX));
+    if(lastPainted.hasHr !== hasHr){
+      lastPainted.hasHr = hasHr;
+      if(sw1cHrWrap) sw1cHrWrap.style.display = hasHr ? 'inline-flex' : 'none';
+      sw1cReadout.classList.toggle('has-hr', hasHr);
     }
-    mwBox.addEventListener('pointerup', endRulerDrag);
-    mwBox.addEventListener('pointercancel', endRulerDrag);
-
-    // Mouse wheel / trackpad horizontal or vertical scrub
-    mwBox.addEventListener('wheel', function(e){
-      e.preventDefault();
-      var rawDelta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      var step = rawDelta > 0 ? 1 : -1;
-      setManual(clamp((curMin() || 25) + step, RULER_MIN, RULER_MAX));
-    }, { passive: false });
+    var hs = pad2(h), msStr = pad2(m), ss = pad2(s), css = '.' + pad2(cs);
+    if(sw1cH && lastPainted.h !== hs){ sw1cH.textContent = hs; lastPainted.h = hs; }
+    if(sw1cM && lastPainted.m !== msStr){ sw1cM.textContent = msStr; lastPainted.m = msStr; }
+    if(sw1cS && lastPainted.s !== ss){ sw1cS.textContent = ss; lastPainted.s = ss; }
+    if(sw1cCs && lastPainted.cs !== css){ sw1cCs.textContent = css; lastPainted.cs = css; }
   }
 
-  /* Buttonless Flow Transitions:
-     - Tapping Play in Manual switches directly into Timer & starts counting.
-     - Tapping Reset in Timer zeroes the clock and cleanly returns to Manual Dial. */
+  function stop1CLoop(){
+    if(swRafId){ cancelAnimationFrame(swRafId); swRafId = 0; }
+  }
+
+  function run1CLoop(){
+    var S = appState();
+    var visible = !document.hidden && swPane && swPane.style.display !== 'none' && (!studyPage || studyPage.classList.contains('open'));
+    if(!S || !S.run || !visible){
+      swRafId = 0;
+      if(S && typeof totalMs === 'function') paint1C(totalMs());
+      return;
+    }
+    paint1C(typeof totalMs === 'function' ? totalMs() : (S.elapsed * 1000));
+    swRafId = requestAnimationFrame(run1CLoop);
+  }
+
+  function sync1C(isRunning, elapsedSec){
+    var ms = (typeof totalMs === 'function') ? totalMs() : ((elapsedSec || 0) * 1000);
+    paint1C(ms);
+    var visible = !document.hidden && swPane && swPane.style.display !== 'none' && (!studyPage || studyPage.classList.contains('open'));
+    if(isRunning && visible){
+      if(!swRafId) swRafId = requestAnimationFrame(run1CLoop);
+    } else {
+      stop1CLoop();
+    }
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) stop1CLoop();
+    else syncTimerAndDock();
+  });
+
+  /* Seamless Play (Manual -> Live Timer) & Reset (Live Timer -> Manual) */
   if(dialStartBtn){
     dialStartBtn.addEventListener('click', function(){
       this.blur();
@@ -16746,9 +16909,7 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
   }
 
   /* ------------------------------------------------------------------------
-     4. REAL-APP MUTATION OBSERVER: 60-TICK CHRONOGRAPH & SAVE DOCK SYNC
-     Automatically drives visible UI from #arc stroke-dashoffset, #clock,
-     #clockState, #manualPane, #stopwatchPane, and #saveCard.
+     3. REAL-APP MUTATION OBSERVER: LIVE ROLLER & SAVE DOCK SYNC
   ------------------------------------------------------------------------ */
   function parseClockSeconds(str){
     if(!str) return 0;
@@ -16781,20 +16942,12 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
 
     if(studyPage) studyPage.classList.toggle('flow-active', isRunning);
     if(swPane) swPane.classList.toggle('is-paused', isPaused);
-
-    // Ring progress in the app = elapsed / 3600s, so the 60 ticks mirror it exactly
-    var ratio = clamp(elapsedSec / 3600, 0, 1);
-    var litCount = elapsedSec > 0 ? Math.max(1, Math.round(ratio * 60)) : 0;
-    for(var i = 0; i < chronoTickEls.length; i++){
-      chronoTickEls[i].classList.toggle('lit', i < litCount);
+    if(rwStatusPill){
+      rwStatusPill.classList.toggle('is-run', isRunning);
+      rwStatusPill.classList.toggle('is-pause', isPaused);
     }
 
-    if(swElapsedFill){
-      swElapsedFill.style.width = (elapsedSec > 0 ? Math.max(2, ratio * 100) : 0).toFixed(1) + '%';
-    }
-    if(swHintTxt){
-      swHintTxt.textContent = isRunning ? 'लाइव सेशन चल रहा है' : (elapsedSec > 0 ? 'रुका हुआ है' : 'शुरू करने के लिए ▶ दबाएँ');
-    }
+    sync1C(isRunning, elapsedSec);
 
     var sBtn = $('startBtn');
     if(sBtn){
@@ -16806,7 +16959,7 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
 
     if(actionDock){
       actionDock.classList.toggle('review-active', isReview);
-      if(svTimerClock) svTimerClock.textContent = clockStr;
+      if(svTimerClock) svTimerClock.textContent = formatLiveClock(elapsedSec);
       if(svTimerState) svTimerState.textContent = isRunning ? 'Focusing' : 'Paused';
       if(svTimerDot) svTimerDot.className = 'sv-dot ' + (isRunning ? 'live' : 'paused');
       if(!isReview){
@@ -16815,7 +16968,6 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
       }
     }
 
-    // Notes capsule follows the active mode (timer notes vs manual notes)
     var teleMode = isManual ? 'Manual' : '';
     if(teleMode !== lastTeleMode){
       lastTeleMode = teleMode;
@@ -16825,14 +16977,13 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
 
   if(typeof MutationObserver !== 'undefined'){
     var obs = new MutationObserver(syncTimerAndDock);
-    [manPane, swPane, saveCard, $('arc')].forEach(function(el){
+    [studyPage, manPane, swPane, saveCard, $('arc')].forEach(function(el){
       if(el) obs.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'stroke-dashoffset'] });
     });
     [$('clock'), $('clockState')].forEach(function(el){
       if(el) obs.observe(el, { childList: true, characterData: true, subtree: true });
     });
 
-    // Also keep B1 Connected Thread synced if host JS modifies selects programmatically
     var selObs = new MutationObserver(syncConnectedThread);
     [mSub, mChap, mLec].forEach(function(el){
       if(el) selObs.observe(el, { attributes: true, attributeFilter: ['disabled'], childList: true });
@@ -16840,7 +16991,7 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
   }
 
   /* ------------------------------------------------------------------------
-     5. CARD 3A: LEARNING STATUS HINT, ACCENT SYNC & COLLAPSIBLE GUIDE
+     4. CARD 3A: LEARNING STATUS HINT & ACCENT SYNC
   ------------------------------------------------------------------------ */
   var STATUS_INFO = {
     Easy:   { label: 'Clear',    hindi: 'पक्का समझ आया' },
@@ -16874,10 +17025,8 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
     });
   });
 
-  /* ⓘ बटन: ऐप की विस्तृत Session Status sheet (rvScript) खोलता है */
-
   /* ------------------------------------------------------------------------
-     6. CARD 3B: STYLE 1 PRO NOTES TELEMETRY CAPSULE (LOCKED BEAD +N SPEC)
+     5. CARD 3B: STYLE 1 PRO NOTES TELEMETRY CAPSULE
   ------------------------------------------------------------------------ */
   var LINK_SVG =
     '<svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true">' +
@@ -16971,7 +17120,6 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
     }
   }
 
-  // Called by the app's ntPaint(suf) after every notes/links change
   window.__ntTele = function(suf){
     var cur = getCurrentFlowMode() === 'manual' ? 'Manual' : '';
     if(suf !== undefined && suf !== cur) return;
@@ -17004,15 +17152,17 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
     flashSaved: flashSaved
   };
 
-  /* Initial Render (runs after the app script, session already restored) */
-  if(mi && !curMin()){ ds.set.call(mi, '25'); }
-  paintManual();
+  /* Initial Render */
+  var initM = curMin() || 25;
+  syncingFromInput = true;
+  if(mi) ds.set.call(mi, String(initM));
+  setManualMinutes(initM, 'snap');
+  syncingFromInput = false;
   syncConnectedThread();
   syncStatusUI();
   lastTeleMode = null;
   syncTimerAndDock();
 })();
-
 </script>
 
 <style id="soft-pebble-3c">
@@ -17711,6 +17861,268 @@ body.sp-open[data-theme="light"] #rvSheet {
 }
 #ncPage .card {
   border-bottom-color: var(--frame);
+}
+
+/* --- 10. STUDY TIMER CARD: PURE FLOATING 3-COL ROLLING WHEEL (NO LINES, NO CENTER BAND) --- */
+#studyPage #timerPanelCard {
+  position: relative;
+  overflow: hidden;
+}
+#studyPage .rw-pane {
+  height: 168px;
+  padding: 10px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#studyPage .rw-top {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#studyPage .rw-presets {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+#studyPage .rw-pill {
+  height: 30px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--well);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+#studyPage .rw-pill:active { transform: scale(0.94); }
+#studyPage .rw-pill.active {
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  font-weight: 750;
+}
+#studyPage .rw-play {
+  width: 36px;
+  height: 36px;
+}
+#studyPage .rw-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--muted);
+}
+#studyPage .rw-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+#studyPage .rw-status-pill.is-run {
+  background: var(--emerald-bg);
+}
+#studyPage .rw-status-pill.is-run .rw-live-dot {
+  background: var(--emerald);
+  animation: rwPulse 1.5s ease-in-out infinite;
+}
+#studyPage .rw-status-pill.is-run .sx-cs {
+  color: var(--emerald-fg);
+}
+#studyPage .rw-status-pill.is-pause {
+  background: var(--amber-bg);
+}
+#studyPage .rw-status-pill.is-pause .rw-live-dot {
+  background: var(--amber);
+}
+#studyPage .rw-status-pill.is-pause .sx-cs {
+  color: var(--amber-fg);
+}
+@keyframes rwPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.75); }
+}
+
+/* Stage & Column Headers */
+#studyPage .rw-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 2px;
+}
+#studyPage .rw-labels {
+  display: grid;
+  grid-template-columns: 1fr 14px 1fr 14px 1fr;
+  align-items: center;
+  text-align: center;
+  height: 16px;
+  margin-bottom: 1px;
+  user-select: none;
+  pointer-events: none;
+}
+#studyPage .rw-labels span {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+#studyPage .rw-labels span:nth-child(1) { grid-column: 1; }
+#studyPage .rw-labels span:nth-child(2) { grid-column: 3; }
+#studyPage .rw-labels span:nth-child(3) { grid-column: 5; }
+
+/* Pure Floating 3-Column Wheel — Zero Borders, Zero Lines, Zero Center Band */
+#studyPage .rw-wheel {
+  position: relative;
+  height: 96px;
+  display: grid;
+  grid-template-columns: 1fr 14px 1fr 14px 1fr;
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  background: transparent;
+  border: 0;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.48) 18%, #000 38%, #000 62%, rgba(0,0,0,0.48) 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.48) 18%, #000 38%, #000 62%, rgba(0,0,0,0.48) 82%, transparent 100%);
+}
+#studyPage .rw-wheel.rw-readonly {
+  pointer-events: none;
+}
+#studyPage .rw-col {
+  position: relative;
+  height: 96px;
+  cursor: ns-resize;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+#studyPage .rw-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 32px;
+  line-height: 32px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+#studyPage .rw-num.is-center {
+  color: var(--text);
+  font-weight: 800;
+}
+#studyPage .rw-colon {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 32px;
+  color: var(--muted);
+  opacity: 0.45;
+  transform: translateY(-1px);
+  pointer-events: none;
+}
+#studyPage.flow-active .rw-colon-live {
+  color: var(--cta-bg);
+  opacity: 0.75;
+  animation: rwColonBlink 1.4s ease-in-out infinite;
+}
+@keyframes rwColonBlink {
+  0%, 100% { opacity: 0.78; }
+  50% { opacity: 0.28; }
+}
+
+/* --- 11. AUTOMATIC STOPWATCH: 1C · INLINE BASELINE HINDI UNITS (00मि : 03से .96) --- */
+#studyPage .sw1c-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 4px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#studyPage .sw1c-readout {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text);
+}
+#studyPage .sw1c-hr-wrap {
+  display: inline-flex;
+  align-items: baseline;
+}
+#studyPage .sw1c-dig {
+  font-size: clamp(38px, 11.5vw, 48px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+#studyPage .sw1c-u {
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 2px;
+  margin-right: 2px;
+  letter-spacing: 0;
+}
+#studyPage .sw1c-sep {
+  font-size: clamp(32px, 9.5vw, 40px);
+  font-weight: 650;
+  color: var(--muted);
+  opacity: 0.48;
+  margin: 0 5px;
+  transform: translateY(-2px);
+}
+#studyPage .sw1c-cs {
+  font-size: clamp(38px, 11.5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-left: 3px;
+}
+/* Auto-fit cleanly when >= 1 hour (01घं : 02मि : 15से .48) */
+#studyPage .sw1c-readout.has-hr .sw1c-dig,
+#studyPage .sw1c-readout.has-hr .sw1c-cs {
+  font-size: clamp(27px, 8.2vw, 35px);
+}
+#studyPage .sw1c-readout.has-hr .sw1c-sep {
+  font-size: clamp(23px, 7vw, 30px);
+  margin: 0 3px;
+}
+#studyPage .sw1c-readout.has-hr .sw1c-u {
+  font-size: 12px;
+  margin-left: 1.5px;
+  margin-right: 1px;
+}
+#studyPage #stopwatchPane.is-paused .sw1c-dig,
+#studyPage #stopwatchPane.is-paused .sw1c-cs {
+  opacity: 0.86;
 }
 </style>
 </body>
