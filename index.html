@@ -4470,7 +4470,7 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <header class="ws-chrome" id="wsChrome">
   <div class="ws-top" id="wsTop">
     <div class="ws-hl">
-      <button type="button" class="ws-bi" id="wsBack" data-hold-label="Menu" aria-label="Menu" onclick="wsBack()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9 4v16"/></svg></button>
+      <button type="button" class="ws-bi" id="wsBack" data-hold-label="Menu" aria-label="Menu" onclick="wsBack()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h8"/></svg></button>
       <div class="ws-ht"><div class="ws-title" id="wsTitle">Analytics</div><div class="ws-sub" id="wsSub"></div></div>
     </div>
     <div class="ws-hr">
@@ -4520,7 +4520,20 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
 <!-- bottom nav removed (3-tab workspace) -->
 <div id="appSbScrim" onclick="sbClose()"></div>
 <aside id="appSidebar" aria-label="Menu" aria-hidden="true">
-  <div class="sb-head"><div class="sb-brand"><i class="sb-dot"></i><b>Revision Universe</b><span class="sb-pro">PRO</span></div><button type="button" class="sb-x" onclick="sbClose()" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="sb-head">
+    <div class="sb-brand"><b>Revision Universe</b></div>
+    <div class="sb-head-r">
+      <button type="button" class="sb-hrz is-dark" id="sbHrz" role="switch" aria-checked="true" aria-label="Theme बदलें">
+        <span class="sb-hrz-sky" aria-hidden="true">
+          <i class="hs hs1"></i><i class="hs hs2"></i>
+          <svg class="sb-hrz-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M5.2 5.2l1.6 1.6M18.8 5.2l-1.6 1.6M2.8 12h2.2M19 12h2.2"/></svg>
+          <svg class="sb-hrz-moon" viewBox="0 0 24 24"><path d="M19.5 13.8A7.6 7.6 0 1 1 10.2 4.5a6.1 6.1 0 0 0 9.3 9.3z" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="sb-hrz-line" aria-hidden="true"></span>
+        <span class="sb-hrz-sea" aria-hidden="true"><i class="hr"></i></span>
+      </button>
+    </div>
+  </div>
   <div class="sb-body" id="sbBody"></div>
   <div id="sbOpt" role="menu"></div>
   <div class="sb-foot" id="sbFoot">
@@ -4592,27 +4605,30 @@ function diffBadge(v){
  return '<i class="sb-dd" style="background:'+d[1]+'"></i><span>'+d[0]+'</span>';
 }
 
+function syncHrz(){
+ var btn=$('sbHrz');if(!btn)return;
+ var isDk=(document.documentElement.getAttribute('data-theme')||'dark')!=='light';
+ btn.classList.toggle('is-dark',isDk);
+ btn.classList.toggle('is-light',!isDk);
+ btn.setAttribute('aria-checked',isDk?'true':'false');
+ btn.setAttribute('aria-label',isDk?'Dark Mode चालू — Light Mode में बदलें':'Light Mode चालू — Dark Mode में बदलें');
+}
 function build(){
- var th=document.documentElement.getAttribute('data-theme')||'dark';
+ syncHrz();
  var md=LG('ru_def_mode','revision')==='first_study'?'first_study':'revision';
  var df=LG('ru_def_diff','Medium');if(!DIFF_META[df])df='Medium';
  var subs=0;try{subs=Object.keys(masterData||{}).length}catch(e){}
 
- var thRow='<div class="sb-row sb-inline">'
-  +'<span class="sb-ic" id="sbThIc">'+sv(th==='light'?'sn':'mn')+'</span>'
-  +'<span class="sb-nm">Theme</span>'
-  +'<div class="sb-th-seg" id="sbTh">'
-  +'<button type="button" data-v="dark" class="'+(th!=='light'?'on':'')+'">'+sv('mn')+'<span>Dark</span></button>'
-  +'<button type="button" data-v="light" class="'+(th==='light'?'on':'')+'">'+sv('sn')+'<span>Light</span></button>'
-  +'</div></div>';
-
  $('sbBody').innerHTML='<div class="sb-sec">Quick Controls</div>'
-  +thRow
+  +'<div class="sb-grp">'
   +row('','md','Study Mode',modeLabel(md),'mode')
   +row('','df','Difficulty',diffBadge(df),'diff')
   +row('','vw','View Mode',vwLabel(),'view')
+  +'</div>'
   +'<div class="sb-sec">Tools</div>'
-  +row('syllabus','sy','Syllabus',subs+' विषय');
+  +'<div class="sb-grp">'
+  +row('syllabus','sy','Syllabus',subs+' विषय')
+  +'</div>';
 }
 
 function fbSync(){
@@ -4718,16 +4734,21 @@ function showOpt(anchor,key,items,cur){
  try{haptic('light')}catch(e){}
 }
 
+var hrzBtn=$('sbHrz');
+if(hrzBtn){
+ syncHrz();
+ hrzBtn.addEventListener('click',function(){
+  optClose();popClose();
+  toggleTheme();
+  syncHrz();
+  try{haptic('light')}catch(x){}
+ });
+}
+window.__sbHrzSync=syncHrz;
+
 $('sbBody').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b)return;
- var p=b.parentNode,v=b.dataset.v,a=b.dataset.a,op=b.dataset.opt;
- if(p&&p.id==='sbTh'){
-  if(v!==(document.documentElement.getAttribute('data-theme')||'dark'))toggleTheme();
-  p.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
-  var ic=$('sbThIc');if(ic)ic.innerHTML=sv(v==='light'?'sn':'mn');
-  try{haptic('light')}catch(x){}
-  return;
- }
+ var a=b.dataset.a,op=b.dataset.opt;
  if(op){
   if(op==='view')showOpt(b,'view',vwList(),LG('ru_ws_default_view','list'));
   else if(op==='mode')showOpt(b,'mode',[['revision','Revision',IC.md],['first_study','New',IC.nw]],LG('ru_def_mode','revision')==='first_study'?'first_study':'revision');
@@ -5707,6 +5728,7 @@ function applyTheme(t) {
   try { if (window.AndroidInsets && AndroidInsets.setDark) AndroidInsets.setDark(t !== 'light'); } catch(e) {}
   const icon = g('themeIcon');
   if (icon) icon.innerHTML = `<use href="${t === 'dark' ? '#i-sun' : '#i-moon'}"/>`;
+  try { if (window.__sbHrzSync) window.__sbHrzSync(); } catch(e) {}
 }
 
 function toggleTheme() {
@@ -8577,7 +8599,7 @@ function wsSetPane(id, html) {   // v15: हेडर हमेशा स्थ�
 }
 var wsOv = null, wsOvT = 0;
 function wsHdrFade() {}
-function wsPillSync(prog, animate) {   // v18: वीडियो जैसा स्मूद स्लाइडिंग पिल स्विचर (स्थिति + चौड़ाई दोनों साथ बदलें)
+function wsPillSync(prog, animate) {   // वीडियो जैसा स्मूद स्लाइडिंग पिल स्विचर (स्थिति + चौड़ाई दोनों साथ बदलें)
   const ln = g('wsTabLine'), wrap = g('wsTabs');
   if (!ln || !wrap) return;
   const btns = wrap.querySelectorAll('.ws-tab');
@@ -8601,6 +8623,8 @@ function wsPillSync(prog, animate) {   // v18: वीडियो जैसा �
   ln.style.opacity = '1';
 }
 window.addEventListener('resize', () => { if (wsOpen && wsTab <= 1) wsPillSync(wsTab, false); });
+window.addEventListener('load', () => { if (wsOpen && wsTab <= 1) wsPillSync(wsTab, false); });
+try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (wsOpen && wsTab <= 1) wsPillSync(wsTab, false); }); } catch (_) {}
 function wsOvStart() {   // स्वाइप शुरू: पिल उँगली के साथ तुरंत चले
   const ln = g('wsTabLine'); if (ln) ln.style.transition = 'none';
 }
@@ -14911,7 +14935,7 @@ body.nav-hide .wrap { padding-bottom: calc(24px + var(--sab)); }
 .hx-in { display: block; }
 </style>
 <script id="v3js">
-var SVG_BURGER='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9 4v16"/></svg>', SVG_BACK='<svg viewBox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>';
+var SVG_BURGER='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h8"/></svg>', SVG_BACK='<svg viewBox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>';
 function anFmt(m){m=Math.round(m||0);var h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?' '+r+'m':'')):(r+'m');}
 function anStreak(){
   var logs=[];try{logs=getLogs()}catch(e){}
@@ -14956,15 +14980,14 @@ function anRender(){const goal=document.getElementById('anGoal'),sub=document.ge
     +'<button type="button" class="dg-target'+(hasG?'':' empty')+'" id="anGoalSet">'+(hasG?('लक्ष्य '+anFmt(g.gm)):'लक्ष्य सेट करें')+'</button>'
    +'</div>'
    +(hasG
-     ? '<div class="dg-metrics">'
-         +'<div class="dg-m"><span class="dg-ml"><i class="dg-md pri"></i>आज पढ़ा</span><b class="dg-mv">'+anFmt(g.today)+'</b></div>'
-         +'<span class="dg-msep" aria-hidden="true"></span>'
+     ? '<div class="dg-a2-tbl">'
+         +'<div class="dg-a2-row"><span class="dg-a2-k">आज पढ़ा</span><b class="dg-a2-v">'+anFmt(g.today)+'</b></div>'
          +(done
-           ? '<div class="dg-m"><span class="dg-ml"><i class="dg-md ok"></i>स्थिति</span><b class="dg-mv ok">लक्ष्य पूरा</b></div>'
-           : '<div class="dg-m"><span class="dg-ml"><i class="dg-md rem"></i>बाकी</span><b class="dg-mv rem">'+anFmt(rem)+'</b></div>')
+           ? '<div class="dg-a2-row"><span class="dg-a2-k">बाकी</span><b class="dg-a2-v ok">पूरा हुआ ✓</b></div>'
+           : '<div class="dg-a2-row"><span class="dg-a2-k">बाकी</span><b class="dg-a2-v rem">'+anFmt(rem)+'</b></div>')
        +'</div>'
-     : '<div class="dg-metrics is-empty">'
-         +'<div class="dg-m"><span class="dg-ml"><i class="dg-md pri"></i>आज पढ़ा</span><b class="dg-mv">'+anFmt(g.today)+'</b></div>'
+     : '<div class="dg-a2-tbl is-empty">'
+         +'<div class="dg-a2-row"><span class="dg-a2-k">आज पढ़ा</span><b class="dg-a2-v">'+anFmt(g.today)+'</b></div>'
          +'<div class="dg-rem">लक्ष्य सेट करने के लिए टैप करें</div>'
        +'</div>')
    +'<div class="dg-acts">'
@@ -15010,47 +15033,103 @@ function anRender(){const goal=document.getElementById('anGoal'),sub=document.ge
 <script id="v3sum">
 /* गिनती वाला बॉक्स (v11): उँगली की चाल से पहले यही सिकुड़ता है। बॉक्स पूरा बंद होते ही उसी स्वाइप का बचा हिस्सा सीधे सूची को स्क्रॉल करता है
    (हेडर उसी से अपने-आप छिपना शुरू करता है), इसलिए बीच में रुकावट नहीं आती। उँगली उठने पर हल्का fling (inertia) भी चलता है। */
-(function(){var p=document.getElementById('wsPane2');if(!p)return;var T=46,H=36,q=1,y0=0,x0=0,ly=0,lt=0,ts=0,v=0,mode=0,own=false,raf=0,wheelT=null;
+(function(){
+ var p=document.getElementById('wsPane2');if(!p)return;
+ var T=46,H=36,DEAD=18,THRESH=66;
+ var open=false,pull=0,ready=false,y0=0,x0=0,ly=0,mode=0,own=false,wAcc=0,wT=null;
  function sc(){return document.getElementById('sylScr0')||p}
  function w(){var s=sc();return s?s.querySelector('.ws-sum-w'):null}
- function paint(anim){var a=w();if(!a)return;var r=a.firstChild;a.classList.toggle('anim',!!anim);a.classList.toggle('is-shut',q>.85);
-  a.style.height=(T*(1-q))+'px';
-  if(r){r.style.height=(H*(1-q))+'px';r.style.setProperty('--o',String(Math.max(0,1-q/.45)));
-   r.style.opacity=String(Math.min(1,H*(1-q)/9));r.style.visibility=q>=.99?'hidden':'';}}
  function active(){return typeof wsTab!=='undefined'&&wsTab===2&&typeof chSt!=='undefined'&&!chSt.sub&&!!w()&&!(typeof wsSearchOn==='function'&&wsSearchOn())}
- function settle(){if(q>0&&q<1){q=q>.5?1:0;paint(true)}}
- /* dy>0: सूची नीचे (उँगली ऊपर) — पहले पट्टी सिकुड़े, बचा हिस्सा स्क्रॉल; dy<0: पहले स्क्रॉल ऊपर, सिरे पर पहुँचकर पट्टी खुले */
- function move(dy){var sEl=sc(),used=0;
-  if(dy>0){if(q<1){var u=Math.min(dy,(1-q)*T);q+=u/T;dy-=u;used+=u;if(q>.999)q=1}
-   if(dy>0&&sEl){var s=sEl.scrollTop;sEl.scrollTop=s+dy;used+=sEl.scrollTop-s}}
-  else if(dy<0){if(sEl){var s2=sEl.scrollTop;if(s2>0){var t=Math.min(-dy,s2);sEl.scrollTop=s2-t;dy+=t;used+=t}}
-   if(dy<0&&q>0){var u2=Math.min(-dy,q*T);q-=u2/T;if(q<.001)q=0;used+=u2}}
-  paint(false);return used}
- function stopFling(){if(raf){cancelAnimationFrame(raf);raf=0}}
- function fling(){stopFling();if(Math.abs(v)<.12){settle();return}var t0=performance.now();
-  (function step(now){var dt=Math.min(40,now-t0);t0=now;var d=v*dt;v*=Math.pow(.95,dt/16.7);
-   var used=move(d);if(Math.abs(v)<.03||Math.abs(used)<.01&&Math.abs(d)>=.01){raf=0;settle();return}raf=requestAnimationFrame(step)})(t0)}
- p.addEventListener('touchstart',function(e){if(!active())return;stopFling();var t=e.touches[0];y0=ly=t.clientY;x0=t.clientX;lt=ts=performance.now();v=0;mode=0;own=false},{passive:true});
+ function render(ratio,anim,isReady){
+  var a=w();if(!a)return;
+  var r=a.firstChild;
+  var k=Math.max(0,Math.min(1,ratio));
+  a.classList.toggle('anim',!!anim);
+  a.classList.toggle('is-shut',k<0.08);
+  a.classList.toggle('is-ready',!!isReady);
+  a.style.height=(T*k).toFixed(1)+'px';
+  if(r){
+   r.style.height=(H*Math.min(1,k*1.08)).toFixed(1)+'px';
+   var scv=(0.90+0.10*k).toFixed(3);
+   r.style.transform='scale('+scv+')';
+   r.style.opacity=String(Math.max(0,Math.min(1,(k-0.12)/0.68)));
+   r.style.setProperty('--o',String(Math.max(0,Math.min(1,(k-0.25)/0.55))));
+   r.style.visibility=k<=0.01?'hidden':'';
+  }
+ }
+ function setOpen(on,anim){
+  open=!!on;pull=0;ready=false;
+  render(open?1:0,anim,false);
+ }
+ p.addEventListener('touchstart',function(e){
+  if(!active()||e.touches.length!==1)return;
+  var t=e.touches[0];y0=ly=t.clientY;x0=t.clientX;mode=0;own=false;pull=0;ready=false;
+ },{passive:true});
  p.addEventListener('touchmove',function(e){
-  if(!active()||e.touches.length!==1)return;var sEl=sc(),t=e.touches[0],dy=ly-t.clientY,now=performance.now();ly=t.clientY;
-  if(!mode){if(Math.abs(t.clientX-x0)>Math.abs(t.clientY-y0)+4)mode=2;else if(Math.abs(t.clientY-y0)>3)mode=1;else return}
+  if(!active()||e.touches.length!==1)return;
+  var sEl=sc(),t=e.touches[0],cy=t.clientY,cx=t.clientX;
+  var dy=ly-cy;ly=cy;
+  if(!mode){
+   if(Math.abs(cx-x0)>Math.abs(cy-y0)+5){mode=2;return}
+   if(Math.abs(cy-y0)>4){mode=1}else return;
+  }
   if(mode!==1)return;
-  if(!own){var top=!sEl||sEl.scrollTop<=1;if(!e.cancelable||!top||!((dy>0&&q<1)||(dy<0&&q>0)))return;
-   var sp=Math.abs(t.clientY-y0)/Math.max(1,now-ts);
-   if(sp>.6){q=dy>0?1:0;paint(true);mode=2;return}
-   own=true}
-  var dt=Math.max(1,now-lt);lt=now;v=v*.6+(dy/dt)*.4;
-  if(v>1.1&&q<1){q=1;paint(true)}
-  move(dy);if(e.cancelable){e.preventDefault();e.stopPropagation()}
+  var atTop=!sEl||sEl.scrollTop<=1;
+  if(open){
+   if(dy>3){setOpen(false,true);mode=2;}
+   return;
+  }
+  if(!own){
+   if(!atTop||cy<=y0)return;
+   var raw0=cy-y0;
+   if(raw0<DEAD){
+    if(e.cancelable)e.preventDefault();
+    return;
+   }
+   own=true;
+  }
+  var eff=Math.max(0,(cy-y0)-DEAD);
+  pull=eff;
+  var vis=Math.min(1,1-Math.exp(-eff/62));
+  var nowReady=eff>=THRESH;
+  if(nowReady&&!ready){ready=true;try{if(typeof haptic==='function')haptic('light')}catch(_){}}
+  else if(!nowReady&&ready){ready=false;}
+  render(vis,false,nowReady);
+  if(e.cancelable){e.preventDefault();e.stopPropagation();}
  },{passive:false});
- p.addEventListener('touchend',function(e){if(e.touches&&e.touches.length)return;if(own){own=false;if(performance.now()-lt>90)v=0;fling()}else settle()},{passive:true});
- p.addEventListener('touchcancel',function(){own=false;v=0;settle()},{passive:true});
- p.addEventListener('wheel',function(e){if(!active())return;var sEl=sc(),top=!sEl||sEl.scrollTop<=1,dy=e.deltaY;
-  if((dy>0&&q<1&&top)||(dy<0&&q>0&&top)){q=Math.max(0,Math.min(1,q+dy/(T*2)));paint(false);e.preventDefault();clearTimeout(wheelT);wheelT=setTimeout(settle,160)}},{passive:false});
- p.addEventListener('scroll',function(e){var sEl=sc();if(e.target===sEl&&sEl.scrollTop>0&&q<1&&!own&&!raf){q=1;paint(false)}},true);
- window.__sumQ=function(val){q=val;paint(false)};
- window.__sumSync=function(reset){var sEl=sc();if(reset||(sEl&&sEl.scrollTop>0))q=1;paint(false)};
- window.__sumBusy=function(stepY){if(!active())return false;if(own)return true;var sEl=sc();if(!sEl||sEl.scrollTop>1)return false;return (stepY>0&&q>0.01)||(stepY<0&&q<0.99);};
+ function endPull(){
+  if(!own){pull=0;ready=false;return;}
+  var lock=pull>=THRESH;
+  own=false;pull=0;ready=false;
+  setOpen(lock,true);
+ }
+ p.addEventListener('touchend',function(e){if(e.touches&&e.touches.length)return;endPull();},{passive:true});
+ p.addEventListener('touchcancel',function(){own=false;setOpen(open,true);},{passive:true});
+ p.addEventListener('wheel',function(e){
+  if(!active())return;
+  var sEl=sc(),atTop=!sEl||sEl.scrollTop<=1;
+  if(open&&e.deltaY>6){setOpen(false,true);return;}
+  if(!open&&atTop&&e.deltaY<0){
+   wAcc+=Math.min(36,-e.deltaY*0.45);
+   var vis=Math.min(1,1-Math.exp(-wAcc/62));
+   render(vis,false,wAcc>=THRESH);
+   e.preventDefault();
+   clearTimeout(wT);
+   wT=setTimeout(function(){var ok=wAcc>=THRESH;wAcc=0;setOpen(ok,true);},150);
+  }
+ },{passive:false});
+ p.addEventListener('scroll',function(e){
+  var sEl=sc();
+  if(e.target===sEl&&sEl.scrollTop>2&&open){setOpen(false,true);}
+ },true);
+ window.__sumQ=function(val){setOpen(val<0.5,false);};
+ window.__sumSync=function(reset){var sEl=sc();if(reset||(sEl&&sEl.scrollTop>2))open=false;render(open?1:0,false,false);};
+ window.__sumBusy=function(stepY){
+  if(!active())return false;
+  if(own)return true;
+  var sEl=sc();if(!sEl||sEl.scrollTop>1)return false;
+  return !open&&stepY>0;
+ };
 })();
 </script>
 <style id="rvStyle">
@@ -19444,7 +19523,7 @@ html, body {
   display: none !important;
 }
 
-/* 16B. Liquid Sliding Pill Tabs Switcher (#wsTabs — inspired by video_1.mp4) */
+/* 16B. Liquid Sliding Pill Tabs Switcher (#wsTabs) */
 .ws-tabs {
   position: relative !important;
   display: flex !important;
@@ -19492,7 +19571,7 @@ html[data-theme="light"] .ws-tabs .ws-tab.active {
   color: #1c1c1e !important;
 }
 
-/* The morphing translucent liquid pill behind the active tab */
+/* Morphing translucent liquid glass pill behind the active tab */
 .ws-tab-line {
   position: absolute !important;
   top: 2px !important;
@@ -19524,7 +19603,6 @@ html[data-theme="light"] .ws-tab-line {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 1px 6px rgba(15, 23, 42, 0.06) !important;
 }
 
-/* Trim slight top padding on panes since border lines are gone (tighter visual rhythm) */
 .ws-pane {
   padding-top: 6px !important;
 }
@@ -19536,28 +19614,35 @@ html[data-theme="light"] .ws-tab-line {
   .ws-tab-line { transition: none !important; }
 }
 
-/* --- 17. v19: COLLAPSIBLE SYLLABUS SUMMARY BAR + INSTANT-CLARITY DAILY GOAL READOUT --- */
+/* --- 17. v21: P3 RESISTANCE-PULL SYLLABUS BAR + EXACT A2 TABULAR DAILY GOAL CARD --- */
 
-/* 17A. Collapsible Syllabus Summary Strip (.ws-sum-w > .syl-sum) */
+/* 17A. P3 Resistance-Pull Syllabus Summary Strip (.ws-sum-w > .syl-sum) */
 .ws-sum-w {
-  height: 46px;
+  height: 0px;
   overflow: hidden;
   will-change: height;
 }
-.ws-sum-w.anim,
+.ws-sum-w.anim {
+  transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
 .ws-sum-w.anim .syl-sum {
-  transition: height 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.20s ease;
+  transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease;
 }
 .ws-sum-w .syl-sum {
-  height: 36px;
+  height: 0px;
   margin-bottom: 10px;
   box-sizing: border-box;
   overflow: hidden;
   border-radius: 999px;
+  transform-origin: center top;
+  will-change: transform, opacity, height;
 }
 .ws-sum-w.is-shut .syl-sum {
   border-width: 0 !important;
   border-color: transparent !important;
+}
+.ws-sum-w.is-ready .syl-sum {
+  border-color: var(--primary) !important;
 }
 .ws-sum-w .syl-sum > * {
   opacity: var(--o, 1);
@@ -19569,76 +19654,393 @@ html[data-theme="light"] .ws-tab-line {
   white-space: nowrap;
 }
 
-/* 17B. Daily Goal Card: 2-Column Instant-Clarity Readout (आज पढ़ा | बाकी) */
-.dg-metrics {
+/* 17B. Daily Goal Card — Style A2 (Tabular 2-Row Split inside Right Column) */
+.dg-a2-tbl {
   display: flex;
-  align-items: stretch;
-  gap: 12px;
+  flex-direction: column;
   margin: 4px 0 11px;
 }
-.dg-metrics.is-empty {
-  flex-direction: column;
-  gap: 3px;
+.dg-a2-tbl.is-empty {
+  gap: 4px;
 }
-.dg-metrics.is-empty .dg-rem {
+.dg-a2-tbl.is-empty .dg-rem {
   margin-bottom: 0;
 }
-.dg-m {
+.dg-a2-row {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-  gap: 2px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
-.dg-ml {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1.15;
+.dg-a2-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+.dg-a2-k {
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
 }
-.dg-md {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex: none;
-  display: inline-block;
-}
-.dg-md.pri { background: var(--primary); }
-.dg-md.rem { background: var(--warning); }
-.dg-md.ok  { background: var(--success); }
-.dg-mv {
-  font-size: 20px;
+.dg-a2-v {
+  font-size: 16px;
   font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.15;
-  letter-spacing: -0.025em;
   color: var(--text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.dg-mv.rem {
-  color: #e5e5ea;
+.dg-a2-v.rem {
+  color: rgba(245, 245, 247, 0.72);
+  font-size: 14.5px;
+  font-weight: 700;
 }
-html[data-theme="light"] .dg-mv.rem {
-  color: #3a3a3c;
+html[data-theme="light"] .dg-a2-v.rem {
+  color: rgba(28, 28, 30, 0.68);
 }
-.dg-mv.ok {
+.dg-a2-v.ok {
   color: var(--success);
-  font-size: 16.5px;
+  font-size: 14.5px;
 }
-.dg-msep {
-  width: 1px;
-  background: var(--border);
+
+/* --- 18. v27: HEADER D (20px HERO + HORIZON SWITCH) · 292px SIDEBAR · ICON #2 (STAGGER 3) --- */
+
+/* 18A. Sidebar Drawer Width (292px) & Rounded Right Edge */
+#appSidebar {
+  width: min(292px, 84vw) !important;
+  border-radius: 0 24px 24px 0 !important;
+  background: var(--bg) !important;
+  border-right: 1px solid var(--border) !important;
+}
+
+/* 18B. Header D: Clean 20px Hero App Title (No Dot / No PRO / No X) + Horizon Switch */
+#appSidebar .sb-head {
+  height: calc(60px + var(--sat)) !important;
+  min-height: calc(60px + var(--sat)) !important;
+  padding: var(--sat) 14px 0 16px !important;
+  gap: 10px !important;
+  background: var(--bg) !important;
+}
+#appSidebar .sb-brand {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+#appSidebar .sb-brand b {
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.55px !important;
+  line-height: 1.15 !important;
+  color: var(--text) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+@media (max-width: 345px) {
+  #appSidebar .sb-brand b {
+    font-size: 18px !important;
+  }
+}
+.sb-head-r {
+  display: flex;
+  align-items: center;
   flex: none;
-  margin: 3px 0;
 }
-@media (max-width: 360px) {
-  .dg-metrics { gap: 9px; }
-  .dg-mv { font-size: 17.5px; }
-  .dg-mv.ok { font-size: 15px; }
+
+/* 18C. #2 HORIZON SWITCH — Size M (58 x 34px, Sunrise/Moonrise across the Horizon) */
+.sb-hrz {
+  position: relative;
+  display: inline-block;
+  width: 58px;
+  height: 34px;
+  padding: 0;
+  margin: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(180deg, #0b1024 0%, #162244 68%, #0e162e 100%);
+  box-shadow: inset 0 1.5px 4px rgba(0, 0, 0, 0.48), 0 1px 4px rgba(0, 0, 0, 0.28);
+  transition: background 0.4s ease, border-color 0.34s ease, box-shadow 0.34s ease, transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Extended invisible tap halo for comfortable thumb reach */
+.sb-hrz::after {
+  content: "";
+  position: absolute;
+  inset: -6px -4px;
+}
+.sb-hrz:active {
+  transform: scale(0.95);
+}
+.sb-hrz.is-light {
+  background: linear-gradient(180deg, #ffe8c2 0%, #ffc078 68%, #f59f45 100%);
+  border-color: rgba(217, 119, 6, 0.26);
+  box-shadow: inset 0 1px 3px rgba(180, 83, 9, 0.16), 0 1px 4px rgba(217, 119, 6, 0.16);
+}
+
+/* Upper Sky Clip Zone (above horizon line) */
+.sb-hrz-sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 22px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Subtle twin stars in Dark sky */
+.sb-hrz-sky .hs {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.28s ease, transform 0.32s ease;
+}
+.sb-hrz-sky .hs1 { width: 2px; height: 2px; left: 11px; top: 6px; }
+.sb-hrz-sky .hs2 { width: 1.6px; height: 1.6px; right: 12px; top: 8px; opacity: 0.72; }
+.sb-hrz.is-light .sb-hrz-sky .hs {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+/* Rising Sun & Rising Moon SVG icons — clipped cleanly at the horizon */
+.sb-hrz-sun,
+.sb-hrz-moon {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 19px;
+  height: 19px;
+  margin-left: -9.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: transform 0.44s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease;
+}
+
+/* Dark Mode: Moon risen above horizon, Sun tucked below horizon */
+.sb-hrz-moon {
+  color: #e8f1ff;
+  filter: drop-shadow(0 0 6px rgba(147, 197, 253, 0.7));
+  transform: translate3d(0, -3px, 0) rotate(0deg);
+  opacity: 1;
+}
+.sb-hrz-sun {
+  color: #d96b00;
+  filter: drop-shadow(0 0 6px rgba(255, 196, 61, 0.85));
+  transform: translate3d(0, 18px, 0) rotate(-35deg);
+  opacity: 0;
+}
+
+/* Light Mode: Sun rises cleanly above horizon, Moon sets below horizon */
+.sb-hrz.is-light .sb-hrz-sun {
+  transform: translate3d(0, -3px, 0) rotate(0deg);
+  opacity: 1;
+}
+.sb-hrz.is-light .sb-hrz-moon {
+  transform: translate3d(0, 18px, 0) rotate(35deg);
+  opacity: 0;
+}
+
+/* Crisp Glowing Horizon Line */
+.sb-hrz-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  height: 1.5px;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(90deg, rgba(147, 197, 253, 0.1) 0%, rgba(186, 220, 255, 0.82) 50%, rgba(147, 197, 253, 0.1) 100%);
+  transition: background 0.36s ease;
+}
+.sb-hrz.is-light .sb-hrz-line {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.96) 50%, rgba(255, 255, 255, 0.18) 100%);
+}
+
+/* Lower Sea / Ground Band with Soft Reflection Shimmer */
+.sb-hrz-sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 23px;
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(11, 18, 38, 0.85) 0%, rgba(7, 11, 24, 0.96) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.38s ease;
+}
+.sb-hrz.is-light .sb-hrz-sea {
+  background: linear-gradient(180deg, rgba(232, 130, 38, 0.62) 0%, rgba(206, 98, 22, 0.78) 100%);
+}
+.sb-hrz-sea .hr {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(186, 220, 255, 0.45);
+  box-shadow: 0 3px 0 -0.4px rgba(186, 220, 255, 0.22);
+  transform: translateY(-1px);
+  transition: background-color 0.36s ease, box-shadow 0.36s ease, width 0.36s ease;
+}
+.sb-hrz.is-light .sb-hrz-sea .hr {
+  width: 24px;
+  background: rgba(255, 248, 220, 0.75);
+  box-shadow: 0 3px 0 -0.4px rgba(255, 248, 220, 0.38);
+}
+
+/* 18D. Clean Grouped Soft-Pebble Body Rows (Quick Controls & Tools) */
+#appSidebar .sb-body {
+  padding: 6px 12px 16px !important;
+}
+#appSidebar .sb-sec {
+  font-size: 10.5px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.75px !important;
+  color: var(--muted-dim) !important;
+  margin: 16px 10px 7px !important;
+}
+#appSidebar .sb-sec:first-child {
+  margin-top: 6px !important;
+}
+.sb-grp {
+  background: var(--pebble-bg);
+  border: 1px solid var(--pebble-border);
+  border-radius: 18px;
+  box-shadow: var(--pebble-shadow);
+  overflow: hidden;
+}
+#appSidebar .sb-grp .sb-row {
+  position: relative !important;
+  min-height: 48px !important;
+  padding: 9px 12px !important;
+  gap: 11px !important;
+  border-radius: 0 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+  transition: background-color 0.12s ease !important;
+}
+#appSidebar .sb-grp .sb-row:active,
+#appSidebar .sb-grp .sb-row.open {
+  background: var(--surface-hover) !important;
+}
+#appSidebar .sb-grp .sb-row + .sb-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 53px;
+  right: 12px;
+  height: 1px;
+  background: var(--border-subtle);
+  pointer-events: none;
+}
+#appSidebar .sb-grp .sb-row .sb-ic {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 9px !important;
+  background: var(--primary-dim) !important;
+  color: var(--primary) !important;
+}
+#appSidebar .sb-grp .sb-row .sb-ic svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke-width: 2 !important;
+}
+#appSidebar .sb-grp .sb-row .sb-nm {
+  font-size: 13.8px !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+  letter-spacing: -0.1px;
+}
+#appSidebar .sb-grp .sb-row .sb-bd,
+html[data-theme="light"] #appSidebar .sb-grp .sb-row .sb-bd {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--border-subtle) !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  color: var(--muted) !important;
+  gap: 5px !important;
+}
+#appSidebar .sb-grp .sb-row .sb-bd i.sb-dd {
+  width: 6.5px !important;
+  height: 6.5px !important;
+}
+#appSidebar .sb-grp .sb-row .sb-cv,
+#appSidebar .sb-grp .sb-row .sb-nav {
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: -3px !important;
+  opacity: 0.5 !important;
+}
+#appSidebar .sb-grp .sb-row.open .sb-cv {
+  opacity: 0.95 !important;
+}
+
+/* 18E. Floating Inset Account Footer Card */
+#appSidebar .sb-foot {
+  margin: 6px 12px calc(12px + var(--sab)) !important;
+  padding: 10px 11px !important;
+  border-radius: 18px !important;
+  background: var(--pebble-bg) !important;
+  border: 1px solid var(--pebble-border) !important;
+  box-shadow: var(--pebble-shadow) !important;
+  gap: 10px !important;
+}
+#appSidebar .sb-av {
+  width: 36px !important;
+  height: 36px !important;
+}
+#appSidebar .sb-fn {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+}
+#appSidebar .sb-fs {
+  font-size: 11.5px !important;
+  margin-top: 1px;
+}
+#appSidebar .sb-dots {
+  width: 32px !important;
+  height: 32px !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+}
+#appSidebar .sb-dots:active {
+  background: var(--surface-hover) !important;
+  color: var(--text) !important;
+}
+#sbOpt {
+  right: 12px !important;
+}
+#sbPop {
+  right: 0 !important;
+  bottom: calc(100% + 8px) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-hrz, .sb-hrz-sun, .sb-hrz-moon, .sb-hrz-line, .sb-hrz-sea, .sb-hrz-sea .hr, .sb-hrz-sky .hs {
+    transition: none !important;
+  }
 }
 </style>
 </body>
