@@ -3601,7 +3601,7 @@ body.chp-on .bbw{transform:translateY(105%)!important;pointer-events:none!import
 <style id="v3css">
 .wrap{display:none!important}.bbw{display:none!important}
 .ws-track{width:300%}.ws-pane{width:33.3333%}
-.ws-tabs{grid-template-columns:repeat(3,1fr)}.ws-tab-line{width:calc(100% / 3)}
+.ws-tabs{grid-template-columns:repeat(2,1fr)}.ws-tab-line{width:50%}
 .ws-ghost,.ws-hd{left:66.6667%;width:33.3333%}
 .sp-fab,body.nav-hide .sp-fab{bottom:calc(20px + var(--sab))}
 .an-pill{height:34px;padding:0 12px;border:1px solid var(--border);border-radius:17px;background:var(--surface-hover);color:var(--primary);font:inherit;font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
@@ -3984,28 +3984,28 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
         <div class="stat-icon-wrap"><svg class="ic"><use href="#i-timer"/></svg></div>
         <div class="stat-body">
           <span class="stat-val" id="todayTime">0m</span>
-          <span class="stat-lbl">TODAY'S TIME</span>
+          <span class="stat-lbl">आज का समय</span>
         </div>
       </div>
       <div class="stat-capsule">
         <div class="stat-icon-wrap"><svg class="ic"><use href="#i-check-circle"/></svg></div>
         <div class="stat-body">
           <span class="stat-val" id="todaySessions">0</span>
-          <span class="stat-lbl">TODAY SESSIONS</span>
+          <span class="stat-lbl">आज के सेशन</span>
         </div>
       </div>
       <div class="stat-capsule">
         <div class="stat-icon-wrap"><svg class="ic"><use href="#i-book"/></svg></div>
         <div class="stat-body">
           <span class="stat-val" id="todaySubjects">0</span>
-          <span class="stat-lbl">TODAY SUBJECTS</span>
+          <span class="stat-lbl">विषय पढ़े</span>
         </div>
       </div>
       <div class="stat-capsule">
         <div class="stat-icon-wrap"><svg class="ic"><use href="#i-database"/></svg></div>
         <div class="stat-body">
           <span class="stat-val" id="todayChapters">0</span>
-          <span class="stat-lbl">TODAY CHAPTERS</span>
+          <span class="stat-lbl">चैप्टर कवर</span>
         </div>
       </div>
     </div>
@@ -4498,7 +4498,6 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <div class="ws-tabs" id="wsTabs" role="tablist">
     <button type="button" class="ws-tab active" role="tab" onclick="wsSetTab(0)">Analytics</button>
     <button type="button" class="ws-tab" role="tab" onclick="wsSetTab(1)">History</button>
-    <button type="button" class="ws-tab" role="tab" onclick="wsSetTab(2)">Syllabus</button>
     <i class="ws-tab-line" id="wsTabLine"></i>
   </div>
   <div class="rb-row" id="wsRb"></div>
@@ -5674,6 +5673,7 @@ function updateDailyStats() {
   if (g('todayTime')) g('todayTime').textContent = timeText;
   if (g('todaySessions')) g('todaySessions').textContent = count;
   updateWeeklyHabit();
+  try { if (typeof anRender === 'function') anRender(); } catch (e) {}
 }
 
 const defaultData = {
@@ -6547,6 +6547,20 @@ function spFabPaint() {   // टाइमर चालू / पॉज़ हो 
   document.body.classList.toggle('sp-live', act);
   f.setAttribute('aria-label', act ? 'चालू टाइमर पर वापस जाएँ' : 'Study Session शुरू करें');
   if (act) { const t = document.getElementById('spFabT'), sec = totalT(); if (t) t.textContent = p2(Math.floor(sec / 60)) + ':' + p2(sec % 60); }
+  const gb = document.getElementById('anNewSessBtn');
+  if (gb) {
+    const lbl = gb.querySelector('span');
+    if (lbl) lbl.textContent = state.run ? 'चालू सेशन' : (act ? 'रुका सेशन' : 'नया सेशन');
+    gb.classList.toggle('is-live', !!state.run);
+  }
+  const lcta = document.querySelector('#wsPane2 .spb-cta');
+  if (lcta && typeof chSt !== 'undefined' && chSt.lec) {
+    const sameL = act && g('mSub') && g('mSub').value === chSt.sub && g('mChap') && g('mChap').value === chSt.chap && g('mLec') && g('mLec').value === chSt.lec;
+    const sp = lcta.querySelector('span');
+    if (sp) sp.textContent = sameL ? (state.run ? 'चालू सेशन खोलें' : 'रुका सेशन खोलें') : 'इस लेक्चर का नया सेशन';
+    lcta.classList.toggle('is-live', !!(sameL && state.run));
+  }
+  if (window.__fabSync) window.__fabSync();
 }
 function openStudyPage() {
   const el = document.getElementById('studyPage'); if (!el || spOpen) return;
@@ -6566,7 +6580,8 @@ function spCloseNow() { if (spOpen) spFinish(); }
 (function () {   // + बटन सिर्फ़ Home टैब पर दिखे (Master Database / Study Session खुले हों तो नहीं)
   const fab = document.getElementById('spFab'), vs = document.getElementById('view-study'); if (!fab || !vs) return;
   const sync = function () {
-    const bc = document.body.classList, show = bc.contains('in-ws') && wsOpen && (wsTab === 0 || wsTab === 1) && !['sp-open', 'ws-deep', 'ws-sel', 'ds-on', 'tl-open', 'sb-open', 'chp-on'].some(c => bc.contains(c));
+    const live = !!(state.run || state.elapsed > 0);
+    const bc = document.body.classList, show = live && bc.contains('in-ws') && wsOpen && !['sp-open', 'ws-sel', 'ds-on', 'tl-open', 'sb-open', 'chp-on'].some(c => bc.contains(c));
     fab.classList.toggle('hide', !show);
   };
   new MutationObserver(sync).observe(vs, { attributes: true, attributeFilter: ['class'] });
@@ -7951,7 +7966,7 @@ let wsOpen = false, wsTab = 0, wsDepth = 0;
 let wsDefKey = (() => { try { const s = localStorage.getItem(WS_KEY); if (s && WS_VIEWS.some(m => m.key === s)) return s; } catch (e) {} return 'list'; })();
 let wsViewIdx = Math.max(0, WS_VIEWS.findIndex(m => m.key === wsDefKey));
 let chF = { sort: 'recent', stat: 'all', sub: 'all' }, chDraft = null;
-const chSt = { sub: null, chap: null, lec: null, y: 0, cy: 0 };
+const chSt = { sub: null, chap: null, lec: null, y: 0, cy: 0, sy: 0, tab: 'lecs', lf: 'all' };
 let chRF = { d: [], m: [], l: [] }, chRD = null;
 const CH_SORT = [['recent', 'हाल का रिवीजन'], ['most', 'ज़्यादा रिवीजन'], ['name', 'नाम A–Z'], ['subject', 'विषय के अनुसार'], ['progress', 'ज़्यादा लेक्चर पूरे'], ['least', 'कम रिवीजन']];
 const CH_STAT = [['started', 'शुरू हो चुके'], ['idle', 'अभी शुरू नहीं']];
@@ -8082,26 +8097,88 @@ function chDetailHTML(o) {
     '<div class="ch-sh"><span>लेक्चर-वार</span><small>किसी पर टैप करें</small></div><div class="chl-wrap">' + (o.all.length ? o.all.map(l => '<button type="button" class="chl-chip' + (o.cnt[l] ? ' on' : '') + '" data-lec="' + esc(l) + '">' + esc(l) + (o.cnt[l] ? '<b>' + o.cnt[l] + '</b>' : '') + '</button>').join('') : '<span class="ch-empty-sm">कोई लेक्चर नहीं</span>') + '</div>' +
     '<div class="ws-dv"></div><div class="ch-sh"><span>सारे रिकॉर्ड</span><span class="ch-rc">' + (n ? rows.length + ' of ' + o.recs.length : o.recs.length) + '<button type="button" class="rfb' + (n ? ' has' : '') + '" onclick="openFSheet()" aria-label="Filter records">' + SVG_FLT + '<span class="rfb-n">' + n + '</span></button></span></div><div class="chr-list">' + (rows.length ? rows.map(r => chRec(r)).join('') : '<div class="wv-empty">' + (n ? 'इस फ़िल्टर से कोई रिकॉर्ड नहीं मिला' : 'इस चैप्टर का अभी कोई रिवीजन नहीं') + '</div>') + '</div>';
 }
+function startCurLecSession() { if (chSt.sub && chSt.chap && chSt.lec) startLecSession(chSt.sub, chSt.chap, chSt.lec); }
+function startLecSession(sub, chap, lec) {
+  const locked = !!(state.run || state.elapsed > 0);
+  if (locked) {
+    const curS = g('mSub') ? g('mSub').value : '', curC = g('mChap') ? g('mChap').value : '', curL = g('mLec') ? g('mLec').value : '';
+    openStudyPage();
+    if (curS !== sub || curC !== chap || curL !== lec) showIsland('चालू टाइमर पहले से चल रहा है', 'warning');
+    return;
+  }
+  applySelection(sub, chap, lec);
+  updateSelectionSummary();
+  persistSession();
+  openStudyPage();
+}
+function chSetChapStat(v) {
+  if (chF.stat === v) return;
+  chF.stat = v;
+  haptic('light');
+  wsRender();
+}
+function chSetChapTab(t) {
+  if (chSt.tab === t) return;
+  chSt.tab = t;
+  haptic('light');
+  wsRender();
+}
+function chSetLecFilter(f) {
+  if (chSt.lf === f) return;
+  chSt.lf = f;
+  haptic('light');
+  wsRender();
+}
+function chSubPillsHTML(sub) {
+  const all = chData().filter(o => o.sub === sub);
+  const nAll = all.length, nSt = all.filter(o => o.recs.length > 0).length, nId = nAll - nSt;
+  const pill = (k, lbl, n) => '<button type="button" class="spb-pill' + (chF.stat === k ? ' on' : '') + '" onclick="chSetChapStat(\'' + k + '\')">' + lbl + '<span>' + n + '</span></button>';
+  return '<div class="spb-pills">' + pill('all', 'सभी', nAll) + pill('started', 'शुरू हुए', nSt) + pill('idle', 'बाकी', nId) + '</div>';
+}
 function chLecHTML(o, lec) {
   const all = o.recs.filter(r => r.lec === lec), tot = all.reduce((a, r) => a + (Number(r.time) || 0), 0);
-  if (!all.length) return '<div class="chd-stats">' + chStat(0, 'रिवीजन') + chStat('0m', 'कुल समय') + chStat('—', 'औसत') + chStat('—', 'आख़िरी') + '</div>' + wsEmptyBox('अभी कोई रिवीजन नहीं', 'इस लेक्चर का रिवीजन अभी नहीं हुआ', null, 'hist') + '';
+  const liveNow = !!(state.run || state.elapsed > 0);
+  const sameLive = liveNow && g('mSub') && g('mSub').value === o.sub && g('mChap') && g('mChap').value === o.chap && g('mLec') && g('mLec').value === lec;
+  const ctaLbl = sameLive ? (state.run ? 'चालू सेशन खोलें' : 'रुका सेशन खोलें') : 'इस लेक्चर का नया सेशन';
+  const ctaBtn = '<button type="button" class="spb-cta' + (sameLive && state.run ? ' is-live' : '') + '" onclick="startCurLecSession()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>' + ctaLbl + '</span></button>';
+  if (!all.length) return '<div class="chd-stats">' + chStat(0, 'रिवीजन') + chStat('0m', 'कुल समय') + chStat('—', 'औसत') + chStat('—', 'आख़िरी') + '</div>' + ctaBtn + wsEmptyBox('अभी कोई रिवीजन नहीं', 'इस लेक्चर का रिवीजन अभी नहीं हुआ', null, 'hist');
   const dc = { Easy: 0, Medium: 0, Hard: 0 }; all.forEach(r => { if (dc[r.diff] !== undefined) dc[r.diff]++; });
   const first = all.reduce((a, r) => Math.min(a, chTs(r.date) || a), Infinity), last = all.reduce((a, r) => Math.max(a, chTs(r.date)), 0);
   const w = k => (dc[k] / all.length * 100) + '%';
-  return '<div class="chd-stats">' + chStat(all.length, 'रिवीजन') + chStat(chMin(tot), 'कुल समय') + chStat(chMin(tot / all.length), 'औसत') + chStat(chDate(last), 'आख़िरी') + '</div>' +
+  return '<div class="chd-stats">' + chStat(all.length, 'रिवीजन') + chStat(chMin(tot), 'कुल समय') + chStat(chMin(tot / all.length), 'औसत') + chStat(chDate(last), 'आख़िरी') + '</div>' + ctaBtn +
     '<div class="ch-sh"><span>कठिनाई</span><small>पहला: ' + chDate(first) + '</small></div><div class="dsp"><i style="width:' + w('Easy') + ';background:var(--d-easy)"></i><i style="width:' + w('Medium') + ';background:var(--d-med)"></i><i style="width:' + w('Hard') + ';background:var(--d-hard)"></i></div><div class="dl"><span>Clear <b>' + dc.Easy + '</b></span><span>Practice <b>' + dc.Medium + '</b></span><span>Relearn <b>' + dc.Hard + '</b></span></div>' +
     '<div class="ws-dv"></div><div class="ch-sh"><span>इस लेक्चर के रिकॉर्ड</span><small>' + all.length + '</small></div><div class="chr-list">' + all.map((r, k) => chRec(r, 'रिवीजन #' + (all.length - k))).join('') + '</div>';
 }
-// ---------- चैप्टर पेज: सिर्फ़ लेक्चर सूची (आंकड़े/रिकॉर्ड तीन-डॉट शीट में) ----------
-function chLecListHTML(o) {
+// ---------- चैप्टर पेज (Option B): 4 स्टैट कार्ड + [लेक्चर | सभी रिकॉर्ड] स्विच ----------
+function chLecListHTML(o, lf) {
   if (!o.all.length) return wsEmptyBox('अभी कोई लेक्चर नहीं', 'इस चैप्टर में अभी लेक्चर नहीं जुड़े', null, 'list');
-  const items = o.all.map(l => {
+  const f = lf || 'all';
+  const filtered = o.all.filter(l => {
+    const has = (o.cnt[l] || 0) > 0;
+    return f === 'all' ? true : (f === 'done' ? has : !has);
+  });
+  if (!filtered.length) return '<div class="wv-empty">' + (f === 'done' ? 'अभी कोई लेक्चर पढ़ा नहीं गया' : 'सभी लेक्चर पढ़े जा चुके हैं!') + '</div>';
+  const items = filtered.map(l => {
     const rs = o.recs.filter(r => r.lec === l), tm = rs.reduce((a, r) => a + (Number(r.time) || 0), 0), last = rs.reduce((a, r) => Math.max(a, chTs(r.date) || 0), 0);
     return { sub: o.sub, col: subCol(o.sub), title: l, ns: true, idle: !rs.length, d1: last ? chDate(last) : '—', g: last ? chDate(last) : 'अभी शुरू नहीं',
-      r1: rs.length + ' रिवीजन', pill: rs.length ? chMin(tm) : 'नया', pc: 'pn', attr: 'data-lec="' + esc(l) + '"',
+      r1: rs.length ? (rs.length + ' रिवीजन') : 'अभी शुरू नहीं', pill: rs.length ? chMin(tm) : 'बाकी', pc: rs.length ? 'lo' : 'pn', attr: 'data-lec="' + esc(l) + '"',
       cols: [l, rs.length, chMin(tm), last ? chDate(last) : '—'] };
   });
   return wsBuild(items, 1, ['Lecture', 'Revisions', 'Time', 'Last']);
+}
+function chPageHTML(o) {
+  const tab = chSt.tab === 'recs' ? 'recs' : 'lecs';
+  const stats = '<div class="chd-stats">' + chStat(o.recs.length, 'रिवीजन') + chStat(chMin(o.time), 'कुल समय') + chStat(o.done + '/' + o.all.length, 'लेक्चर') + chStat(o.last ? chDate(o.last) : '—', 'आख़िरी') + '</div>';
+  const seg = '<div class="spb-seg" role="tablist">'
+    + '<button type="button" role="tab" class="spb-seg-btn' + (tab === 'lecs' ? ' on' : '') + '" aria-selected="' + (tab === 'lecs') + '" onclick="chSetChapTab(\'lecs\')">लेक्चर<span>' + o.all.length + '</span></button>'
+    + '<button type="button" role="tab" class="spb-seg-btn' + (tab === 'recs' ? ' on' : '') + '" aria-selected="' + (tab === 'recs') + '" onclick="chSetChapTab(\'recs\')">सभी रिकॉर्ड<span>' + o.recs.length + '</span></button>'
+    + '</div>';
+  if (tab === 'recs') return stats + seg + CR.recs(o);
+  const nAll = o.all.length, nDone = o.done, nTodo = Math.max(0, nAll - nDone);
+  const f = chSt.lf || 'all';
+  const pill = (k, lbl, n) => '<button type="button" class="spb-pill' + (f === k ? ' on' : '') + '" onclick="chSetLecFilter(\'' + k + '\')">' + lbl + '<span>' + n + '</span></button>';
+  const pills = '<div class="spb-pills">' + pill('all', 'सभी', nAll) + pill('done', 'पढ़े हुए', nDone) + pill('todo', 'बाकी', nTodo) + '</div>';
+  return stats + seg + pills + chLecListHTML(o, f);
 }
 var chShOpen = false, chReopen = false;
 function chCurObj() { return chSt.chap ? chData().find(x => x.sub === chSt.sub && x.chap === chSt.chap) : null; }
@@ -8219,8 +8296,10 @@ var chShKeep = null;
 function chRecFilter() { chReopen = true; openFSheet(); }   // रिकॉर्ड शीट अपनी जगह खुली रहे, फ़िल्टर उसके ऊपर खुले
 function wsPush() { try { history.pushState({ wd: wsDepth + 1 }, ''); wsDepth++; } catch (e) {} }
 function chSubOpen(s) {
-  chSt.sy = g('wsPane2').scrollTop; chSt.sub = s; chSt.chap = null; chSt.lec = null; chSt.direct = false; chSt.viaSub = false; chPopMem = null; chF = { sort: 'recent', stat: 'all', sub: 'all' }; haptic('light');
-  wsPush(); wsRender(); wsSetScroll(1, 0);
+  const wasSearch = wsSearchOn(); if (wasSearch) dsCloseDirect();
+  chSt.sub = s; chSt.chap = null; chSt.lec = null; chSt.tab = 'lecs'; chSt.lf = 'all'; chSt.direct = false; chSt.viaSub = false; chPopMem = null; chF = { sort: 'recent', stat: 'all', sub: 'all' }; haptic('light');
+  if (!wasSearch) wsPush();
+  wsRender();
 }
 
 // ---------- विषय टच: एक ही पॉपअप में चैप्टर → (टैप पर) उसके नीचे लेक्चर, Notes के फ़ोल्डर जैसा ----------
@@ -8232,7 +8311,7 @@ function subPopGo(sub, chap, item) {   // item: 'all' या लेक्चर 
   chSt.sy = g('wsPane2').scrollTop; chF = { sort: 'recent', stat: 'all', sub: 'all' }; chRF = { d: [], m: [], l: [] };
   chSt.sub = sub; chSt.chap = chap; chSt.viaSub = true; haptic('light');
   if (item === 'all') { chSt.lec = null; chSt.direct = false; } else { chSt.lec = item; chSt.cy = 0; chSt.direct = true; }
-  wsPush(); wsRender(); wsSetScroll(1, 0);
+  wsPush(); wsRender(); wsSetScroll(2, 0);
 }
 var wsPanelSnap = null;
 function chPopSnapClose() {   // पैनल जैसे हैं वैसे ही पुराने पेज की कॉपी में रखो; असली पैनल तुरंत हटें (बिना स्लाइड), नया पेज उन्हें ढकते हुए आए
@@ -8343,21 +8422,8 @@ function subPopOpenNow(row, ev, restore) {   // v11: विषय टच = द�
 
 // ---------- हेडर: पॉपअप खुलने से पहले वैसे ही ऊपर सरके जैसे नीचे scroll पर सरकता है; बंद होने पर वापस ----------
 var chHdr = null;
-function chHdrHide(done) {
-  chHdr = null;
-  if (!wsOpen || !wsCollapsible()) { done(); return; }
-  const pane = g('wsPane' + wsTab), S = Math.max(0, pane.scrollTop), y = wsHdrY(S);
-  if (y <= -WS_TOPH + 0.5) { done(); return; }                                   // पहले से छिपा है
-  if (pane.scrollHeight - pane.clientHeight < WS_TOPH + 2 && S < WS_TOPH) { done(); return; }   // छोटी सूची: scroll से छिप नहीं सकता
-  chHdr = { S: S, tab: wsTab };
-  wsSnapGlide(pane, wsTab, true);
-  setTimeout(done, 280);                                                          // सरकना खत्म होने के बाद पॉपअप, ताकि पंक्ति की जगह पक्की रहे
-}
-function chHdrRestore() {
-  const h = chHdr; chHdr = null;
-  if (!h || !wsOpen || wsTab !== h.tab || !wsCollapsible()) return;
-  wsSnapGlide(g('wsPane' + wsTab), wsTab, false, h.S);
-}
+function chHdrHide(done) { chHdr = null; if (done) done(); }
+function chHdrRestore() { chHdr = null; }
 function chHdrGate(fn, row, ev, restore) {
   if (chPopEl) { fn(row, ev, restore); return; }
   chHdrHide(function () { fn(row, ev, restore); });
@@ -8455,39 +8521,46 @@ document.addEventListener('click', e => {
 function chOpenLec(sub, chap, lec) {   // सीधे Lecture के डेटा पर (बीच का सूची पेज छोड़कर); Back से सूची, फिर चैप्टर
   chSt.y = g('wsPane2').scrollTop; chSt.sub = sub; chSt.chap = chap; chSt.lec = lec; chSt.cy = 0; chSt.direct = true; chSt.viaSub = false;
   chRF = { d: [], m: [], l: [] }; haptic('light');
-  wsPush(); wsRender(); wsSetScroll(1, 0);
+  wsPush(); wsRender(); wsSetScroll(2, 0);
 }
 window.addEventListener('popstate', () => chPopClose());
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { chPopClose(); chHdrRestore(); } });
 function chOpen(s, c, fromSearch) {
-  chSt.y = g('wsPane2').scrollTop; chSt.sub = s; chSt.chap = c; chSt.lec = null; chSt.direct = false; chSt.viaSub = false; chRF = { d: [], m: [], l: [] }; haptic('light');
-  if (fromSearch) {
+  const wasSearch = wsSearchOn(); if (wasSearch) dsCloseDirect();
+  const prevSub = chSt.sub;
+  chSt.sub = s; chSt.chap = c; chSt.lec = null; chSt.tab = 'lecs'; chSt.lf = 'all'; chSt.direct = false; chSt.viaSub = false; chRF = { d: [], m: [], l: [] }; haptic('light');
+  if (fromSearch || (wasSearch && !prevSub)) {
     chPopMem = null;
     chF = { sort: 'recent', stat: 'all', sub: 'all' };
     try { while (wsDepth < 3) { history.pushState({ wd: wsDepth + 1 }, ''); wsDepth++; } history.replaceState({ wd: wsDepth }, ''); } catch (e) {}
-  } else wsPush();
-  wsRender(); wsSetScroll(1, 0);
+  } else if (!wasSearch) {
+    wsPush();
+  }
+  wsRender();
 }
 function chLecOpen(l) {
-  chSt.cy = g('wsPane2').scrollTop; chSt.lec = l; chSt.direct = false; haptic('light'); wsPush(); wsRender(); wsSetScroll(1, 0);
+  chSt.lec = l; chSt.direct = false; haptic('light'); wsPush(); wsRender();
 }
-function chBackDo() {
-  if (chSt.viaSub) { chSt.viaSub = false; chSt.sub = null; chSt.chap = null; chSt.lec = null; chSt.direct = false; chRF = { d: [], m: [], l: [] }; wsRender(); requestAnimationFrame(() => { wsSetScroll(1, chSt.sy || 0); chPopRestoreNow(); }); return; }   // विषय-पॉपअप से आए थे: Back से सीधे विषय सूची + पॉपअप दोबारा
-  if (chSt.lec && chSt.direct) { chSt.direct = false; chSt.lec = null; chSt.chap = null; chRF = { d: [], m: [], l: [] }; wsRender(); requestAnimationFrame(() => wsSetScroll(1, chSt.y)); chPopSchedule(); return; }   // पॉपअप से सीधे आए थे: Back से सीधे चैप्टर सूची + पॉपअप दोबारा
-  if (chSt.lec) { chSt.lec = null; wsRender(); requestAnimationFrame(() => wsSetScroll(1, chSt.cy)); return; }
-  if (chSt.chap) { chSt.chap = null; chRF = { d: [], m: [], l: [] }; wsRender(); requestAnimationFrame(() => wsSetScroll(1, chSt.y)); chPopSchedule(); return; }   // All Lectures पेज से Back: चैप्टर सूची + पॉपअप दोबारा
-  if (chSt.sub) { chSt.sub = null; chPopMem = null; wsRender(); requestAnimationFrame(() => wsSetScroll(1, chSt.sy || 0)); }   // विषय सूची: पॉपअप की याद साफ़
+function chBackDo(silent) {
+  if (chSt.lec) { chSt.lec = null; }
+  else if (chSt.chap) { chSt.chap = null; chSt.tab = 'lecs'; chSt.lf = 'all'; chRF = { d: [], m: [], l: [] }; }
+  else if (chSt.sub) { chSt.sub = null; chPopMem = null; }
+  else return;
+  if (!silent) wsRender();
 }
 function chJump(k) {
-  if (chSt.direct && chSt.lec) {
-    if (k === 1) { chSt.direct = false; chSt.lec = null; wsRender(); requestAnimationFrame(() => wsSetScroll(1, 0)); return; }   // चैप्टर नाम दबाया: उसकी लेक्चर सूची
-    k = k - 1;   // विषय का नाम: एक कदम कम (बीच का पेज इतिहास में है ही नहीं)
-  }
-  if (wsDepth > k) history.go(-k); else for (let i = 0; i < k; i++) chBackDo(); }
+  if (!(k > 0)) return;
+  if (wsDepth > k) history.go(-k);
+  else { for (let i = 0; i < k; i++) chBackDo(i < k - 1); }
+}
 
 // ---------- हेडर अब हर पेज की लिस्ट के अंदर रहता है और लिस्ट के साथ अपने-आप (बिना देरी) चलता है ----------
-function rbInner(lvl) {   // रिबन: विषय › चैप्टर › (लेक्चर)
-  const n = lvl === 3 ? [[chSt.sub, 2], [chSt.chap, 1], [chSt.lec, 0]] : [[chSt.sub, 1], [chSt.chap, 0]];
+function rbInner(lvl) {   // रिबन: सभी विषय › विषय › चैप्टर › लेक्चर
+  const n = lvl === 3
+    ? [['सभी विषय', 3], [chSt.sub, 2], [chSt.chap, 1], [chSt.lec, 0]]
+    : lvl === 2
+      ? [['सभी विषय', 2], [chSt.sub, 1], [chSt.chap, 0]]
+      : [['सभी विषय', 1], [chSt.sub, 0]];
   return '<div class="rb">' + n.map(x => '<span class="rb-st"' + (x[1] ? ' role="button" onclick="chJump(' + x[1] + ')"' : ' aria-current="page"') + '><b>' + esc(x[0]) + '</b></span>').join('') + '</div>';
 }
 var rbRaf = 0;
@@ -8498,64 +8571,201 @@ function rbSync() {   // लिस्ट रिबन के नीचे पह
   r.classList.toggle('stk', w.getBoundingClientRect().top < r.getBoundingClientRect().bottom - 1);
 }
 document.addEventListener('scroll', e => { const p = e.target; if (p && p.classList && p.classList.contains('ws-pane')) { cancelAnimationFrame(rbRaf); rbRaf = requestAnimationFrame(rbSync); } }, true);
-function wsSetPane(id, html) {   // लिस्ट बदलो पर हेडर को मत मिटाओ
-  const pn = g(id), ch = g('wsChrome'), had = pn.contains(ch);
-  if (had) g('wsScreen').insertBefore(ch, g('wsVp'));
+function wsSetPane(id, html) {   // v15: हेडर हमेशा स्थिर ऊपर है; पैनल में केवल साफ़ सामग्री
+  const pn = g(id); if (!pn) return;
   pn.innerHTML = '<div class="ws-bounce-wrap">' + html + '</div>';
-  if (had) pn.insertBefore(ch, pn.firstChild);
 }
 var wsOv = null, wsOvT = 0;
-function wsHdrFade(c, off, anim) {   // क्लोन का ऊपरी बार (.ws-top) भी असली हेडर जितना फीका; लगभग पूरा छिपा हो तो visibility:hidden (स्टेटस बार में ब्लिंक नहीं)
-  const tp = c && c.querySelector('.ws-top'); if (!tp) return;
-  const o = Math.max(0, Math.min(1, 1 - off / 52));
-  tp.style.setProperty('transition', anim ? 'opacity .28s cubic-bezier(.22,1,.36,1), border-color .38s ease' : 'none');
-  tp.style.setProperty('opacity', String(o));
-  tp.style.setProperty('visibility', off >= 50 ? 'hidden' : 'visible');
-}
-function wsOvStart() {   // टैब बदलने से पहले: हेडर की स्थिर कॉपी स्क्रीन पर टिका दो
-  clearTimeout(wsOvT); if (wsOv) { wsOv.remove(); wsOv = null; }
-  const sc = g('wsScreen'), c = wsHeaderClone();
-  c.classList.add('ws-ov'); c.style.transition = 'none';
-  const S = Math.max(0, g('wsPane' + wsTab).scrollTop), off = wsCollapsible() ? Math.max(0, Math.min(52, -wsHdrY(S))) : 0;
-  c.style.transform = 'translate3d(0,' + (-off) + 'px,0)'; wsHdrFade(c, off, false);
-  sc.appendChild(c); sc.classList.add('ws-swiping'); wsOv = c;
-}
-function wsOvLine(prog) {   // टैब की नीली लाइन उंगली के साथ चले
-  if (!wsOv) return;
-  const ln = wsOv.querySelector('.ws-tab-line');
-  if (ln) { ln.style.transition = 'none'; ln.style.transform = 'translate3d(' + (prog * 100) + '%,0,0)'; }
-  wsOv.querySelectorAll('.ws-tab').forEach((b, i) => b.classList.toggle('active', i === Math.round(prog)));
-}
-function wsOvEnd() { clearTimeout(wsOvT); if (wsOv) { wsOv.remove(); wsOv = null; } g('wsScreen').classList.remove('ws-swiping'); }
-function wsOvFinish(i) {   // स्लाइड खत्म होने तक कॉपी टिके, फिर असली हेडर दिखे (उसी जगह)
-  if (!wsOv) return;
-  const c = wsOv, S = Math.max(0, g('wsPane' + i).scrollTop), off = wsCollapsible() ? Math.max(0, Math.min(52, -wsHdrY(S))) : 0;
-  const tp = c.querySelector('.ws-top'); if (tp) tp.innerHTML = g('wsTop').innerHTML.replace(/ id="[^"]*"/g, '');
-  const ease = 'transform .28s cubic-bezier(.22,1,.36,1)';
-  c.style.transition = ease; c.style.transform = 'translate3d(0,' + (-off) + 'px,0)'; wsHdrFade(c, off, true);
-  const ln = c.querySelector('.ws-tab-line'); if (ln) { ln.style.transition = ease; ln.style.transform = 'translate3d(' + (i * 100) + '%,0,0)'; }
-  c.querySelectorAll('.ws-tab').forEach((b, k) => b.classList.toggle('active', k === i));
-  clearTimeout(wsOvT); wsOvT = setTimeout(wsOvEnd, 360);
-}
-function wsStaticHdr(pane, tabIdx) {   // दूसरे पेज पर हेडर की सिर्फ़ दिखने वाली कॉपी (स्लाइड के समय)
-  pane.querySelectorAll(':scope > .ws-hclone').forEach(x => x.remove());
-  const c = wsHeaderClone(); let hoff = 0;
-  if (wsCollapsible()) { const yo = wsHdrY(Math.max(0, pane.scrollTop)); hoff = Math.max(0, Math.min(WS_TOPH, -yo)); if (yo > -WS_TOPH) c.style.setProperty('top', yo + 'px', 'important'); }
-  wsHdrFade(c, hoff, false);
-  c.querySelectorAll('.ws-tab').forEach((b, i) => b.classList.toggle('active', i === tabIdx));
-  const ln = c.querySelector('.ws-tab-line'); if (ln) { ln.style.transition = 'none'; ln.style.transform = 'translate3d(' + (tabIdx * 100) + '%,0,0)'; }
-  pane.insertBefore(c, pane.firstChild);
-}
-function wsPlaceChrome() {   // असली हेडर चालू टैब की लिस्ट में
-  const ch = g('wsChrome'), act = g('wsPane' + wsTab);
-  const old = (wsTp !== undefined && wsTp !== wsTab) ? g('wsPane' + wsTp) : null;
-  act.querySelectorAll(':scope > .ws-hclone').forEach(x => x.remove());
-  if (old && !wsSliding && !wsOv) {   // टैब बदला: पुराने पेज पर स्लाइड ख़त्म होने तक हेडर की कॉपी रखो
-    old.querySelectorAll(':scope > .ws-hclone').forEach(x => x.remove());
-    wsStaticHdr(old, wsTp);
-    setTimeout(() => { old.querySelectorAll(':scope > .ws-hclone').forEach(x => x.remove()); }, 500);
+function wsHdrFade() {}
+function wsPillSync(prog, animate) {   // v18: वीडियो जैसा स्मूद स्लाइडिंग पिल स्विचर (स्थिति + चौड़ाई दोनों साथ बदलें)
+  const ln = g('wsTabLine'), wrap = g('wsTabs');
+  if (!ln || !wrap) return;
+  const btns = wrap.querySelectorAll('.ws-tab');
+  if (btns.length < 2) return;
+  const p = Math.max(0, Math.min(btns.length - 1, Number(prog) || 0));
+  const i0 = Math.floor(p), i1 = Math.min(btns.length - 1, i0 + 1), t = p - i0;
+  const b0 = btns[i0], b1 = btns[i1];
+  const x0 = b0.offsetLeft, w0 = b0.offsetWidth;
+  const x1 = b1.offsetLeft, w1 = b1.offsetWidth;
+  if (!w0 && !w1) {
+    requestAnimationFrame(() => wsPillSync(prog, false));
+    return;
   }
-  if (ch.parentNode !== act || act.firstChild !== ch) act.insertBefore(ch, act.firstChild);
+  const x = x0 + (x1 - x0) * t;
+  const w = w0 + (w1 - w0) * t;
+  ln.style.transition = animate
+    ? 'transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), width 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease'
+    : 'none';
+  ln.style.width = w.toFixed(1) + 'px';
+  ln.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+  ln.style.opacity = '1';
+}
+window.addEventListener('resize', () => { if (wsOpen && wsTab <= 1) wsPillSync(wsTab, false); });
+function wsOvStart() {   // स्वाइप शुरू: पिल उँगली के साथ तुरंत चले
+  const ln = g('wsTabLine'); if (ln) ln.style.transition = 'none';
+}
+function wsOvLine(prog) {
+  wsPillSync(prog, false);
+  document.querySelectorAll('#wsTabs .ws-tab').forEach((b, i) => b.classList.toggle('active', i === Math.round(prog)));
+}
+function wsOvEnd() {}
+function wsOvFinish(i) {
+  wsPillSync(Math.min(1, i), true);
+  document.querySelectorAll('#wsTabs .ws-tab').forEach((b, k) => b.classList.toggle('active', k === i));
+}
+function wsStaticHdr() {}
+function wsPlaceChrome() {   // v15: #wsChrome हमेशा #wsScreen के शीर्ष पर स्थिर (किसी पैनल के अंदर नहीं)
+  const sc = g('wsScreen'), ch = g('wsChrome'), vp = g('wsVp');
+  if (!sc || !ch || !vp) return;
+  if (ch.parentNode !== sc) sc.insertBefore(ch, vp);
+  sc.querySelectorAll('.ws-hclone, .ws-ov, .ws-ghost, .ws-hd').forEach(x => x.remove());
+}
+
+/* ===== v15: Syllabus के लिए 4-लेयर नेटिव पेज स्टैक (0 ग्लिच, हर पेज का अपना स्क्रॉल व ब्रेडक्रम्ब) ===== */
+var sylLastLvl = -1;
+function sylEnsureStack() {
+  const pn = g('wsPane2'); if (!pn) return null;
+  let st = document.getElementById('sylStack');
+  if (st && pn.contains(st)) return st;
+  pn.innerHTML = '<div class="syl-stack" id="sylStack">'
+    + [0, 1, 2, 3].map(i =>
+        '<div class="syl-page' + (i === 0 ? ' is-cur' : ' is-next') + '" id="sylL' + i + '" data-lvl="' + i + '">'
+        + (i > 0 ? '<div class="syl-crumb" id="sylCrumb' + i + '"></div>' : '')
+        + '<div class="syl-scroll" id="sylScr' + i + '"><div class="ws-bounce-wrap" id="sylWrap' + i + '"></div></div>'
+        + '<div class="syl-veil" aria-hidden="true"></div>'
+        + '</div>'
+      ).join('')
+    + '</div>';
+  sylLastLvl = 0;
+  return document.getElementById('sylStack');
+}
+function sylCrumbHTML(lvl) {
+  const sep = '<svg class="syl-csep" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const steps = lvl === 3
+    ? [['सभी विषय', 3], [chSt.sub, 2], [chSt.chap, 1], [chSt.lec, 0]]
+    : lvl === 2
+      ? [['सभी विषय', 2], [chSt.sub, 1], [chSt.chap, 0]]
+      : [['सभी विषय', 1], [chSt.sub, 0]];
+  return '<div class="syl-ctrail">' + steps.map((x, idx) =>
+    (idx ? sep : '')
+    + (x[1]
+        ? '<button type="button" class="syl-cbtn" onclick="chJump(' + x[1] + ')">' + esc(x[0]) + '</button>'
+        : '<span class="syl-ccur" aria-current="page">' + esc(x[0]) + '</span>')
+  ).join('') + '</div>';
+}
+function sylBuildL0(sylSearch, sq) {
+  const subs = subItems(), ns = subs.length || subList().length, nc = chData().length;
+  if (sylSearch && sq) {
+    const mSubs = subs.filter(x => x.title.toLowerCase().includes(sq));
+    const mChs = chData().filter(c => (c.chap + ' ' + c.sub).toLowerCase().includes(sq));
+    let sh = '<div class="ds-head"><span>Results in Syllabus</span><span>' + (mSubs.length + mChs.length) + ' found</span></div>';
+    if (!mSubs.length && !mChs.length) sh += wsEmptyBox('कुछ नहीं मिला', 'कोई दूसरा शब्द लिखकर खोजें', null, 'search');
+    else {
+      if (mSubs.length) sh += '<div class="ch-sh" style="margin-top:4px;"><span>विषय</span><small>' + mSubs.length + '</small></div>' + wsBuild(mSubs, 1, WS_H_SUBS);
+      if (mChs.length) sh += '<div class="ch-sh"><span>चैप्टर</span><small>' + mChs.length + '</small></div>' + wsBuild(mChs.map(c => chapItem(c, false)), 1, WS_HEADS[1]);
+    }
+    return sh;
+  }
+  return '<div class="ws-sum-w"><div class="syl-sum"><span><svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg><b>' + ns + '</b> विषय</span><i></i><span><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><b>' + nc + '</b> चैप्टर</span></div></div>' + wsBuild(subs, 1, WS_H_SUBS);
+}
+function sylBuildL1(sylSearch, sq) {
+  if (!chSt.sub) return '';
+  let chList = chFiltered(chF, chSt.sub);
+  if (sq) chList = chList.filter(c => (c.chap + ' ' + c.all.join(' ')).toLowerCase().includes(sq));
+  const head = sylSearch ? '<div class="ds-head"><span>' + (sq ? 'Chapters in ' + esc(chSt.sub) : 'All Chapters') + '</span><span>' + chList.length + ' found</span></div>' : chSubPillsHTML(chSt.sub);
+  const body = chList.length ? wsBuild(chList.map(c => chapItem(c, true)), 1, WS_H_CHAP) : (sq ? wsEmptyBox('कुछ नहीं मिला', 'कोई दूसरा शब्द लिखकर खोजें', null, 'search') : '<div class="wv-empty">' + (chF.stat === 'started' ? 'अभी कोई चैप्टर शुरू नहीं हुआ' : (chF.stat === 'idle' ? 'सभी चैप्टर शुरू हो चुके हैं!' : 'इस विषय में कोई चैप्टर नहीं')) + '</div>');
+  return head + body;
+}
+function sylRenderStack(plvl, o, sylSearch, sq, instant) {
+  const st = sylEnsureStack(); if (!st) return;
+  const prev = (sylLastLvl < 0 || instant) ? plvl : sylLastLvl;
+  const setWrap = (lvl, htmlStr, resetScroll) => {
+    const w = document.getElementById('sylWrap' + lvl), sc = document.getElementById('sylScr' + lvl);
+    if (w) w.innerHTML = htmlStr;
+    if (lvl > 0) {
+      const cr = document.getElementById('sylCrumb' + lvl);
+      if (cr) { cr.innerHTML = sylCrumbHTML(lvl); requestAnimationFrame(() => { cr.scrollLeft = cr.scrollWidth; }); }
+    }
+    if (resetScroll && sc) sc.scrollTop = 0;
+    if (lvl === 0 && window.__sumSync) window.__sumSync(!!resetScroll);
+  };
+  // हर ज़रूरी लेयर तैयार करो (जाने वाली लेयर को वैसे का वैसा छोड़ो ताकि स्लाइड के बीच कंटेंट न बदले!)
+  if (plvl === 0) {
+    setWrap(0, sylBuildL0(sylSearch, sq), false);
+  } else if (plvl === 1) {
+    if (!document.getElementById('sylWrap0').innerHTML) setWrap(0, sylBuildL0(false, ''), false);
+    setWrap(1, sylBuildL1(sylSearch, sq), prev < 1);
+  } else if (plvl === 2) {
+    if (!document.getElementById('sylWrap0').innerHTML) setWrap(0, sylBuildL0(false, ''), false);
+    if (prev < 1 || !document.getElementById('sylWrap1').innerHTML) setWrap(1, sylBuildL1(false, ''), prev < 1);
+    setWrap(2, chPageHTML(o), prev < 2);
+  } else if (plvl === 3) {
+    if (!document.getElementById('sylWrap0').innerHTML) setWrap(0, sylBuildL0(false, ''), false);
+    if (prev < 1 || !document.getElementById('sylWrap1').innerHTML) setWrap(1, sylBuildL1(false, ''), prev < 1);
+    if (prev < 2 || !document.getElementById('sylWrap2').innerHTML) setWrap(2, chPageHTML(o), prev < 2);
+    setWrap(3, chLecHTML(o, chSt.lec), prev < 3);
+  }
+
+  const pages = [0, 1, 2, 3].map(i => document.getElementById('sylL' + i));
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const doInstant = instant || reduced || prev === plvl || !wsOpen || wsTab !== 2;
+
+  if (doInstant) {
+    pages.forEach((p, i) => {
+      if (!p) return;
+      p.classList.add('no-anim');
+      p.classList.toggle('is-prev', i < plvl);
+      p.classList.toggle('is-cur', i === plvl);
+      p.classList.toggle('is-next', i > plvl);
+      p.classList.remove('is-leaving');
+    });
+    void st.offsetWidth;
+    pages.forEach(p => { if (p) p.classList.remove('no-anim'); });
+  } else if (plvl > prev) {
+    // आगे जाना (Push): नया पेज पहले 100% दाएँ से तैयार, फिर स्मूद स्लाइड
+    pages.forEach((p, i) => {
+      if (!p) return;
+      p.classList.remove('is-leaving');
+      if (i > prev && i <= plvl) {
+        p.classList.add('no-anim');
+        p.classList.remove('is-prev', 'is-cur');
+        p.classList.add(i === plvl ? 'is-next' : 'is-prev');
+      }
+    });
+    void st.offsetWidth;
+    pages.forEach((p, i) => {
+      if (!p) return;
+      p.classList.remove('no-anim');
+      p.classList.toggle('is-prev', i < plvl);
+      p.classList.toggle('is-cur', i === plvl);
+      p.classList.toggle('is-next', i > plvl);
+    });
+  } else {
+    // पीछे लौटना (Pop / Breadcrumb Jump): बीच के पन्ने तुरंत बाहर, ऊपर वाला दाएँ स्लाइड होकर जाए
+    pages.forEach((p, i) => {
+      if (!p) return;
+      if (i > plvl && i < prev) {
+        p.classList.add('no-anim');
+        p.classList.remove('is-prev', 'is-cur', 'is-leaving');
+        p.classList.add('is-next');
+      }
+      if (i === plvl) {
+        p.classList.add('no-anim');
+        p.classList.remove('is-cur', 'is-next', 'is-leaving');
+        p.classList.add('is-prev');
+      }
+    });
+    void st.offsetWidth;
+    pages.forEach((p, i) => {
+      if (!p) return;
+      p.classList.remove('no-anim');
+      p.classList.toggle('is-leaving', i === prev);
+      p.classList.toggle('is-prev', i < plvl);
+      p.classList.toggle('is-cur', i === plvl);
+      p.classList.toggle('is-next', i > plvl);
+    });
+  }
+  sylLastLvl = plvl;
 }
 // ---------- render ----------
 function wsRender() {   // v15: wrapper — chData() की गिनती एक बार
@@ -8589,17 +8799,15 @@ function wsRenderCore() {
   if (chSt.chap) { o = chData().find(x => x.sub === chSt.sub && x.chap === chSt.chap); if (!o) { chSt.chap = null; chSt.lec = null; } }
   const plvl = chSt.sub ? (o ? (chSt.lec ? 3 : 2) : 1) : 0;      // 0 subjects, 1 chapters of a subject, 2 chapter, 3 lecture
   const k1 = plvl + '|' + chSt.sub + '|' + chSt.chap + '|' + chSt.lec;
-  let wsGh = null;
-  if (wsK1 !== undefined && k1 !== wsK1 && wsOpen && wsTab === 2 && wsTp === 2 && wsPl !== undefined && plvl !== wsPl && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) wsGh = wsGhostMake(plvl < wsPl);   // पुराना पेज सँभालकर रखो
-  if (!wsGh) wsPanelSnap = null;
+  wsPanelSnap = null;
   if (plvl !== 2) CR.forget();
-  if (plvl === 3) wsSetPane('wsPane2', chLecHTML(o, chSt.lec));
-  else if (plvl === 2) wsSetPane('wsPane2', CR.page(o));   // All Lectures: सीधे चैप्टर के सारे रिकॉर्ड
-  else if (plvl === 1) { chList = chFiltered(chF, chSt.sub); wsSetPane('wsPane2', wsBuild(chList.map(c => chapItem(c, true)), 1, WS_H_CHAP)); }
-  else { subs = subItems(); const ns = subs.length || subList().length, nc = chData().length;
-    wsSetPane('wsPane2', '<div class="ws-sum-w"><div class="ws-sum"><span><svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg><b>' + ns + '</b> विषय</span><i></i><span><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><b>' + nc + '</b> चैप्टर</span></div></div>' + wsBuild(subs, 1, WS_H_SUBS)); }
+  const sylSearch = wsTab === 2 && wsSearchOn();
+  const sq = sylSearch ? dsQ.trim().toLowerCase() : '';
   wsPlaceChrome();
-  requestAnimationFrame(rbSync);
+  if (wsTab === 2) {
+    const instantSyl = (wsK1 === undefined || wsTp !== 2);
+    sylRenderStack(plvl, o, sylSearch, sq, instantSyl);
+  }
   const lvl = wsTab === 2 ? plvl : 0;
   const SB0 = (k, s) => '<span onclick="chJump(' + k + ')">' + esc(s) + '</span>', SB = (k, s) => SVG_SEP + '<span onclick="chJump(' + k + ')">' + esc(s) + '</span>';
   let title = WS_TABS[wsTab], subHTML = '';
@@ -8608,58 +8816,44 @@ function wsRenderCore() {
   else if (lvl === 1) { title = chSt.sub; subHTML = ''; }
   else if (lvl === 2) { title = chSt.chap; subHTML = SB0(1, chSt.sub); }
   else { title = chSt.lec; subHTML = SB0(2, chSt.sub) + SB(1, chSt.chap); }
-  g('wsTitle').textContent = title;
-  { const crumb = false; /* ब्रेडक्रम्ब अब रिबन में */ g('wsSub').innerHTML = crumb ? subHTML : ''; g('wsSub').parentNode.classList.toggle('crumb', crumb); }
+  const ttlEl = g('wsTitle');
+  if (ttlEl.textContent !== title) {
+    ttlEl.textContent = title;
+    if (wsTab === 2 && wsTp === 2) {
+      ttlEl.classList.remove('ws-tpop'); void ttlEl.offsetWidth; ttlEl.classList.add('ws-tpop');
+    }
+  }
+  { g('wsSub').innerHTML = ''; g('wsSub').parentNode.classList.remove('crumb'); }
   g('wsBack').style.display = ''; g('wsTop').classList.remove('no-back');
-  g('wsBack').innerHTML = lvl === 0 ? SVG_BURGER : SVG_BACK; g('wsBack').setAttribute('aria-label', lvl === 0 ? 'Menu' : 'Back'); g('wsBack').dataset.holdLabel = lvl === 0 ? 'Menu' : 'Back';
-  g('wsVw').style.display = (lvl >= 2 || wsTab === 0) ? 'none' : '';
+  const isBackBtn = wsTab === 2 || lvl > 0;
+  g('wsBack').innerHTML = isBackBtn ? SVG_BACK : SVG_BURGER; g('wsBack').setAttribute('aria-label', isBackBtn ? 'Back' : 'Menu'); g('wsBack').dataset.holdLabel = isBackBtn ? 'Back' : 'Menu';
+  const showVw = wsTab === 1 || (wsTab === 2 && (lvl <= 1 || (lvl === 2 && chSt.tab !== 'recs')));
+  g('wsVw').style.display = showVw ? '' : 'none';
   { const gp = g('wsGoalPill'); if (gp) { gp.style.display = wsTab === 0 ? '' : 'none'; gp.innerHTML = anPillHTML(); } }
   ['ws-t0', 'ws-t1', 'ws-t2'].forEach((c, i) => document.body.classList.toggle(c, wsOpen && wsTab === i));
-  if (!lazyHidden) anRender();   // v15: Syllabus में Analytics बाद में बनेगा
+  if (!lazyHidden) anRender();
   g('wsViewIcon').innerHTML = WS_VIEWS[wsViewIdx].icon;
-  const deep = lvl >= 2;
-  
-  g('wsSearchBtn').style.display = wsTab === 0 ? 'none' : '';   // search only in History
-  const showF = wsTab === 1 || (wsTab === 2 && (lvl === 1 || lvl === 2));
+  g('wsSearchBtn').style.display = (wsTab === 1 || (wsTab === 2 && lvl <= 1)) ? '' : 'none';
+  const showF = wsTab === 1 || (wsTab === 2 && (lvl === 1 || (lvl === 2 && chSt.tab === 'recs')));
   g('wsFilterBtn').style.display = showF ? '' : 'none';
   g('wsClose').style.display = 'none';
-  g('wsMore').style.display = 'none';   // आंकड़े और रिकॉर्ड अब सीधे पेज पर हैं
+  g('wsMore').style.display = 'none';
   if (chShOpen && !(wsTab === 2 && plvl === 2)) chSheetClose();
   const n = wsTab === 1 ? fsActiveCount() : (lvl === 2 ? CR.count() : chActive());
   g('wsFilterBtn').classList.toggle('has', n > 0); g('wsBadge').textContent = n;
-  const wsDeep = wsTab === 2 && plvl >= 1;
-  document.body.classList.toggle('ws-deep', wsOpen && wsDeep);   // chapter / lecture pages: no tab bar, header stays open
+  const wsDeep = wsTab === 2;
+  document.body.classList.toggle('ws-deep', wsOpen && wsDeep);
   g('wsScreen').classList.toggle('deep', wsDeep);
-  const rbm = wsTab === 2 && plvl >= 2;   // चैप्टर / लेक्चर पेज: रिबन
-  g('wsScreen').classList.toggle('rbm', rbm); g('wsRb').innerHTML = rbm ? rbInner(plvl) : '';
+  g('wsScreen').classList.remove('rbm');
+  g('wsScreen').classList.toggle('syl-has-crumb', wsTab === 2 && plvl >= 1);
+  g('wsRb').innerHTML = '';
   g('wsScreen').classList.toggle('sel', selMode && wsTab === 1);
   document.body.classList.toggle('ws-sel', wsOpen && selMode && wsTab === 1);
-  g('wsScreen').style.setProperty('--chrome-h', (((wsDeep && !rbm) || (selMode && wsTab === 1)) ? 52 : 96) + 'px');
   g('wsSelCount').textContent = selIds.size + ' Selected';
   document.querySelectorAll('#wsTabs .ws-tab').forEach((b, i) => b.classList.toggle('active', i === wsTab));
   g('wsTrack').style.transform = 'translate3d(' + (-wsTab * 33.3333) + '%,0,0)';
-  g('wsTabLine').style.transform = 'translate3d(' + (wsTab * 100) + '%,0,0)';
+  if (wsTab <= 1) wsPillSync(wsTab, wsTp !== undefined && wsTp <= 1 && wsTp !== wsTab);
   wsHdrSync();
-  if (wsK1 !== undefined && k1 !== wsK1) {
-    const pn = g('wsPane2');
-    pn.classList.remove('ws-fade', 'ws-in', 'ws-under', 'still', 'lfx'); void pn.offsetWidth;
-    if (wsGh) {
-      const fwd = plvl > wsPl, hd = document.createElement('div');
-      hd.className = 'ws-hd';
-      pn.classList.add(fwd ? 'ws-in' : 'ws-under'); wsGh.classList.add(fwd ? 'fwd' : 'back');
-      if (fwd && plvl === 3) lfxIn(pn, wsGh); else if (!fwd && wsPl === 3) lfxOut(wsGh);   // v17
-      if (wsPl === 0 || plvl === 0) { pn.classList.add('still'); wsGh.classList.add('still'); }   // मुख्य पेज (विषय सूची) अपनी जगह स्थिर
-      // एनिमेशन सच में खत्म होने पर ही नकली कॉपियाँ हटाओ (धीमे फ़ोन पर टाइमर पहले बज जाता था और झपक होती थी)
-      let tm = 0;
-      const fin = () => {
-        clearTimeout(tm); pn.removeEventListener('animationend', onEnd); wsSlideFin = null;
-        pn.classList.remove('ws-in', 'ws-under', 'still', 'lfx'); wsGh.remove(); hd.remove();
-        g('wsScreen').classList.remove('ws-slide'); wsSliding = false;
-      };
-      const onEnd = e => { if (e.target === pn && /^(wsIn(R|Lt)|wsStill|lfxReveal)$/.test(e.animationName)) fin(); };
-      pn.addEventListener('animationend', onEnd); tm = setTimeout(fin, 1000); wsSlideFin = fin;
-    } else pn.classList.add('ws-fade');
-  }
   wsK1 = k1; wsPl = plvl; wsTp = wsTab;
 }
 var wsK1, wsPl, wsTp;
@@ -8733,153 +8927,47 @@ function wsGhostMake(back) {   // पुराना पेज = उसकी �
   g('wsScreen').classList.add('ws-slide'); wsSliding = true;   // इसके बाद क्लास बदलने पर भी टैब सिकुड़ेंगे नहीं
   return wrap;
 }
-// ---------- collapsing header engine (Play Store style) ----------
+// ---------- v17: rock-solid fixed header (NEVER collapses or moves up/down) ----------
 const WS_TOPH = 52;
 let wsHdrOff = 0, wsLastY = [0, 0, 0], wsIgnore = false, wsSnapT = null, wsTouching = false;
-function wsCollapsible() { return !(selMode && wsTab === 1) && !(wsTab === 2 && !!chSt.sub && !chSt.chap); }
+let wsSnapRaf = 0;
+var wsGliding = false, wsHC = 0, wsHT = 0, wsHPin = true, wsHTab = 0, wsHColl = false, wsKeepOff = null;
+function wsCollapsible() { return false; }
 function wsLine() {
-  const pin = g('wsPane' + wsTab).scrollTop > 4;
+  const pn = g('wsPane' + wsTab);
+  const pin = pn ? pn.scrollTop > 4 : false;
   g('wsChrome').classList.toggle('pinned', pin);
-  document.querySelectorAll('.ws-hd > .ws-hclone').forEach(c => c.classList.toggle('pinned', pin));
 }
-function wsApplyHdr(px, anim) {   // हेडर अब खुद चलता है; यहाँ सिर्फ़ नीचे का बार और पॉपअप संभालते हैं
+function wsApplyHdr() {
   wsHdrOff = 0;
+  document.body.classList.remove('nav-hide');
   if (!wsOpen) return;
-  const S = Math.max(0, g('wsPane' + wsTab).scrollTop), hide = wsCollapsible() && wsHdrY(S) < -WS_TOPH * 0.5;   // हेडर आधे से ज़्यादा छिपा = नीचे का बार छिपे; हेडर लौटे = बार भी लौटे
-  document.body.classList.toggle('nav-hide', hide);
-  if (hide && g('wsPop').classList.contains('open')) wsPopClose();
   wsLine();
 }
-var wsKeepOff = null;   // टैब बदलते समय बार की जो स्थिति थी, वही रखो
-function wsHdrSync() { wsKeepOff = null; wsHdrCarry(); wsApplyHdr(0, false); }
-function wsSetScroll(idx, y) {   // programmatic scroll: header fully open, no collapse jump
-  wsIgnore = true;
-  g('wsPane' + idx).scrollTop = y;
+function wsHdrSync() { wsKeepOff = null; wsApplyHdr(); }
+function wsSetScroll(idx, y) {
+  const pn = g('wsPane' + idx);
+  if (pn) pn.scrollTop = y;
   wsLastY[idx] = Math.max(0, y);
-  if (idx === wsTab) wsApplyHdr(0, true);
-  requestAnimationFrame(() => requestAnimationFrame(() => { wsIgnore = false; wsLastY[idx] = Math.max(0, g('wsPane' + idx).scrollTop); }));
+  if (idx === wsTab) wsLine();
 }
-// एकमात्र Snap प्रक्रिया: उंगली स्क्रीन पर हो तो कभी Snap नहीं; scroll / fling रुकने के 140ms बाद ही Snap
-let wsSnapRaf = 0;
-// उंगली उठने के बाद (और fling रुकने पर) आधा छिपा हेडर अपने-आप पूरा छिपे / पूरा दिखे
-var wsGliding = false;
-function wsSnapGlide(pane, idx, hide, S1o) {
-  const S0 = Math.max(0, pane.scrollTop), ht = wsHT, y0 = wsHdrY(S0);
-  const maxS = Math.max(0, pane.scrollHeight - pane.clientHeight);
-  // यदि लिस्ट निचले सिरे पर है और नीचे स्क्रॉल होने की जगह नहीं बची है, तो हेडर को अकेले छिपाने के बजाय लिस्ट के साथ खोलें
-  if (typeof S1o !== 'number' && hide && (maxS - S0 < (y0 + WS_TOPH) * 0.5)) hide = false;
-  const yT = hide ? -WS_TOPH : 0;
-  const dyHdr = yT - y0; // हेडर का वास्तविक विस्थापन (+ खुलना, - छिपना)
-  const S1 = (typeof S1o === 'number')
-    ? S1o
-    : Math.max(0, Math.min(maxS, (!hide && S0 < WS_TOPH) ? 0 : Math.round(S0 - dyHdr)));
-  const t0 = performance.now(), D = 230;
-  wsGliding = true;
-  cancelAnimationFrame(wsSnapRaf);
-  const step = now => {
-    const p = Math.max(0, Math.min(1, (now - t0) / D)), e = 1 - Math.pow(1 - p, 3);
-    const S = S0 + (S1 - S0) * e, y = y0 + (yT - y0) * e;
-    if (S !== S0 || p >= 1) pane.scrollTop = S;
-    wsHdrSet(y - Math.max(-S, ht), ht, false);
-    wsApplyHdr(0, false);
-    if (p < 1) { wsSnapRaf = requestAnimationFrame(step); return; }
-    if (hide || S1 === 0) wsHdrReset(); else wsHdrSet(0, 0, true);
-    wsApplyHdr(0, false);
-    requestAnimationFrame(() => requestAnimationFrame(() => { wsGliding = false; wsLastY[idx] = Math.max(0, pane.scrollTop); }));
-  };
-  wsSnapRaf = requestAnimationFrame(step);
-}
-function wsSnapRun(idx) {
-  wsSnapT = null;
-  if (wsTouching || wsIgnore || wsGliding || idx !== wsTab || !wsCollapsible()) return;
-  const pane = g('wsPane' + idx), S = Math.max(0, pane.scrollTop), y = wsHdrY(S);
-  if (y >= -0.5 || y <= -WS_TOPH + 0.5) return;   // पहले से पूरा दिख रहा / पूरा छिपा
-  const hide = y < -WS_TOPH * 0.5;
-  wsSnapGlide(pane, idx, hide);
-}
-function wsSnapSchedule(idx) { clearTimeout(wsSnapT); wsSnapT = setTimeout(() => wsSnapRun(idx), 140); }
-// हेडर: y = max(-scroll, wsHT) + wsHC  (sticky + एक स्थिर शिफ़्ट)। चाल पूरी तरह नेटिव है; JS सिर्फ़ दिशा बदलने पर पैरामीटर बदलता है।
-var wsHC = 0, wsHT = -WS_TOPH, wsHPin = false;
-function wsHdrSet(c, t, pin) {
-  wsHC = c; wsHT = t; wsHPin = pin;
-  const ch = g('wsChrome');
-  ch.style.setProperty('--ht', t + 'px');
-  if (c) ch.style.setProperty('--hct', 'translate3d(0,' + c + 'px,0)'); else ch.style.removeProperty('--hct');
-}
-function wsHdrReset() { if (wsHC || wsHT !== -WS_TOPH || wsHPin) wsHdrSet(0, -WS_TOPH, false); }
-function wsHdrY(S) { return Math.max(-S, wsHT) + wsHC; }
-var wsHTab = 0, wsHColl = true;
-function wsHdrCarry() {   // टैब / पेज बदलने के बाद: हेडर बिल्कुल वैसा ही रहे जैसा अभी था (छिपा तो छिपा, आधा तो आधा)
-  if (!wsCollapsible()) { wsHdrReset(); wsHTab = wsTab; wsHColl = false; return; }
-  const pn = g('wsPane' + wsTab), S = Math.max(0, pn.scrollTop);
-  if (wsHColl && wsHTab !== wsTab) {
-    const yo = wsHdrY(Math.max(0, g('wsPane' + wsHTab).scrollTop)), need = Math.round(-yo);   // हेडर जितना छिपा था = लिस्ट को उतना खिसका होना चाहिए
-    if (S < need) {   // नई लिस्ट छोटी / ऊपर है: उसे उतना खिसकाओ ताकि हेडर कूदकर नीचे न आए
-      wsIgnore = true; pn.scrollTop = need; wsLastY[wsTab] = Math.max(0, pn.scrollTop);
-      requestAnimationFrame(() => requestAnimationFrame(() => { wsIgnore = false; wsLastY[wsTab] = Math.max(0, pn.scrollTop); }));
-      wsHdrReset();
-    }
-    else if (S <= 0 || yo <= -WS_TOPH + 0.5) wsHdrReset();
-    else if (yo >= 0) wsHdrSet(0, 0, true);
-    else { const c = S + yo; wsHdrSet(c, -WS_TOPH - c, false); }
-  } else if (!wsHColl) wsHdrReset();
-  else if (S <= 0) wsHdrReset();
-  else if (wsHdrY(S) > 0) wsHdrSet(0, 0, true);
-  wsHTab = wsTab; wsHColl = true;
-}   // इस scroll पर हेडर का ऊपरी किनारा (0 = पूरा दिख रहा, -52 = ऊपर की पट्टी छिपी)
-function wsHdrScroll(y, dy) {
-  if (!wsCollapsible()) return;
-  if (wsIgnore || y <= 0) { wsHdrReset(); return; }
-  if (!dy) return;
-  const Sp = y - dy;
-  if (dy > 0) {
-    if (wsHPin) wsHdrSet(Sp, -WS_TOPH - Sp, false);      // पूरा दिख रहा था, अब नीचे: लिस्ट के साथ ऊपर सरके
-  } else {
-    if (wsHdrY(Sp) <= -WS_TOPH + 0.5) { const c = Sp - WS_TOPH; wsHdrSet(c, -WS_TOPH - c, false); }   // छिपा था: ऊपर आते ही वहीं से उतरे
-    if (wsHdrY(y) >= 0) wsHdrSet(0, 0, true);             // पूरा दिख गया: ऊपर टिक जाए
-  }
-}
+function wsSnapGlide() {}
+function wsSnapRun() {}
+function wsSnapSchedule() {}
+function wsHdrSet() {}
+function wsHdrReset() {}
+function wsHdrY() { return 0; }
+function wsHdrCarry() {}
+function wsHdrScroll() {}
 [0, 1, 2].forEach(idx => {
   const pane = g('wsPane' + idx);
+  if (!pane) return;
   pane.addEventListener('scroll', () => {
-    const y = Math.max(0, pane.scrollTop), dy = y - wsLastY[idx];
-    wsLastY[idx] = y;
+    wsLastY[idx] = Math.max(0, pane.scrollTop);
     if (idx !== wsTab) return;
     if (chPopEl) chPopClose();
-    if (wsGliding) { wsApplyHdr(0, false); return; }
-    wsHdrScroll(y, dy);
-    wsApplyHdr(0, false);
-    if (wsTouching) { clearTimeout(wsSnapT); wsSnapT = null; } else wsSnapSchedule(idx);   // उंगली screen पर हो तो कभी Snap नहीं
+    wsLine();
   }, { passive: true });
-});
-// जब लिस्ट स्क्रॉल हो ही नहीं सकती (छोटी / खाली), तब scroll इवेंट नहीं आता —
-// तब उंगली की ऊपर-नीचे हरकत (touch) से ही बार दिखाओ / छिपाओ।
-[0, 1, 2].forEach(idx => {
-  const pane = g('wsPane' + idx);
-  let ty = null;
-  const noScroll = () => pane.scrollHeight - pane.clientHeight <= 1;
-  pane.addEventListener('touchstart', e => {
-    ty = (e.touches && e.touches.length === 1) ? e.touches[0].clientY : null;
-    wsTouching = true;
-    cancelAnimationFrame(wsSnapRaf); wsGliding = false;
-    clearTimeout(wsSnapT); wsIgnore = false; wsLastY[idx] = Math.max(0, pane.scrollTop);
-  }, { passive: true });
-  pane.addEventListener('touchmove', e => {
-    if (ty === null || idx !== wsTab || !wsCollapsible() || !noScroll()) { if (e.touches && e.touches[0]) ty = e.touches[0].clientY; return; }
-    const y = e.touches[0].clientY, dy = ty - y;   // उंगली ऊपर = बार छिपे, नीचे = बार दिखे
-    ty = y;
-    wsApplyHdr(wsHdrOff + dy, false);
-  }, { passive: true });
-  const end = e => {
-    ty = null;
-    if (e && e.touches && e.touches.length) return;   // अभी भी कोई उंगली स्क्रीन पर है
-    wsTouching = false;
-    if (idx !== wsTab || !wsCollapsible()) return;
-    if (!noScroll()) { wsSnapSchedule(idx); return; }   // fling खत्म होने के बाद ही Snap
-    if (wsHdrOff > 0 && wsHdrOff < WS_TOPH) wsApplyHdr(wsHdrOff > WS_TOPH * 0.5 ? WS_TOPH : 0, true);
-  };
-  pane.addEventListener('touchend', end);
-  pane.addEventListener('touchcancel', end);
 });
 function chCloseAll() { haptic('light'); const k = wsDepth - 1; if (k > 0) history.go(-k); else while (chSt.sub) chBackDo(); }
 function wsRefresh() { if (wsOpen) wsRender(); }
@@ -8911,16 +8999,16 @@ function openWS(tab, viaNav) {
 function exitWSDirect() {
   if (!wsOpen) return;
   wsPopClose(); chReopen = false; chSheetClose(); if (fsOpen) closeFSheet(); if (selMode) exitSel();
-  chSt.chap = null; chSt.sub = null; chSt.lec = null; chSt.direct = false; chSt.viaSub = false; chPopMem = null; wsOpen = false;
+  chSt.chap = null; chSt.sub = null; chSt.lec = null; chSt.tab = 'lecs'; chSt.lf = 'all'; chSt.direct = false; chSt.viaSub = false; chPopMem = null; wsOpen = false;
   document.body.classList.remove('in-ws', 'ws-deep', 'ws-sel');
   wsHdrOff = 0; wsApplyHdr(0, false);
   navAfterWS();
 }
-function wsBack() { if (wsTab === 2 && chSt.sub) history.back(); else if (window.sbOpen) window.sbOpen(); }   // wsDepth में root का entry भी गिना जाता है, इसलिए गहराई chSt.sub से देखते हैं
-function wsPop() {
+function wsBack() { if (wsTab === 2) { if (chSt.sub) history.back(); else wsSetTab(0); } else if (window.sbOpen) window.sbOpen(); }   // wsDepth में root का entry भी गिना जाता है, इसलिए गहराई chSt.sub से देखते हैं
+function wsPop(silent) {
   if (window.__sbIsOpen && window.__sbIsOpen()) { window.sbClose(); return true; }
   if (dsModal) { dsSubClose(); return true; }
-  if (g('ds').classList.contains('open')) { dsCloseDirect(); return true; }
+  if (g('ds').classList.contains('open')) { dsCloseDirect(); if (wsTab === 2) wsRender(); return true; }
   if (g('wsPop').classList.contains('open')) { wsPopClose(); return true; }
   if (fsOpen) { closeFSheet(); return true; }
   if (chShOpen) { chSheetClose(); return true; }
@@ -8929,17 +9017,47 @@ function wsPop() {
     if (back2) back2.click(); else { chPopClose(); chPopMem = null; }
     return true;
   }
-  if (wsOpen && wsTab === 2 && chSt.sub) { chBackDo(); return true; }
+  if (wsOpen && wsTab === 2 && chSt.sub) { chBackDo(silent); return true; }
   if (wsOpen && wsTab !== 0) { wsSetTab(0); return true; }
   return false;
 }
+function openSyllabusPage() {
+  if (wsTab !== 2) {
+    chSt.sub = null; chSt.chap = null; chSt.lec = null; chSt.tab = 'lecs'; chSt.lf = 'all'; chSt.direct = false; chSt.viaSub = false;
+    wsK1 = undefined; sylLastLvl = -1;
+  }
+  if (!wsOpen) openWS(2, true);
+  else wsSetTab(2);
+}
 function wsSetTab(i) {
   wsPopClose();
-  const changed = i !== wsTab;
+  const prev = wsTab;
+  const changed = i !== prev;
+  const isSyl = changed && (i === 2 || prev === 2);
   if (changed) dsCloseNow();   // पहले सर्च बंद, फिर टैब बदले
-  if (changed) { if (selMode && i !== 1) exitSel(); haptic('light'); if (wsOpen && !wsOv) wsOvStart(); }
+  if (changed) {
+    if (selMode && i !== 1) exitSel();
+    haptic('light');
+  }
+  if (isSyl) {
+    const trk = g('wsTrack');
+    if (trk) trk.style.transition = 'none';
+  }
   wsTab = i; wsRender();
-  if (changed && wsOv) wsOvFinish(i);
+  if (isSyl) {
+    const pn = g('wsPane' + i);
+    if (pn) {
+      pn.classList.remove('ws-syl-in', 'ws-syl-back');
+      void pn.offsetWidth;
+      pn.classList.add(i === 2 ? 'ws-syl-in' : 'ws-syl-back');
+    }
+    requestAnimationFrame(() => {
+      const trk = g('wsTrack');
+      if (trk) trk.style.transition = '';
+    });
+  } else if (changed && wsOv) {
+    wsOvFinish(i);
+  }
 }
 window.addEventListener('popstate', e => {
   if (!wsOpen && !g('ds').classList.contains('open')) return;
@@ -8947,7 +9065,7 @@ window.addEventListener('popstate', e => {
   if (nonPushed) { wsPop(); try { history.pushState({ wd: wsDepth }, ''); } catch (x) {} return; }
   const target = e.state && typeof e.state.wd === 'number' ? e.state.wd : 0;
   let guard = 8;
-  while (wsDepth > target && guard-- > 0) { wsDepth--; if (wsSkipPop > 0) { wsSkipPop--; continue; } if (!wsPop()) break; }
+  while (wsDepth > target && guard-- > 0) { wsDepth--; if (wsSkipPop > 0) { wsSkipPop--; continue; } if (!wsPop(wsDepth > target)) break; }
 });
 
 // ---------- view switcher (tap = next, hold = menu with Pin default) ----------
@@ -9004,9 +9122,9 @@ g('wsPopList').addEventListener('click', e => {
     const lc = e.target.closest('[data-lec]');
     if (lc && wsTab === 2) { chLecOpen(lc.dataset.lec); return; }
     const sb = e.target.closest('[data-ss]');
-    if (sb && wsTab === 2) { subPopOpen(sb, e); return; }   // विषय टच: पॉपअप में चैप्टर, चैप्टर के नीचे लेक्चर
+    if (sb && wsTab === 2) { chSubOpen(sb.dataset.ss); return; }   // B · शुद्ध पेज-दर-पेज: विषय → चैप्टर पेज
     const c = e.target.closest('[data-cs]');
-    if (c && wsTab === 2) chPopOpen(c, e);
+    if (c && wsTab === 2) { chOpen(c.dataset.cs, c.dataset.cc); return; }   // चैप्टर → चैप्टर पेज
   });
   const vp = g('wsVp'), trk = g('wsTrack');
   let sx = 0, sy = 0, dx = 0, t0 = 0, sw = false, ign = false, hab = false, stEl = null, swEnd = 0;
@@ -9016,7 +9134,7 @@ g('wsPopList').addEventListener('click', e => {
   };
   vp.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) { ign = true; if (sw) snapBack(); return; }   // दूसरी उंगली आते ही स्वाइप रद्द
-    if (selMode || wsSearchOn() || (wsTab === 2 && chSt.sub) || e.target.closest('.tc, .fs-active')) { ign = true; return; }
+    if (selMode || wsSearchOn() || wsTab === 2 || e.target.closest('.tc, .fs-active')) { ign = true; return; }
     stEl = e.target;
     hab = !!e.target.closest('.habit-card');   // 7-day habit card: अपना हफ़्ता-स्वाइप है; सिर्फ़ तब पेज स्वाइप जब बदलने को कुछ न बचा हो (नीचे देखें)
     ign = false; sw = false; dx = 0; t0 = Date.now(); sx = e.touches[0].clientX; sy = e.touches[0].clientY;
@@ -9038,7 +9156,7 @@ g('wsPopList').addEventListener('click', e => {
     }
     dx = mx;
     const w = vp.offsetWidth || 360;
-    const prog = Math.max(0, Math.min(2, wsTab - dx / w));   // किनारे पर कोई खिंचाव नहीं
+    const prog = Math.max(0, Math.min(1, wsTab - dx / w));   // किनारे पर कोई खिंचाव नहीं
     trk.style.transform = 'translate3d(' + (-prog * 33.3333) + '%,0,0)';
     wsOvLine(prog);
   }, { passive: true });
@@ -9049,7 +9167,7 @@ g('wsPopList').addEventListener('click', e => {
     trk.style.transition = '';
     const w = vp.offsetWidth || 360, vx = dx / Math.max(1, Date.now() - t0);
     let next = wsTab;
-    if (wsTab < 2 && (dx < -w * 0.24 || (vx < -0.35 && dx < -30))) next = wsTab + 1;
+    if (wsTab < 1 && (dx < -w * 0.24 || (vx < -0.35 && dx < -30))) next = wsTab + 1;
     else if (wsTab > 0 && (dx > w * 0.24 || (vx > 0.35 && dx > 30))) next = wsTab - 1;
     sw = false; dx = 0;
     if (next === wsTab) { snapBack(); return; }
@@ -9062,7 +9180,7 @@ g('wsPopList').addEventListener('click', e => {
 })();
 
 // ---------- Filter & Sort sheet: chapter mode ----------
-function fsRecMode() { return wsOpen && wsTab === 2 && !!chSt.chap && !chSt.lec; }
+function fsRecMode() { return wsOpen && wsTab === 2 && !!chSt.chap && !chSt.lec && chSt.tab === 'recs'; }
 function fsChapMode() { return wsOpen && wsTab === 2 && !!chSt.sub && !chSt.chap; }
 function fxLayout(m) {
   const sb = g('fxSort').parentElement, dv = sb.nextElementSibling, lab = (id, t) => { g(id).previousElementSibling.textContent = t; };
@@ -9169,19 +9287,21 @@ const CR = (function () {
     if (nActive(x, true) > 1) t += '<button type="button" class="hf-mini-tag clear-all" onclick="CR.rm(\'all\')"><span>Clear</span></button>';
     return t ? '<div class="cr-tags">' + t + '</div>' : '';
   }
-  function page(o) {
+  function recsOnly(o) {
     ensure(o);
     const x = applied, list = rows(o, x), nf = nActive(x, false);
-    let h = '<div class="chd-stats">' + chStat(o.recs.length, 'रिवीजन') + chStat(chMin(o.time), 'कुल समय') + chStat(o.done + '/' + o.all.length, 'लेक्चर') + chStat(o.last ? chDate(o.last) : '—', 'आख़िरी') + '</div>';
-    h += tagsHTML(x);
-    h += '<div class="ws-dv"></div><div class="ch-sh"><span>सारे रिकॉर्ड</span><span class="ch-rc">' + (nf ? list.length + ' of ' + o.recs.length : o.recs.length) + '</span></div>';
-    if (!list.length) return h + '<div class="wv-empty">' + 'कोई रिकॉर्ड नहीं' + '</div>';
+    let h = tagsHTML(x);
+    h += '<div class="ch-sh" style="margin-top:8px;"><span>सारे रिकॉर्ड</span><span class="ch-rc">' + (nf ? list.length + ' of ' + o.recs.length : o.recs.length) + '</span></div>';
+    if (!list.length) return h + '<div class="wv-empty">' + (nf ? 'इस फ़िल्टर से कोई रिकॉर्ड नहीं मिला' : 'इस चैप्टर का अभी कोई रिवीजन नहीं') + '</div>';
     if (x.sort === 'lec') {   // हर लेक्चर का अलग समूह, लेक्चर के क्रम में
       const groups = [], idx = {};
       list.forEach(r => { const k = r.lec || '—'; if (!(k in idx)) { idx[k] = groups.length; groups.push([k, []]); } groups[idx[k]][1].push(r); });
       return h + groups.map(gr => '<div class="ch-sh cr-gh"><span>' + esc(gr[0]) + '</span><small>' + gr[1].length + ' रिकॉर्ड</small></div><div class="chr-list">' + gr[1].map(r => chRec(r)).join('') + '</div>').join('');
     }
     return h + '<div class="chr-list">' + list.map(r => chRec(r)).join('') + '</div>';
+  }
+  function page(o) {
+    return '<div class="chd-stats">' + chStat(o.recs.length, 'रिवीजन') + chStat(chMin(o.time), 'कुल समय') + chStat(o.done + '/' + o.all.length, 'लेक्चर') + chStat(o.last ? chDate(o.last) : '—', 'आख़िरी') + '</div>' + recsOnly(o);
   }
   /* ---------- Filter & Sort शीट ---------- */
   function timePanel(d, o) {
@@ -9287,7 +9407,7 @@ const CR = (function () {
     dz.addEventListener('touchmove', e => { if (!drag) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
     dz.addEventListener('touchend', () => { if (!drag) return; drag = false; sh.style.transition = ''; if (dy > 90) closeFSheet(); else sh.style.transform = ''; });
   })();
-  return { page: page, open: openSheet, close: closeSheet, rm: rm, forget: forget, count: function () { return nActive(applied, true); } };
+  return { page: page, recs: recsOnly, open: openSheet, close: closeSheet, rm: rm, forget: forget, count: function () { return nActive(applied, true); } };
 })();
 
 // ===================== GOOGLE-DRIVE STYLE FULL-SCREEN SEARCH =====================
@@ -9314,10 +9434,10 @@ function wsHistHTML(all) {   // History list: search band ho to usi list ko usi 
   return head + (res.length ? wsBuild(res.map(histItem), 0) : wsEmptyBox('कुछ नहीं मिला', 'कोई दूसरा शब्द लिखकर खोजें', null, 'search'));
 }
 function wsRenderHist() { if (window.__wsReady && g('wsPane1')) wsSetPane('wsPane1', wsHistHTML(getVisibleLogs())); }
-new MutationObserver(() => { wsRenderHist(); }).observe(g('ds'), { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(() => { if (wsTab === 2) wsRender(); else wsRenderHist(); }).observe(g('ds'), { attributes: true, attributeFilter: ['class'] });
 (function () {   // search sirf History tab me hai; Subjects par jate hi band ho jaye
   const _t = wsSetTab;
-  wsSetTab = function (i) { _t.apply(this, arguments); if (wsSearchOn() && wsTab !== 1) dsBack(); };
+  wsSetTab = function (i) { _t.apply(this, arguments); if (wsSearchOn() && wsTab === 0) dsBack(); };
 })();
 new MutationObserver(() => { document.body.classList.toggle('ds-on', g('ds').classList.contains('open')); }).observe(g('ds'), { attributes: true, attributeFilter: ['class'] });
 function openDS() {
@@ -9365,7 +9485,8 @@ function dsResults() {
 }
 function dsSync() {
   g('dsIn').value = dsQ; g('dsClr').classList.toggle('hidden', !dsQ);
-  wsRenderHist();
+  if (wsTab === 2) wsRender();
+  else wsRenderHist();
 }
 function dsOpenChapter(s, c) { g('ds').classList.remove('open'); g('dsIn').blur(); dsSubClose(); chOpen(s, c, true); }
 function dsSubOpen(type) {
@@ -9861,7 +9982,7 @@ function wsExitAll() {
     if (window.__tlHasOverlay && window.__tlHasOverlay()) { window.__tlBack(); return; }
     if (typeof spOpen !== 'undefined' && spOpen) { closeStudyPage(); return; }
     if (window.__sbIsOpen && window.__sbIsOpen()) { window.sbClose(); return; }
-    if (wsOpen || g('ds').classList.contains('open')) { if (wsTab === 2 && chSt.sub) { history.back(); return; } if (wsPop()) return; }
+    if (wsOpen || g('ds').classList.contains('open')) { if (fsOpen || chShOpen || dsModal || g('ds').classList.contains('open') || g('wsPop').classList.contains('open')) { if (wsPop()) return; } if (wsTab === 2 && chSt.sub) { history.back(); return; } if (wsPop()) return; }
     if (wsPop()) return;
     const act = document.querySelector('.ni.active');
     if (act && act.getAttribute('data-tab') !== 'study') { go('study'); return; }
@@ -13308,13 +13429,13 @@ try { ntPaint(''); ntPaint('Manual'); } catch(e) {}
   // - बैकग्राउंड (#bgOrbs), ऊपर के हेडर (.app-header, .ws-chrome) और नीचे के टैब बार (.bbw) कभी नहीं खिंचेंगे।
   // - किसी भी कार्ड के अंदर के हिस्से अलग-अलग नहीं टूटेंगे; पूरा स्क्रॉल कंटेंट एक इकाई की तरह नर्म रबड़ जैसा स्ट्रेच होगा।
   const K = 0.16; // 16% Ultra-Soft setting
-  const FIXED_CHROME = '.app-header, .ws-chrome, .ws-hclone, .ws-ov, .bbw, .sp-bar, .sp-fab, .tl-sub-bar, .tl-sheet-h, .tl-sheet-t, #ncPage header, #ncPage .cw, #ncPage .btm-wrap, .hf-sheet-top, .hf-sheet-footer, .fx-top, .fx-foot, .chm-h, .chm-hd, .chp-h, .chp-top, .sp2-top, #di';
-  const PAGE_SCROLLERS = new Set(['wsPane0', 'wsPane1', 'wsPane2', 'spBody', 'tlSubBody', 'tlSheetB', 'hfSheetBody', 'crBody', 'nc_notesPane', 'nc_ldb', 'dsSh']);
+  const FIXED_CHROME = '.app-header, .ws-chrome, .ws-top, .ws-tabs, .ws-selbar, .ws-hclone, .ws-ov, .bbw, .sp-bar, .sp-foot, .sp-fab, .tl-pg-h, .tl-sub-bar, .tl-sheet-h, .tl-sheet-top, .tl-sheet-t, .sb-head, .sb-foot, #ncPage header, #ncPage .cw, #ncPage .btm-wrap, .hf-sheet-top, .hf-sheet-footer, .fx-top, .fx-foot, .chm-h, .chm-hd, .chp-h, .chp-top, .sp2-top, .ds-sh-h, .syl-crumb, #di';
+  const PAGE_SCROLLERS = new Set(['wsPane0', 'wsPane1', 'spBody', 'tlSubBody', 'tlSheetB', 'hfSheetBody', 'crBody', 'nc_notesPane', 'nc_ldb', 'dsSh']);
 
   function isPageScroller(el) {
     if (!el || el.nodeType !== 1) return false;
     if (PAGE_SCROLLERS.has(el.id)) return true;
-    return el.classList.contains('wrap') || el.classList.contains('fx-body') || el.classList.contains('chp-l') || el.classList.contains('chm-b') || el.classList.contains('tl-sub-body') || el.id === 'hfPopBody';
+    return el.classList.contains('syl-scroll') || el.classList.contains('wrap') || el.classList.contains('fx-body') || el.classList.contains('chp-l') || el.classList.contains('chm-b') || el.classList.contains('tl-sub-body') || el.id === 'hfPopBody';
   }
 
   function findScroller(target) {
@@ -13341,7 +13462,7 @@ try { ntPaint(''); ntPaint('Manual'); } catch(e) {}
       const v = scroller.querySelector('main.view.active');
       return v ? [v] : [];
     }
-    if (scroller.id === 'wsPane0' || scroller.id === 'wsPane1' || scroller.id === 'wsPane2') {
+    if (scroller.id === 'wsPane0' || scroller.id === 'wsPane1' || scroller.classList.contains('syl-scroll')) {
       const bw = scroller.querySelector(':scope > .ws-bounce-wrap');
       if (bw) return [bw];
     }
@@ -13465,6 +13586,8 @@ try { ntPaint(''); ntPaint('Manual'); } catch(e) {}
     const atBot = st >= maxS - 1;
 
     if (!edge) {
+      // Syllabus Level-0: यदि समरी पट्टी (22 विषय · 304 चैप्टर) खुल/बंद रही है तो पहले उसी को चलने दें
+      if (activeScroller.id === 'sylScr0' && window.__sumBusy && window.__sumBusy(stepY)) return;
       // Master Database: हेडर बार अभी खुल/छिप रहा हो तो पहले उसी को चलने दें, खिंचाव बाद में
       if (activeScroller.id === 'wsPane0' || activeScroller.id === 'wsPane1' || activeScroller.id === 'wsPane2') {
         try {
@@ -14529,8 +14652,8 @@ KINDS.backup = {
         inp.addEventListener('input', sync);
         const step = d => { const v = parseFloat(inp.value) || 0; inp.value = String(Math.min(24, Math.max(0.5, Math.round((v + d) * 2) / 2))); sync(); hap(); };
         b.querySelector('#tlGMinus').onclick = () => step(-0.5); b.querySelector('#tlGPlus').onclick = () => step(0.5);
-        b.querySelector('#tlGoalSave').onclick = () => { const v = parseFloat(inp.value); if (!(v >= 0.5 && v <= 24)) { shake(inp); return; } lsSet(K.goal, String(Math.round(v * 60))); sheetClose(); toast('Daily goal saved'); };
-        b.querySelector('#tlGoalClr').onclick = () => modal('Remove goal?', 'आपका Goal हट जाएगा।', 'Remove', () => { try { localStorage.removeItem(K.goal); } catch (e) {} sheetClose(); toast('Goal removed'); });
+        b.querySelector('#tlGoalSave').onclick = () => { const v = parseFloat(inp.value); if (!(v >= 0.5 && v <= 24)) { shake(inp); return; } lsSet(K.goal, String(Math.round(v * 60))); sheetClose(); try { if (typeof anRender === 'function') anRender(); } catch (e) {} toast('Daily goal saved'); };
+        b.querySelector('#tlGoalClr').onclick = () => modal('Remove goal?', 'आपका Goal हट जाएगा।', 'Remove', () => { try { localStorage.removeItem(K.goal); } catch (e) {} sheetClose(); try { if (typeof anRender === 'function') anRender(); } catch (e) {} toast('Goal removed'); });
       }, IC.target);
   }
   function openSess() {
@@ -14789,7 +14912,19 @@ body.nav-hide .wrap { padding-bottom: calc(24px + var(--sab)); }
 </style>
 <script id="v3js">
 var SVG_BURGER='<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9 4v16"/></svg>', SVG_BACK='<svg viewBox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>';
-function anFmt(m){m=Math.round(m||0);return (Math.floor(m/60)?Math.floor(m/60)+'h ':'')+(m%60)+'m';}
+function anFmt(m){m=Math.round(m||0);var h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?' '+r+'m':'')):(r+'m');}
+function anStreak(){
+  var logs=[];try{logs=getLogs()}catch(e){}
+  if(!logs.length)return 0;
+  var dates=new Set();
+  logs.forEach(function(l){if(l&&l.date)dates.add(String(l.date).trim());});
+  var now=new Date(),d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var fmt=function(dt){return dt.toLocaleDateString('en-GB');};
+  if(!dates.has(fmt(d))){d.setDate(d.getDate()-1);if(!dates.has(fmt(d)))return 0;}
+  var c=0;
+  while(dates.has(fmt(d))&&c<3650){c++;d.setDate(d.getDate()-1);}
+  return c;
+}
 function anToday(){const t=new Date().toLocaleDateString('en-GB');let l=[];try{l=getLogs()}catch(e){}const x=l.filter(a=>a.date===t);return {m:x.reduce((a,b)=>a+(Number(b.time)||0),0),n:x.length};}
 function anGoal(){try{return window.__goalInfo?window.__goalInfo():{gm:0,today:0}}catch(e){return {gm:0,today:0}}}
 function anSub(){const t=anToday();return 'Today '+anFmt(t.m)+'<i class="wv-dot"></i>'+t.n+(t.n===1?' session':' sessions');}
@@ -14799,9 +14934,50 @@ function anInit(){const p=document.getElementById('wsPane0');if(!p||p.dataset.in
  p.appendChild(goal);const sr=document.querySelector('.stats-row'),hc=document.getElementById('weeklyHabitCard');
  if(sr)p.appendChild(sr);if(hc)p.appendChild(hc);p.appendChild(sub);}
 function anRender(){const goal=document.getElementById('anGoal'),sub=document.getElementById('anSubj');if(!goal||!sub)return;
- const g=anGoal(),pct=g.gm?Math.min(100,Math.round(g.today/g.gm*100)):0;
- goal.innerHTML='<button type="button" class="stat-capsule an-goal" aria-label="Daily Study Goal"><div class="stat-icon-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></div><div class="stat-body"><span class="stat-val">'+(g.gm?anFmt(g.today)+' / '+anFmt(g.gm):'Set daily goal')+'</span><span class="stat-lbl">DAILY STUDY GOAL</span></div>'+(g.gm?'<span class="an-gp">'+pct+'%</span>':'<span class="an-gc"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>')+'<i class="an-gbar"><u style="width:'+pct+'%"></u></i></button>';
- goal.firstChild.onclick=function(){window.__openGoal&&window.__openGoal();};
+ const g=anGoal(),hasG=g.gm>0,pct=hasG?Math.min(100,Math.round(g.today/g.gm*100)):0;
+ const rem=hasG?Math.max(0,g.gm-g.today):0,done=hasG&&rem===0,st=anStreak();
+ const ringR=36,ringC=2*Math.PI*ringR,off=(ringC*(1-pct/100)).toFixed(2);
+ const icFlame='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.5 3.1-1.9 5.1-2.2 7.4-.2 1.3.5 2.5 1.7 2.8 1.5.4 2.8-.7 2.9-2.2 2.4 1.6 3.8 4 3.6 6.7-.2 3.2-2.8 5.5-6 5.5s-5.8-2.3-6-5.5c-.2-3.4 2.1-6.5 4.4-9.5.8-1 1.4-2.8 1.6-5.2z"/></svg>';
+ const icPlus='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+ const icBook='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
+ const liveNow=typeof state!=='undefined'&&(state.run||state.elapsed>0);
+ const sessLbl=(typeof state!=='undefined'&&state.run)?'चालू सेशन':(liveNow?'रुका सेशन':'नया सेशन');
+ goal.innerHTML='<div class="dg-card'+(done?' is-done':'')+'">'
+  +'<button type="button" class="dg-ring-btn" id="anGoalRing" aria-label="दैनिक लक्ष्य बदलें">'
+   +'<svg viewBox="0 0 88 88" aria-hidden="true">'
+    +'<circle class="dg-track" cx="44" cy="44" r="'+ringR+'"/>'
+    +'<circle class="dg-arc" cx="44" cy="44" r="'+ringR+'" stroke-dasharray="'+ringC.toFixed(2)+'" stroke-dashoffset="'+off+'"/>'
+   +'</svg>'
+   +'<span class="dg-ring-in"><b>'+(hasG?(pct+'%'):'—')+'</b><small>GOAL</small></span>'
+  +'</button>'
+  +'<div class="dg-right">'
+   +'<div class="dg-badges">'
+    +'<span class="dg-streak'+(st>0?'':' off')+'">'+icFlame+'<span>'+st+' दिन स्ट्रीक</span></span>'
+    +'<button type="button" class="dg-target'+(hasG?'':' empty')+'" id="anGoalSet">'+(hasG?('लक्ष्य '+anFmt(g.gm)):'लक्ष्य सेट करें')+'</button>'
+   +'</div>'
+   +(hasG
+     ? '<div class="dg-metrics">'
+         +'<div class="dg-m"><span class="dg-ml"><i class="dg-md pri"></i>आज पढ़ा</span><b class="dg-mv">'+anFmt(g.today)+'</b></div>'
+         +'<span class="dg-msep" aria-hidden="true"></span>'
+         +(done
+           ? '<div class="dg-m"><span class="dg-ml"><i class="dg-md ok"></i>स्थिति</span><b class="dg-mv ok">लक्ष्य पूरा</b></div>'
+           : '<div class="dg-m"><span class="dg-ml"><i class="dg-md rem"></i>बाकी</span><b class="dg-mv rem">'+anFmt(rem)+'</b></div>')
+       +'</div>'
+     : '<div class="dg-metrics is-empty">'
+         +'<div class="dg-m"><span class="dg-ml"><i class="dg-md pri"></i>आज पढ़ा</span><b class="dg-mv">'+anFmt(g.today)+'</b></div>'
+         +'<div class="dg-rem">लक्ष्य सेट करने के लिए टैप करें</div>'
+       +'</div>')
+   +'<div class="dg-acts">'
+    +'<button type="button" class="dg-btn pri'+(typeof state!=='undefined'&&state.run?' is-live':'')+'" id="anNewSessBtn">'+icPlus+'<span>'+sessLbl+'</span></button>'
+    +'<button type="button" class="dg-btn sec" id="anOpenSylBtn">'+icBook+'<span>सिलेबस</span></button>'
+   +'</div>'
+  +'</div>'
+ +'</div>';
+ var rBtn=document.getElementById('anGoalRing'),sBtn=document.getElementById('anGoalSet'),nBtn=document.getElementById('anNewSessBtn'),syBtn=document.getElementById('anOpenSylBtn');
+ if(rBtn)rBtn.onclick=function(){window.__openGoal&&window.__openGoal();};
+ if(sBtn)sBtn.onclick=function(){window.__openGoal&&window.__openGoal();};
+ if(nBtn)nBtn.onclick=function(){openStudyPage();};
+ if(syBtn)syBtn.onclick=function(){openSyllabusPage();};
  let logs=[];try{logs=getLogs()}catch(e){}const M={};
  logs.forEach(l=>{const k=l.sub||'—';(M[k]=M[k]||{t:0,Easy:0,Medium:0,Hard:0});M[k].t+=Number(l.time)||0;if(M[k][l.diff]!==undefined)M[k][l.diff]++;});
  const rows=Object.keys(M).map(k=>[k,M[k]]).sort((a,b)=>b[1].t-a[1].t).slice(0,8),mx=Math.max(1,...rows.map(r=>r[1].t));
@@ -14834,46 +15010,47 @@ function anRender(){const goal=document.getElementById('anGoal'),sub=document.ge
 <script id="v3sum">
 /* गिनती वाला बॉक्स (v11): उँगली की चाल से पहले यही सिकुड़ता है। बॉक्स पूरा बंद होते ही उसी स्वाइप का बचा हिस्सा सीधे सूची को स्क्रॉल करता है
    (हेडर उसी से अपने-आप छिपना शुरू करता है), इसलिए बीच में रुकावट नहीं आती। उँगली उठने पर हल्का fling (inertia) भी चलता है। */
-(function(){var p=document.getElementById('wsPane2');if(!p)return;var T=42,H=34,q=1,y0=0,x0=0,ly=0,lt=0,ts=0,v=0,mode=0,own=false,raf=0,wheelT=null;
- function w(){return p.querySelector('.ws-sum-w')}
- function paint(anim){var a=w();if(!a)return;var r=a.firstChild;a.classList.toggle('anim',!!anim);
-  a.style.height=(T*(1-q))+'px';r.style.height=(H*(1-q))+'px';r.style.setProperty('--o',String(Math.max(0,1-q/.45)));
-  r.style.opacity=String(Math.min(1,H*(1-q)/9));r.style.borderWidth=q>.85?'0':'';r.style.visibility=q>=.99?'hidden':'';}
- function active(){return typeof wsTab!=='undefined'&&wsTab===2&&w()&&!(typeof wsSearchOn==='function'&&wsSearchOn())}
+(function(){var p=document.getElementById('wsPane2');if(!p)return;var T=46,H=36,q=1,y0=0,x0=0,ly=0,lt=0,ts=0,v=0,mode=0,own=false,raf=0,wheelT=null;
+ function sc(){return document.getElementById('sylScr0')||p}
+ function w(){var s=sc();return s?s.querySelector('.ws-sum-w'):null}
+ function paint(anim){var a=w();if(!a)return;var r=a.firstChild;a.classList.toggle('anim',!!anim);a.classList.toggle('is-shut',q>.85);
+  a.style.height=(T*(1-q))+'px';
+  if(r){r.style.height=(H*(1-q))+'px';r.style.setProperty('--o',String(Math.max(0,1-q/.45)));
+   r.style.opacity=String(Math.min(1,H*(1-q)/9));r.style.visibility=q>=.99?'hidden':'';}}
+ function active(){return typeof wsTab!=='undefined'&&wsTab===2&&typeof chSt!=='undefined'&&!chSt.sub&&!!w()&&!(typeof wsSearchOn==='function'&&wsSearchOn())}
  function settle(){if(q>0&&q<1){q=q>.5?1:0;paint(true)}}
- /* dy>0: सूची नीचे (उँगली ऊपर) — पहले बॉक्स सिकुड़े, बचा हिस्सा स्क्रॉल; dy<0: पहले स्क्रॉल ऊपर, सिरे पर पहुँचकर बॉक्स खुले। लौटाता है: कितना सच में खपा */
- function move(dy){var used=0;
+ /* dy>0: सूची नीचे (उँगली ऊपर) — पहले पट्टी सिकुड़े, बचा हिस्सा स्क्रॉल; dy<0: पहले स्क्रॉल ऊपर, सिरे पर पहुँचकर पट्टी खुले */
+ function move(dy){var sEl=sc(),used=0;
   if(dy>0){if(q<1){var u=Math.min(dy,(1-q)*T);q+=u/T;dy-=u;used+=u;if(q>.999)q=1}
-   if(dy>0){var s=p.scrollTop;p.scrollTop=s+dy;used+=p.scrollTop-s}}
-  else if(dy<0){var s2=p.scrollTop;if(s2>0){var t=Math.min(-dy,s2);p.scrollTop=s2-t;dy+=t;used+=t}
+   if(dy>0&&sEl){var s=sEl.scrollTop;sEl.scrollTop=s+dy;used+=sEl.scrollTop-s}}
+  else if(dy<0){if(sEl){var s2=sEl.scrollTop;if(s2>0){var t=Math.min(-dy,s2);sEl.scrollTop=s2-t;dy+=t;used+=t}}
    if(dy<0&&q>0){var u2=Math.min(-dy,q*T);q-=u2/T;if(q<.001)q=0;used+=u2}}
   paint(false);return used}
  function stopFling(){if(raf){cancelAnimationFrame(raf);raf=0}}
  function fling(){stopFling();if(Math.abs(v)<.12){settle();return}var t0=performance.now();
   (function step(now){var dt=Math.min(40,now-t0);t0=now;var d=v*dt;v*=Math.pow(.95,dt/16.7);
    var used=move(d);if(Math.abs(v)<.03||Math.abs(used)<.01&&Math.abs(d)>=.01){raf=0;settle();return}raf=requestAnimationFrame(step)})(t0)}
- new MutationObserver(function(){if(p.scrollTop>0)q=1;paint(false)}).observe(p,{childList:true});
- p.addEventListener('touchstart',function(e){stopFling();var t=e.touches[0];y0=ly=t.clientY;x0=t.clientX;lt=ts=performance.now();v=0;mode=0;own=false},{passive:true});
+ p.addEventListener('touchstart',function(e){if(!active())return;stopFling();var t=e.touches[0];y0=ly=t.clientY;x0=t.clientX;lt=ts=performance.now();v=0;mode=0;own=false},{passive:true});
  p.addEventListener('touchmove',function(e){
-  if(!active()||e.touches.length!==1)return;var t=e.touches[0],dy=ly-t.clientY,now=performance.now();ly=t.clientY;
+  if(!active()||e.touches.length!==1)return;var sEl=sc(),t=e.touches[0],dy=ly-t.clientY,now=performance.now();ly=t.clientY;
   if(!mode){if(Math.abs(t.clientX-x0)>Math.abs(t.clientY-y0)+4)mode=2;else if(Math.abs(t.clientY-y0)>3)mode=1;else return}
   if(mode!==1)return;
-  if(!own){var top=p.scrollTop<=0;if(!e.cancelable||!top||!((dy>0&&q<1)||(dy<0&&q>0)))return;
-   /* तेज़ फ्लिक: JS बीच में न आए — बॉक्स झट से (animation के साथ) बंद, और स्क्रॉल पूरी तरह नेटिव चले */
+  if(!own){var top=!sEl||sEl.scrollTop<=1;if(!e.cancelable||!top||!((dy>0&&q<1)||(dy<0&&q>0)))return;
    var sp=Math.abs(t.clientY-y0)/Math.max(1,now-ts);
    if(sp>.6){q=dy>0?1:0;paint(true);mode=2;return}
    own=true}
-  /* यह स्वाइप अब हमारा है: बाकी पूरा स्वाइप (बॉक्स + सूची) हम ही चलाते हैं, ताकि बीच में नेटिव स्क्रॉल से टकराव न हो */
   var dt=Math.max(1,now-lt);lt=now;v=v*.6+(dy/dt)*.4;
   if(v>1.1&&q<1){q=1;paint(true)}
   move(dy);if(e.cancelable){e.preventDefault();e.stopPropagation()}
  },{passive:false});
  p.addEventListener('touchend',function(e){if(e.touches&&e.touches.length)return;if(own){own=false;if(performance.now()-lt>90)v=0;fling()}else settle()},{passive:true});
  p.addEventListener('touchcancel',function(){own=false;v=0;settle()},{passive:true});
- p.addEventListener('wheel',function(e){if(!active())return;var top=p.scrollTop<=0,dy=e.deltaY;
+ p.addEventListener('wheel',function(e){if(!active())return;var sEl=sc(),top=!sEl||sEl.scrollTop<=1,dy=e.deltaY;
   if((dy>0&&q<1&&top)||(dy<0&&q>0&&top)){q=Math.max(0,Math.min(1,q+dy/(T*2)));paint(false);e.preventDefault();clearTimeout(wheelT);wheelT=setTimeout(settle,160)}},{passive:false});
- p.addEventListener('scroll',function(){if(p.scrollTop>0&&q<1&&!own&&!raf){q=1;paint(false)}},{passive:true});
- window.__sumQ=function(v){q=v;paint(false)};
+ p.addEventListener('scroll',function(e){var sEl=sc();if(e.target===sEl&&sEl.scrollTop>0&&q<1&&!own&&!raf){q=1;paint(false)}},true);
+ window.__sumQ=function(val){q=val;paint(false)};
+ window.__sumSync=function(reset){var sEl=sc();if(reset||(sEl&&sEl.scrollTop>0))q=1;paint(false)};
+ window.__sumBusy=function(stepY){if(!active())return false;if(own)return true;var sEl=sc();if(!sEl||sEl.scrollTop>1)return false;return (stepY>0&&q>0.01)||(stepY<0&&q<0.99);};
 })();
 </script>
 <style id="rvStyle">
@@ -18123,6 +18300,1345 @@ body.sp-open[data-theme="light"] #rvSheet {
 #studyPage #stopwatchPane.is-paused .sw1c-dig,
 #studyPage #stopwatchPane.is-paused .sw1c-cs {
   opacity: 0.86;
+}
+
+/* --- 12. OPTION A: CLASSIC RING DAILY GOAL CARD + FULL-PAGE SYLLABUS + HINDI STATS --- */
+@keyframes wsSylIn {
+  from { opacity: 0; transform: translate3d(26px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes wsSylBack {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+.ws-pane.ws-syl-in {
+  animation: wsSylIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ws-pane.ws-syl-back {
+  animation: wsSylBack 0.18s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-pane.ws-syl-in, .ws-pane.ws-syl-back { animation: none; }
+}
+
+/* Classic Ring Daily Study Goal Card (3C · Soft Pebble) */
+#anGoal {
+  margin-bottom: 12px;
+}
+.dg-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 15px;
+  border-radius: 22px;
+  background: var(--pebble-bg);
+  border: 1px solid var(--pebble-border);
+  box-shadow: var(--pebble-shadow);
+}
+.dg-ring-btn {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease;
+}
+.dg-ring-btn:active { transform: scale(0.95); }
+.dg-ring-btn svg {
+  width: 90px;
+  height: 90px;
+  transform: rotate(-90deg);
+  display: block;
+}
+.dg-track {
+  fill: none;
+  stroke: var(--surface-hover);
+  stroke-width: 7.5;
+}
+html[data-theme="light"] .dg-track {
+  stroke: #e9e9ef;
+}
+.dg-arc {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+}
+.dg-card.is-done .dg-arc {
+  stroke: var(--success);
+}
+.dg-ring-in {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  pointer-events: none;
+}
+.dg-ring-in b {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.dg-ring-in small {
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  line-height: 1;
+}
+.dg-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dg-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.dg-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(255, 159, 10, 0.16);
+  color: #ffb340;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+}
+html[data-theme="light"] .dg-streak {
+  background: #fff3e0;
+  color: #b45309;
+}
+.dg-streak.off {
+  background: var(--input-bg);
+  color: var(--muted);
+}
+.dg-streak svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.dg-target {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--input-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+}
+.dg-target:active { transform: scale(0.95); }
+.dg-target.empty {
+  background: var(--primary-dim);
+  color: var(--primary);
+}
+.dg-val {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1.1;
+  margin-bottom: 3px;
+}
+.dg-val b {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.dg-val span {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.dg-rem {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 11px;
+  line-height: 1.3;
+}
+.dg-rem.ok {
+  color: var(--success);
+  font-weight: 700;
+}
+.dg-acts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dg-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.dg-btn:active { transform: scale(0.95); }
+.dg-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.dg-btn.pri {
+  background: var(--primary);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px var(--primary-dim);
+}
+.dg-btn.pri.is-live {
+  background: var(--success);
+  box-shadow: 0 4px 14px rgba(48, 209, 88, 0.25);
+}
+.dg-btn.sec {
+  background: var(--input-bg);
+  color: var(--text);
+}
+html[data-theme="light"] .dg-btn.sec {
+  background: #f2f2f7;
+  color: #1c1c1e;
+}
+
+/* Refine 4 Stat Cards for crisp Hindi labels */
+.stats-row .stat-capsule {
+  padding: 13px 12px;
+  gap: 11px;
+}
+.stats-row .stat-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+.stats-row .stat-val {
+  font-size: 20px;
+  line-height: 1.15;
+}
+.stats-row .stat-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+/* Very narrow screens (< 360px): prevent Goal card overflow */
+@media (max-width: 360px) {
+  .dg-card { gap: 11px; padding: 14px 12px; }
+  .dg-ring-btn, .dg-ring-btn svg { width: 78px; height: 78px; }
+  .dg-ring-in b { font-size: 18px; }
+  .dg-btn { padding: 0 10px; font-size: 12px; height: 34px; }
+}
+
+/* --- 13. OPTION B: PURE PAGE-BY-PAGE SYLLABUS (QUICK PILLS, CHAPTER SEGMENT, LECTURE CTA) --- */
+.spb-pills {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 11px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 1px 0;
+}
+.spb-pills::-webkit-scrollbar { display: none; }
+.spb-pill {
+  flex: none;
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--pebble-border);
+  background: var(--pebble-bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.spb-pill:active { transform: scale(0.95); }
+.spb-pill span {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+.spb-pill.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.spb-pill.on span {
+  opacity: 0.92;
+}
+
+/* Chapter Page 2-Segment Switch (लेक्चर | सभी रिकॉर्ड) */
+.spb-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin: 12px 0 12px;
+  border-radius: 14px;
+  background: var(--input-bg);
+  border: 1px solid var(--pebble-border);
+}
+.spb-seg-btn {
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.spb-seg-btn span {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.spb-seg-btn.on {
+  background: var(--pebble-bg);
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+html[data-theme="light"] .spb-seg-btn.on {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+}
+.spb-seg-btn.on span {
+  background: var(--primary-dim);
+  color: var(--primary);
+}
+
+/* Lecture Page Primary CTA (+ इस लेक्चर का नया सेशन) */
+.spb-cta {
+  width: 100%;
+  height: 44px;
+  margin: 12px 0 6px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px var(--primary-dim);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.spb-cta:active { transform: scale(0.97); }
+.spb-cta.is-live {
+  background: var(--success);
+  box-shadow: 0 4px 14px rgba(48, 209, 88, 0.25);
+}
+.spb-cta svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Lighten ws-under animation for ultra-smooth page-by-page slide */
+.ws-pane.ws-under {
+  animation: wsInLt 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.ws-pane.ws-in {
+  animation: wsInR 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.ws-ghost.fwd {
+  animation: wsOutLt 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.ws-ghost.back {
+  animation: wsOutR 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-pane.ws-under, .ws-pane.ws-in, .ws-ghost.fwd, .ws-ghost.back { animation: none; }
+}
+
+/* --- 14. v15: ALWAYS-VISIBLE FIXED HEADER + 4-LAYER NATIVE SYLLABUS PAGE STACK --- */
+/* Fixed flex shell: #wsChrome sits permanently ABOVE #wsVp (zero scroll leaking!) */
+.ws {
+  display: flex !important;
+  flex-direction: column !important;
+  padding: var(--sat) 0 0 !important;
+  background: var(--bg) !important;
+}
+.ws-safe-shield {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: var(--sat) !important;
+  background: var(--bg) !important;
+  z-index: 110 !important;
+}
+.ws-chrome {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  flex: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 85 !important;
+  background: var(--bg) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.ws-chrome::before {
+  display: none !important;
+}
+.ws-chrome.pinned {
+  box-shadow: none !important;
+}
+.ws-top {
+  opacity: 1 !important;
+  visibility: visible !important;
+  border-bottom: 0 !important;
+  background: var(--bg) !important;
+}
+.ws-tabs {
+  transition: none !important;
+  clip-path: none !important;
+  border-bottom: 0 !important;
+  background: var(--bg) !important;
+}
+.ws.deep .ws-tabs,
+.ws.sel .ws-tabs {
+  display: none !important;
+}
+/* Seamless join between top bar and Syllabus breadcrumb bar (single unified canvas color) */
+.ws.syl-has-crumb .ws-chrome {
+  border-bottom-color: transparent !important;
+}
+/* Hide legacy top-bar ribbon completely (each Syllabus layer owns its own solid breadcrumb bar) */
+.rb-row {
+  display: none !important;
+}
+/* Viewport strictly BELOW #wsChrome */
+.ws-vp {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+/* Clean native panes: no fake spacers or negative margins */
+.ws-pane::before,
+.ws-pane::after {
+  display: none !important;
+}
+.ws-pane {
+  transition: none !important;
+  padding: 12px 14px calc(24px + var(--sab)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+#wsPane2 {
+  padding: 0 !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+/* Smooth subtle title refresh in fixed top bar */
+@keyframes wsTitlePop {
+  from { opacity: 0.25; transform: translate3d(8px, 0, 0); }
+  to { opacity: 1; transform: none; }
+}
+.ws-title.ws-tpop {
+  animation: wsTitlePop 0.20s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* === 4-Layer Native GPU Page Stack inside Syllabus (#sylStack) === */
+.syl-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+.syl-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style paint;
+  transition: transform 0.30s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.30s;
+}
+.syl-page[data-lvl="0"] { z-index: 10; }
+.syl-page[data-lvl="1"] { z-index: 11; }
+.syl-page[data-lvl="2"] { z-index: 12; }
+.syl-page[data-lvl="3"] { z-index: 13; }
+.syl-page.no-anim {
+  transition: none !important;
+}
+.syl-page.no-anim .syl-veil {
+  transition: none !important;
+}
+.syl-page.is-next {
+  transform: translate3d(100%, 0, 0);
+  visibility: hidden;
+  pointer-events: none;
+}
+.syl-page.is-next.is-leaving {
+  box-shadow: -10px 0 26px rgba(0, 0, 0, 0.24);
+}
+html[data-theme="light"] .syl-page.is-next.is-leaving {
+  box-shadow: -8px 0 22px rgba(15, 23, 42, 0.12);
+}
+.syl-page.is-cur {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform 0.30s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+  box-shadow: -10px 0 26px rgba(0, 0, 0, 0.24);
+}
+html[data-theme="light"] .syl-page.is-cur {
+  box-shadow: -8px 0 22px rgba(15, 23, 42, 0.10);
+}
+.syl-page[data-lvl="0"].is-cur {
+  box-shadow: none;
+}
+.syl-page.is-prev {
+  transform: translate3d(-22%, 0, 0);
+  visibility: visible;
+  pointer-events: none;
+  transition: transform 0.30s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+}
+.syl-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.30s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.syl-page.is-prev .syl-veil {
+  opacity: 0.22;
+}
+html[data-theme="light"] .syl-page.is-prev .syl-veil {
+  opacity: 0.08;
+}
+
+/* Solid Breadcrumb Bar docked cleanly inside each Level 1/2/3 page (ZERO scroll leak!) */
+.syl-crumb {
+  flex: none;
+  min-height: 38px;
+  padding: 2px 14px 8px;
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  z-index: 4;
+}
+.syl-crumb::-webkit-scrollbar { display: none; }
+.syl-ctrail {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: max-content;
+}
+.syl-cbtn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 42vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.14s ease, color 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.syl-cbtn:active {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.syl-csep {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: var(--muted-dim);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.syl-ccur {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-dim);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  max-width: 52vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Independent Scroll Body strictly below Breadcrumb */
+.syl-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px calc(28px + var(--sab));
+  scrollbar-width: none;
+}
+.syl-scroll::-webkit-scrollbar { display: none; }
+
+/* Clean Summary Strip on Level 0 (scrolls naturally, no touch hijack!) */
+.syl-sum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  margin-bottom: 11px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--pebble-bg);
+  border: 1px solid var(--pebble-border);
+  box-shadow: var(--pebble-row-sh);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.syl-sum b {
+  color: var(--text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.syl-sum svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.syl-sum i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted-dim);
+  margin: 0 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .syl-page, .syl-veil, .ws-title.ws-tpop { transition: none !important; animation: none !important; }
+}
+
+/* --- 15. v17: STYLE 1 (UNIFIED HAIRLINE EVERYWHERE) + ZERO-MOVEMENT LOCKED HEADERS --- */
+
+/* 15A. UNIFIED HAIRLINE TOKENS (Same Canvas Color Across Page, Headers & Cards) */
+:root,
+:root:not([data-theme="light"]) {
+  --bg: #0a0a0d;
+  --surface: #0a0a0d;
+  --surface-elevated: #0a0a0d;
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.11);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --pebble-bg: #0a0a0d;
+  --pebble-border: rgba(255, 255, 255, 0.12);
+  --pebble-shadow: none;
+  --pebble-row-sh: none;
+  --shadow-card: none;
+  --input-bg: rgba(255, 255, 255, 0.06);
+  --input-focus-bg: rgba(255, 255, 255, 0.09);
+  --tg-track: rgba(255, 255, 255, 0.06);
+  --tg-active-bg: #0a0a0d;
+  --tg-active-text: #f5f5f7;
+  --tg-border: rgba(255, 255, 255, 0.11);
+  /* Filter & Sort sheets & popovers */
+  --hf-card: #0a0a0d;
+  --hf-sheet: #0a0a0d;
+  --hf-tile: rgba(255, 255, 255, 0.06);
+  --hf-tile-hover: rgba(255, 255, 255, 0.10);
+  --hf-border: rgba(255, 255, 255, 0.11);
+  --hf-glass: #0a0a0d;
+  --hf-soft: rgba(255, 255, 255, 0.06);
+  --hf-line: rgba(255, 255, 255, 0.10);
+  --hf-input: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="light"] {
+  --bg: #f2f2f7;
+  --surface: #f2f2f7;
+  --surface-elevated: #f2f2f7;
+  --surface-hover: rgba(15, 23, 42, 0.07);
+  --border: rgba(15, 23, 42, 0.11);
+  --border-subtle: rgba(15, 23, 42, 0.07);
+  --pebble-bg: #f2f2f7;
+  --pebble-border: rgba(15, 23, 42, 0.12);
+  --pebble-shadow: none;
+  --pebble-row-sh: none;
+  --shadow-card: none;
+  --input-bg: rgba(15, 23, 42, 0.055);
+  --input-focus-bg: rgba(15, 23, 42, 0.08);
+  --tg-track: rgba(15, 23, 42, 0.06);
+  --tg-active-bg: #f2f2f7;
+  --tg-active-text: #1c1c1e;
+  --tg-border: rgba(15, 23, 42, 0.11);
+  /* Filter & Sort sheets & popovers */
+  --hf-card: #f2f2f7;
+  --hf-sheet: #f2f2f7;
+  --hf-tile: rgba(15, 23, 42, 0.055);
+  --hf-tile-hover: rgba(15, 23, 42, 0.09);
+  --hf-border: rgba(15, 23, 42, 0.11);
+  --hf-glass: #f2f2f7;
+  --hf-soft: rgba(15, 23, 42, 0.055);
+  --hf-line: rgba(15, 23, 42, 0.10);
+  --hf-input: rgba(15, 23, 42, 0.055);
+}
+
+/* 15B. HAIRLINE CARDS & SUBTLE RECESSED INNER CONTROLS (Dark + Light) */
+.card, .an-card, .dg-card, .an-goal,
+.stats-row .stat-capsule,
+.chd-stat, .chr-item, .syl-sum, .ws-sum,
+.tl-group, .tl-card, .lb-rf-row, .cx-card,
+.wv-tc .tc {
+  background: var(--bg) !important;
+  border: 1px solid var(--pebble-border) !important;
+  box-shadow: none !important;
+}
+.wv-item, .wv-cr {
+  background: var(--bg) !important;
+  border: 1px solid var(--pebble-border) !important;
+  box-shadow: inset 3px 0 0 var(--sc, var(--primary)) !important;
+}
+.wv-gc {
+  background: var(--bg) !important;
+  border: 1px solid var(--pebble-border) !important;
+  box-shadow: inset 0 3px 0 var(--sc, var(--primary)) !important;
+}
+.wv-item.sel, .wv-gc.sel, .wv-cr.sel {
+  background: var(--primary-dim) !important;
+}
+.wv-item:active, .wv-gc:active, .wv-cr:active {
+  background: var(--surface-hover) !important;
+}
+
+/* Light & Dark contrast fixes for inner recessed elements inside same-color cards */
+.dg-btn.sec,
+html[data-theme="light"] .dg-btn.sec {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+.dg-target,
+.dg-streak.off {
+  background: var(--input-bg);
+  border: 1px solid var(--border-subtle);
+}
+html[data-theme="light"] .dg-streak:not(.off) {
+  background: rgba(217, 119, 6, 0.12);
+}
+.dg-track {
+  stroke: rgba(255, 255, 255, 0.10);
+}
+html[data-theme="light"] .dg-track {
+  stroke: rgba(15, 23, 42, 0.10);
+}
+.hstrip .day-bar,
+html[data-theme="light"] .hstrip .day-bar {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+.hstrip .day-col.future .day-bar {
+  background: transparent !important;
+  border: 1.5px dashed var(--border) !important;
+}
+.day-detail,
+html[data-theme="light"] .day-detail {
+  background: var(--input-bg) !important;
+  border: 1px solid var(--border-subtle) !important;
+}
+
+/* Chapter Segment Switch & Pills (Hairline) */
+.spb-pill:not(.on) {
+  background: var(--bg);
+  border: 1px solid var(--pebble-border);
+}
+.spb-seg {
+  background: var(--input-bg);
+  border: 1px solid var(--border-subtle);
+}
+.spb-seg-btn.on,
+html[data-theme="light"] .spb-seg-btn.on {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--pebble-border);
+  box-shadow: none;
+}
+
+/* Sidebar badges & Theme toggle (Hairline) */
+.sb-row .sb-bd,
+html[data-theme="light"] .sb-row .sb-bd {
+  background: var(--input-bg);
+  border: 1px solid var(--border-subtle);
+}
+.sb-th-seg,
+html[data-theme="light"] .sb-th-seg {
+  background: var(--input-bg);
+  border: 1px solid var(--border-subtle);
+}
+.sb-th-seg button.on,
+html[data-theme="light"] .sb-th-seg button.on {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--pebble-border);
+  box-shadow: none;
+}
+
+/* Floating Popovers & Modals (Same canvas color + stronger hairline rim for clarity) */
+#sbOpt, #sbPop, .ws-pop, .chp, .tl-pop, .tl-modal, #cf .box,
+html[data-theme="light"] #sbOpt,
+html[data-theme="light"] #sbPop {
+  background: var(--bg) !important;
+  border: 1px solid rgba(255, 255, 255, 0.17) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="light"] #sbOpt,
+html[data-theme="light"] #sbPop,
+html[data-theme="light"] .ws-pop,
+html[data-theme="light"] .chp,
+html[data-theme="light"] .tl-pop,
+html[data-theme="light"] .tl-modal,
+html[data-theme="light"] #cf .box {
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+}
+.tl-sheet, .hf-sheet, .fx, .chm, .ds-sh {
+  background: var(--bg) !important;
+  border-top: 1px solid var(--pebble-border) !important;
+}
+.hf-glass-popover {
+  background: var(--bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--hf-accent-border) !important;
+}
+.hf-pop-arrow {
+  background: var(--bg) !important;
+}
+
+/* Study Session Page (#studyPage) — Style 1 Unified Hairline */
+#studyPage {
+  --bg: #0a0a0d;
+  --surface: #0a0a0d;
+  --well: rgba(255, 255, 255, 0.06);
+  --hover: rgba(255, 255, 255, 0.09);
+  --pressed: rgba(255, 255, 255, 0.11);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+}
+[data-theme="light"] #studyPage {
+  --bg: #f2f2f7;
+  --surface: #f2f2f7;
+  --well: rgba(15, 23, 42, 0.06);
+  --hover: rgba(15, 23, 42, 0.09);
+  --pressed: rgba(15, 23, 42, 0.11);
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --border-subtle: rgba(15, 23, 42, 0.07);
+}
+#studyPage .sx-card,
+#studyPage .sv-capsule {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+#studyPage .sx-tg.sx-tg-micro .sx-tb.active {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+/* Notes Full Page (#ncPage) — Style 1 Unified Hairline */
+#ncPage {
+  --frame: #0a0a0d;
+  --box: #0a0a0d;
+  --s1: rgba(255, 255, 255, 0.05);
+  --s2: #141418;
+  --s3: rgba(255, 255, 255, 0.10);
+  --bd: rgba(255, 255, 255, 0.12);
+  --bd-str: rgba(255, 255, 255, 0.18);
+}
+[data-theme="light"] #ncPage {
+  --frame: #f2f2f7;
+  --box: #f2f2f7;
+  --s1: rgba(15, 23, 42, 0.05);
+  --s2: #e6e6ee;
+  --s3: rgba(15, 23, 42, 0.10);
+  --bd: rgba(15, 23, 42, 0.12);
+  --bd-str: rgba(15, 23, 42, 0.18);
+}
+#ncPage .chips-vp {
+  border: 1px solid var(--bd);
+}
+#ncPage .chip {
+  border: 1px solid var(--bd);
+}
+#ncPage .chip.on {
+  border-color: transparent;
+}
+#ncPage .card,
+#ncPage .lr {
+  border-bottom: 1px solid var(--bd);
+}
+#ncPage .box-shell {
+  border: 1px solid var(--bd);
+}
+#ncPage .tb {
+  border: 1px solid var(--bd);
+}
+
+/* Syllabus stack page edge divider (crisp 1px hairline instead of heavy shadow) */
+.syl-page.is-cur,
+.syl-page.is-next.is-leaving,
+html[data-theme="light"] .syl-page.is-cur,
+html[data-theme="light"] .syl-page.is-next.is-leaving {
+  box-shadow: -1px 0 0 var(--border);
+}
+.syl-page[data-lvl="0"].is-cur {
+  box-shadow: none;
+}
+
+/* 15C. GLOBAL ROCK-SOLID HEADERS — ZERO UP/DOWN MOVEMENT ANYWHERE IN THE APP */
+html, body {
+  height: 100% !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+  overscroll-behavior: none !important;
+}
+
+/* Main Workspace Header (#wsChrome, #wsTop, #wsTabs) */
+.ws .ws-chrome,
+.ws.deep .ws-chrome,
+.ws.sel .ws-chrome,
+.ws .ws-chrome:not(.ws-hclone):not(.ws-ov) {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  flex: none !important;
+  margin: 0 !important;
+  transform: none !important;
+  will-change: auto !important;
+  touch-action: none;
+}
+.ws-top,
+.ws.chp-on .ws-top {
+  height: 52px !important;
+  min-height: 52px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  transition: none !important;
+}
+.ws-tabs {
+  height: 44px;
+  flex: none !important;
+  transform: none !important;
+}
+/* Pure opacity title update (no vertical or horizontal jitter) */
+@keyframes wsTitleFadeOnly {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+.ws-title.ws-tpop {
+  animation: wsTitleFadeOnly 0.16s ease-out both;
+}
+
+/* Syllabus Breadcrumb — locked right below top bar, only horizontal scroll */
+.syl-crumb {
+  flex: none !important;
+  position: relative !important;
+  touch-action: pan-x;
+}
+
+/* Study Session Header — exact same 52px band below var(--sat) */
+#studyPage {
+  overflow: hidden !important;
+}
+#studyPage .sp-bar {
+  position: relative !important;
+  flex: none !important;
+  height: calc(52px + var(--sat)) !important;
+  min-height: calc(52px + var(--sat)) !important;
+  padding: var(--sat) 14px 0 8px !important;
+  transform: none !important;
+  touch-action: none;
+}
+
+/* Tools Sub-page Header — NEVER sticky/scrolling, exact same 52px band below var(--sat) */
+.tl-sub, .tl-pg {
+  overflow: hidden !important;
+}
+.tl-pg-h {
+  flex: none !important;
+}
+.tl-sub-bar {
+  position: relative !important;
+  top: auto !important;
+  flex: none !important;
+  height: calc(52px + var(--sat, 0px)) !important;
+  min-height: calc(52px + var(--sat, 0px)) !important;
+  padding: var(--sat, 0px) 12px 0 8px !important;
+  transform: none !important;
+  touch-action: none;
+}
+
+/* Sidebar Header — uses var(--sat) and exact same 52px band */
+#appSidebar .sb-head {
+  position: relative !important;
+  flex: none !important;
+  height: calc(52px + var(--sat)) !important;
+  min-height: calc(52px + var(--sat)) !important;
+  padding: var(--sat) 14px 0 !important;
+  touch-action: none;
+}
+
+/* Notes Full Page Header — exact same 52px band below var(--sat) */
+#ncPage header {
+  position: relative !important;
+  flex: none !important;
+  height: calc(52px + var(--sat)) !important;
+  min-height: calc(52px + var(--sat)) !important;
+  padding: var(--sat) 12px 0 16px !important;
+  touch-action: none;
+}
+#ncPage .cw {
+  flex: none !important;
+  touch-action: pan-x;
+}
+
+/* Bottom Sheet Headers — locked above scrollable body */
+.hf-sheet-top, .fx-top, .tl-sheet-top, .chm-hd, .ds-sh-h {
+  flex: none !important;
+}
+
+/* --- 16. v18: BORDERLESS HEADERS EVERYWHERE + LIQUID GLASS PILL TABS SWITCHER --- */
+
+/* 16A. Remove bottom border lines under ALL headers across the entire app */
+.ws-chrome,
+.ws.deep .ws-chrome,
+.ws.sel .ws-chrome,
+.ws.syl-has-crumb .ws-chrome,
+.ws-top,
+.ws.deep .ws-top,
+.ws-tabs,
+.syl-crumb,
+#studyPage .sp-bar,
+.tl-sub-bar,
+#appSidebar .sb-head,
+#ncPage header,
+.hf-sheet-top,
+.fx-top,
+.tl-sheet-top,
+.chm-hd,
+.sdr-h,
+.chp-h {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+.ws-top.sc::after {
+  display: none !important;
+}
+
+/* 16B. Liquid Sliding Pill Tabs Switcher (#wsTabs — inspired by video_1.mp4) */
+.ws-tabs {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  height: 46px !important;
+  padding: 2px 14px 8px !important;
+  background: var(--bg) !important;
+  border-bottom: 0 !important;
+  overflow: visible !important;
+}
+.ws-tabs .ws-tab {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: none !important;
+  height: 36px !important;
+  padding: 0 18px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: rgba(245, 245, 247, 0.68) !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.1px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  transition: color 0.22s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.ws-tabs .ws-tab:active {
+  background: transparent !important;
+}
+.ws-tabs .ws-tab.active {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+html[data-theme="light"] .ws-tabs .ws-tab {
+  color: rgba(28, 28, 30, 0.56) !important;
+}
+html[data-theme="light"] .ws-tabs .ws-tab.active {
+  color: #1c1c1e !important;
+}
+
+/* The morphing translucent liquid pill behind the active tab */
+.ws-tab-line {
+  position: absolute !important;
+  top: 2px !important;
+  bottom: auto !important;
+  left: 0 !important;
+  height: 36px !important;
+  width: 0;
+  z-index: 1 !important;
+  border-radius: 999px !important;
+  pointer-events: none !important;
+  opacity: 0;
+  will-change: transform, width;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 132, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.085) 55%,
+    rgba(255, 255, 255, 0.05) 100%
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 10px rgba(0, 0, 0, 0.24) !important;
+}
+html[data-theme="light"] .ws-tab-line {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 122, 255, 0.14) 0%,
+    rgba(0, 122, 255, 0.06) 100%
+  ) !important;
+  border: 1px solid rgba(0, 122, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 1px 6px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Trim slight top padding on panes since border lines are gone (tighter visual rhythm) */
+.ws-pane {
+  padding-top: 6px !important;
+}
+.syl-scroll {
+  padding-top: 6px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-tab-line { transition: none !important; }
+}
+
+/* --- 17. v19: COLLAPSIBLE SYLLABUS SUMMARY BAR + INSTANT-CLARITY DAILY GOAL READOUT --- */
+
+/* 17A. Collapsible Syllabus Summary Strip (.ws-sum-w > .syl-sum) */
+.ws-sum-w {
+  height: 46px;
+  overflow: hidden;
+  will-change: height;
+}
+.ws-sum-w.anim,
+.ws-sum-w.anim .syl-sum {
+  transition: height 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.20s ease;
+}
+.ws-sum-w .syl-sum {
+  height: 36px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.ws-sum-w.is-shut .syl-sum {
+  border-width: 0 !important;
+  border-color: transparent !important;
+}
+.ws-sum-w .syl-sum > * {
+  opacity: var(--o, 1);
+}
+.syl-sum > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* 17B. Daily Goal Card: 2-Column Instant-Clarity Readout (आज पढ़ा | बाकी) */
+.dg-metrics {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 4px 0 11px;
+}
+.dg-metrics.is-empty {
+  flex-direction: column;
+  gap: 3px;
+}
+.dg-metrics.is-empty .dg-rem {
+  margin-bottom: 0;
+}
+.dg-m {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 2px;
+}
+.dg-ml {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.15;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.dg-md {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+}
+.dg-md.pri { background: var(--primary); }
+.dg-md.rem { background: var(--warning); }
+.dg-md.ok  { background: var(--success); }
+.dg-mv {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dg-mv.rem {
+  color: #e5e5ea;
+}
+html[data-theme="light"] .dg-mv.rem {
+  color: #3a3a3c;
+}
+.dg-mv.ok {
+  color: var(--success);
+  font-size: 16.5px;
+}
+.dg-msep {
+  width: 1px;
+  background: var(--border);
+  flex: none;
+  margin: 3px 0;
+}
+@media (max-width: 360px) {
+  .dg-metrics { gap: 9px; }
+  .dg-mv { font-size: 17.5px; }
+  .dg-mv.ok { font-size: 15px; }
 }
 </style>
 </body>
