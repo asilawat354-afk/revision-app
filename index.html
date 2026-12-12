@@ -4471,7 +4471,7 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <div class="ws-top" id="wsTop">
     <div class="ws-hl">
       <button type="button" class="ws-bi" id="wsBack" data-hold-label="Menu" aria-label="Menu" onclick="wsBack()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h8"/></svg></button>
-      <div class="ws-ht"><div class="ws-title" id="wsTitle">Analytics</div><div class="ws-sub" id="wsSub"></div></div>
+      <div class="ws-ht"><div class="ws-title is-brand" id="wsTitle">Revision</div><div class="ws-sub" id="wsSub"></div></div>
     </div>
     <div class="ws-hr">
             <button type="button" class="ws-bi" id="wsSearchBtn" data-hold-label="Search" aria-label="Search" onclick="openDS()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.35-4.35"/></svg></button>
@@ -8834,13 +8834,14 @@ function wsRenderCore() {
   }
   const lvl = wsTab === 2 ? plvl : 0;
   const SB0 = (k, s) => '<span onclick="chJump(' + k + ')">' + esc(s) + '</span>', SB = (k, s) => SVG_SEP + '<span onclick="chJump(' + k + ')">' + esc(s) + '</span>';
-  let title = WS_TABS[wsTab], subHTML = '';
+  let title = wsTab <= 1 ? 'Revision' : WS_TABS[wsTab], subHTML = '';
   if (wsTab === 0) { subHTML = anSub(); } else if (wsTab === 1) { const m = hist.reduce((a, l) => a + (Number(l.time) || 0), 0); subHTML = hist.length + (hist.length === 1 ? ' session' : ' sessions') + '<i class="wv-dot"></i>' + (Math.floor(m / 60) ? Math.floor(m / 60) + 'h ' : '') + (m % 60) + 'm'; }
   else if (lvl === 0) subHTML = (subs.length || subList().length) + ' विषय<i class="wv-dot"></i>' + chData().length + ' चैप्टर';
   else if (lvl === 1) { title = chSt.sub; subHTML = ''; }
   else if (lvl === 2) { title = chSt.chap; subHTML = SB0(1, chSt.sub); }
   else { title = chSt.lec; subHTML = SB0(2, chSt.sub) + SB(1, chSt.chap); }
   const ttlEl = g('wsTitle');
+  ttlEl.classList.toggle('is-brand', wsTab <= 1);
   if (ttlEl.textContent !== title) {
     ttlEl.textContent = title;
     if (wsTab === 2 && wsTp === 2) {
@@ -19706,7 +19707,15 @@ html[data-theme="light"] .dg-a2-v.rem {
   font-size: 14.5px;
 }
 
-/* --- 18. v27: HEADER D (20px HERO + HORIZON SWITCH) · 292px SIDEBAR · ICON #2 (STAGGER 3) --- */
+/* --- 18. v29: SHORT "Revision" HEADER + v27 SIDEBAR (ROUNDED + SOFT-PEBBLE CARDS + HEADER D + HORIZON) --- */
+
+/* 18.0. Permanent Main Header Brand Title ("Revision" — Style #2 Short) */
+.ws-title.is-brand {
+  font-size: 18.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.45px !important;
+  color: var(--text) !important;
+}
 
 /* 18A. Sidebar Drawer Width (292px) & Rounded Right Edge */
 #appSidebar {
