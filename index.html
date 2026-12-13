@@ -5341,6 +5341,7 @@ function clearFlowError() {
 
 function updateSelectionSummary() {
   if (window.__studyBridge) setTimeout(window.__studyBridge.syncThread, 0);
+  if (window.__ntTele) setTimeout(function () { try { window.__ntTele(); } catch (e) {} }, 0);
   const sub = g('mSub') ? g('mSub').value : '';
   const chap = g('mChap') ? g('mChap').value : '';
   const lec = g('mLec') ? g('mLec').value : '';
@@ -6532,8 +6533,15 @@ function restoreSession() {
     }
     paintT();
     if (g('manualTime')) g('manualTime').value = s.manual || '';
-    if (g('notes')) { g('notes').value = s.notes || ''; NT[''] = { cards: Array.isArray(s.nc) ? s.nc : [] }; ntPaint(''); }
-    if (g('notesManual')) { g('notesManual').value = s.notesManual || ''; NT.Manual = { cards: Array.isArray(s.ncM) ? s.ncM : [] }; ntPaint('Manual'); }
+    const _ncA = Array.isArray(s.nc) ? s.nc : [];
+    const _ncB = Array.isArray(s.ncM) ? s.ncM : [];
+    const _sharedNc = (s.flowMode === 'stopwatch' ? (_ncA.length ? _ncA : _ncB) : (_ncB.length ? _ncB : _ncA));
+    const _sharedTxt = (s.flowMode === 'stopwatch' ? (s.notes || s.notesManual || '') : (s.notesManual || s.notes || ''));
+    NT[''] = { cards: JSON.parse(JSON.stringify(_sharedNc)) };
+    NT.Manual = { cards: JSON.parse(JSON.stringify(_sharedNc)) };
+    if (g('notes')) g('notes').value = _sharedTxt;
+    if (g('notesManual')) g('notesManual').value = _sharedTxt;
+    ntPaint(''); ntPaint('Manual');
     if (s.saveOpen && !state.run && (s.flowMode || 'stopwatch') === 'stopwatch') {
       g('finalTimeTxt').textContent = s.finalTxt || '';
       g('saveCard').style.display = 'block';
@@ -6704,7 +6712,7 @@ function resetTimer() {
   document.body.classList.remove('flow-active');
   const saveCard = g('saveCard');
   if (saveCard) saveCard.style.display = 'none';
-  resetNoteField('');   // टाइमर रीसेट: नोट और लिंक भी साफ़
+  // टाइमर रीसेट पर नोट्स सुरक्षित रहते हैं ताकि Manual/दोबारा शुरू करने पर न खोएँ
   updateTimerLockState();
   persistSession();
   haptic('medium');
@@ -6860,7 +6868,7 @@ function ntDom(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } ca
 function ncFromPlain(text) { return String(text || '').split('\n').map(l => '<div>' + (l ? esc(l) : '<br>') + '</div>').join(''); }
 function ntPlain(root) {   // HTML -> सादा टेक्स्ट (बुलेट •, नंबर 1., चेकलिस्ट ☐/☑, लिंक ↗, रेखा ———)
   const out = []; let buf = '';
-  const clean = x => x.replace(/\u00a0/g, ' ').replace(/\u200b/g, '');
+  const clean = x => x.replace(/\u00a0/g, ' ').replace(/\u200b/g, '').replace(/\{\{([^{}]+?)\}\}/g, '$1');
   const flush = () => { if (buf) clean(buf).split('\n').forEach(x => out.push(x.trimEnd())); buf = ''; };
   const txt = n => { let s = ''; n.childNodes.forEach(c => { if (c.nodeType === 3) s += c.nodeValue; else if (c.nodeType === 1) s += c.tagName === 'BR' ? '\n' : (c.tagName === 'INPUT' ? '' : txt(c)); }); return s; };
   const walk = n => n.childNodes.forEach(c => {
@@ -6885,8 +6893,24 @@ function ncPlainAll(arr) {
 }
 function ncClean(html) {   // रिकॉर्ड में दिखाने के लिए सुरक्षित HTML (सिर्फ़ मंज़ूर टैग)
   const t = document.createElement('template'); t.innerHTML = String(html || ''); const out = document.createElement('div');
+  const appendClz = (dst, raw) => {
+    const s = String(raw || '').replace(/\u200b/g, '');
+    if (!s) return;
+    if (s.indexOf('{{') < 0) { dst.appendChild(document.createTextNode(s)); return; }
+    const re = /\{\{([^{}]+?)\}\}/g;
+    let last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) dst.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const sp = document.createElement('span');
+      sp.className = 'nt-clz';
+      sp.textContent = m[1];
+      dst.appendChild(sp);
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) dst.appendChild(document.createTextNode(s.slice(last)));
+  };
   const walk = (src, dst) => src.childNodes.forEach(c => {
-    if (c.nodeType === 3) { dst.appendChild(document.createTextNode(c.nodeValue.replace(/\u200b/g, ''))); return; }
+    if (c.nodeType === 3) { appendClz(dst, c.nodeValue); return; }
     if (c.nodeType !== 1) return;
     const tag = c.tagName, cl = c.classList;
     if (tag === 'A' && cl.contains('lc')) {
@@ -6900,7 +6924,7 @@ function ncClean(html) {   // रिकॉर्ड में दिखाने
     if (cl.contains('nt-hr') || cl.contains('nt-pb')) { const d = document.createElement('div'); d.className = cl.contains('nt-pb') ? 'nt-pb' : 'nt-hr'; d.innerHTML = '<span></span>'; dst.appendChild(d); return; }
     if (tag === 'INPUT' && c.type === 'checkbox') { const i = document.createElement('input'); i.type = 'checkbox'; i.disabled = true; if (c.hasAttribute('checked') || c.checked) i.setAttribute('checked', ''); dst.appendChild(i); return; }
     if (!NC_OK[tag]) { walk(c, dst); return; }
-    const e = document.createElement(tag.toLowerCase()); if (tag === 'DIV' && cl.contains('ck')) e.className = 'ck'; dst.appendChild(e); walk(c, e);
+    const e = document.createElement(tag.toLowerCase()); if (tag === 'DIV' && cl.contains('ck')) e.className = 'ck'; else if (tag === 'SPAN' && cl.contains('nt-clz')) e.className = 'nt-clz'; dst.appendChild(e); walk(c, e);
   });
   walk(t.content, out); return out.innerHTML;
 }
@@ -6920,15 +6944,77 @@ function noteView(l) {   // रिकॉर्ड में नोट दिख�
   return body + ntLinksHTML(l.links);
 }
 function ntExtra(suf) {
-  const st = NT[suf]; if (!st || !st.cards.length) return {};
-  return { nc: st.cards.map(c => ({ tn: c.tn, tc: c.tc, h: c.h, p: c.p ? 1 : 0 })) };
+  const st = NT[suf] || NT[''] || NT.Manual;
+  if (!st || !st.cards.length) return {};
+  return { nc: st.cards.map(c => ({ t: c.t || 'n', tn: c.tn, tc: c.tc, h: c.h, p: c.p ? 1 : 0 })) };
+}
+function noteHasContent(l) {
+  if (!l) return false;
+  if (Array.isArray(l.nc) && l.nc.some(c => (c && String(c.h || '').replace(/<[^>]*>/g, '').trim()) || (c && /nt-hr|nt-pb|class="lc"|<li|ck/.test(c.h || '')))) return true;
+  if (l.nh && String(l.nh).replace(/<[^>]*>/g, '').trim()) return true;
+  if (l.notes && String(l.notes).trim()) return true;
+  if (Array.isArray(l.links) && l.links.length) return true;
+  return false;
+}
+function ncIsExamMeta(tId, tn, pinned) {
+  return !!(pinned || tId === 'f' || tId === 'm' || /सूत्र|गलती|ग़लती|formula|mistake|imp/i.test(String(tn || '')));
+}
+function lecPastNotesFlat(sub, chap, lec) {
+  if (!sub || !chap || !lec) return [];
+  const logs = getLogs();
+  const matched = [];
+  logs.forEach((l, idx) => {
+    if (l.sub === sub && l.chap === chap && l.lec === lec) matched.push({ l, idx });
+  });
+  // Oldest session = Rev 1, newest = Rev N
+  const chrono = matched.slice().sort((a, b) => {
+    const da = (typeof chTs === 'function' ? chTs(a.l.date) : 0) || 0;
+    const db = (typeof chTs === 'function' ? chTs(b.l.date) : 0) || 0;
+    if (da !== db) return da - db;
+    return b.idx - a.idx;
+  });
+  const revMap = {};
+  chrono.forEach((x, i) => { revMap[x.l.id] = i + 1; });
+  const totalRevs = matched.length;
+  const out = [];
+  matched.forEach(({ l }) => {
+    const rev = revMap[l.id] || 0;
+    if (Array.isArray(l.nc) && l.nc.length) {
+      l.nc.map((c, ci) => ({ c, ci })).sort((a, b) => (b.c.p ? 1 : 0) - (a.c.p ? 1 : 0)).forEach(({ c, ci }) => {
+        const body = ncClean(c.h);
+        if (!body.replace(/<[^>]*>/g, '').trim() && !/nt-hr|nt-pb|nt-lkc|<li|ck/.test(body)) return;
+        const tn = c.tn || 'सामान्य';
+        out.push({ recId: l.id, cardIdx: ci, date: l.date, diff: l.diff, time: l.time, mode: l.mode, rev, totalRevs, t: c.t || 'n', tn, tc: c.tc || '#a1a1aa', html: body, p: c.p ? 1 : 0, isExam: ncIsExamMeta(c.t, tn, c.p) });
+      });
+    } else if (l.nh && String(l.nh).replace(/<[^>]*>/g, '').trim()) {
+      out.push({ recId: l.id, cardIdx: 0, date: l.date, diff: l.diff, time: l.time, mode: l.mode, rev, totalRevs, t: 'n', tn: 'नोट', tc: '#a1a1aa', html: ncClean(l.nh), p: 0, isExam: false });
+    } else if (l.notes && String(l.notes).trim()) {
+      out.push({ recId: l.id, cardIdx: 0, date: l.date, diff: l.diff, time: l.time, mode: l.mode, rev, totalRevs, t: 'n', tn: 'नोट', tc: '#a1a1aa', html: ncClean(ncFromPlain(l.notes.trim())), p: 0, isExam: false });
+    }
+    if (Array.isArray(l.links) && l.links.length) {
+      const lHtml = ntLinksHTML(l.links);
+      if (lHtml) out.push({ recId: l.id, cardIdx: -1, date: l.date, diff: l.diff, time: l.time, mode: l.mode, rev, totalRevs, t: 'l', tn: 'लिंक', tc: '#4cc2ff', html: lHtml, p: 0, isExam: false });
+    }
+  });
+  return out;
+}
+function lecPastNotesCount(sub, chap, lec) {
+  return lecPastNotesFlat(sub, chap, lec).length;
 }
 function ncLinkCount(cards) { return (cards || []).reduce((n, c) => n + ((c.h || '').match(/class="lc"/g) || []).length, 0); }
 const ntSel = {};   // हर जगह (टाइमर / मैनुअल) में चुनी हुई तेज़ पिल
-function ntSyncOut(suf) {   // NT -> छिपा textarea (सादा टेक्स्ट) -> सेशन सेव
+function ntMirror(fromSuf) {
+  const other = fromSuf === 'Manual' ? '' : 'Manual';
+  const srcCards = (NT[fromSuf] && NT[fromSuf].cards) || [];
+  NT[other] = { cards: JSON.parse(JSON.stringify(srcCards)) };
+  const plain = ncPlainAll(srcCards);
+  ['notes', 'notesManual'].forEach(id => { const el = g(id); if (el) el.value = plain; });
+}
+function ntSyncOut(suf) {   // NT -> दोनों मोड (Manual/Timer) साझा सिंक + सेशन सेव
+  ntMirror(suf);
   const ta = g('notes' + suf);
-  if (ta) { ta.value = ncPlainAll(NT[suf].cards); ta.dispatchEvent(new Event('input')); }
-  ntPaint(suf);
+  if (ta) ta.dispatchEvent(new Event('input'));
+  ntPaint(''); ntPaint('Manual');
 }
 function ncLinksIn(cards) {   // सारे कार्डों के लिंक (दोहराव छोड़कर)
   const seen = {}, out = [];
@@ -7010,10 +7096,10 @@ function ntRemoveLinkNow(suf, id) {
 function ntOpen(suf, tab, opt) { if (window.ncOpen) window.ncOpen(suf || '', tab === 2 ? 'links' : 'notes', opt); }
 function toggleNoteField(suffix = '') { ntOpen(suffix, 1); }
 function resetNoteField(suffix = '') {
-  const ta = g('notes' + suffix);
-  if (ta) ta.value = '';
-  NT[suffix] = { cards: [] };
-  ntPaint(suffix);
+  ['notes', 'notesManual'].forEach(id => { const ta = g(id); if (ta) ta.value = ''; });
+  NT[''] = { cards: [] };
+  NT.Manual = { cards: [] };
+  ntPaint(''); ntPaint('Manual');
 }
 
 function updSearchDot() {
@@ -8033,9 +8119,76 @@ function chFiltered(f, sub) {
   return r.sort(cmp[f.sort] || cmp.recent);
 }
 function chActive(f) { f = f || chF; return (f.sort !== 'recent' ? 1 : 0) + (f.stat !== 'all' ? 1 : 0); }
+function histNoteCount(l) {
+  if (!l) return 0;
+  let n = 0;
+  if (Array.isArray(l.nc) && l.nc.length) {
+    l.nc.forEach(c => {
+      if (c && (String(c.h || '').replace(/<[^>]*>/g, '').trim() || /nt-hr|nt-pb|class="lc"|<li|ck/.test(c.h || ''))) n++;
+    });
+  } else if ((l.nh && String(l.nh).replace(/<[^>]*>/g, '').trim()) || (l.notes && String(l.notes).trim())) {
+    n = 1;
+  }
+  if (Array.isArray(l.links) && l.links.length) n += l.links.length;
+  return n;
+}
+const SVG_CP_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const SVG_CP_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function flashCopyBtn(btn) {
+  if (!btn) return;
+  clearTimeout(btn._cpTm);
+  if (!btn._cpOrig) btn._cpOrig = btn.innerHTML;
+  btn.innerHTML = SVG_CP_OK;
+  btn.classList.add('is-copied');
+  btn.setAttribute('aria-label', 'कॉपी हो गया');
+  btn._cpTm = setTimeout(() => {
+    btn.classList.remove('is-copied');
+    if (btn._cpOrig) btn.innerHTML = btn._cpOrig;
+    btn.setAttribute('aria-label', 'नोट कॉपी करें');
+  }, 1700);
+}
+function ncRecPlainClean(rec) {
+  if (!rec) return '';
+  if (Array.isArray(rec.nc) && rec.nc.length) {
+    const sorted = rec.nc.slice().sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0));
+    const parts = [];
+    sorted.forEach(c => {
+      const d = document.createElement('div');
+      d.innerHTML = c.h || '';
+      const t = ntPlain(d);
+      if (t) parts.push({ tn: c.tn || '', t });
+    });
+    if (parts.length === 1) return parts[0].t;
+    if (parts.length > 1) return parts.map(x => (x.tn ? x.tn + ':\n' : '') + x.t).join('\n\n');
+  }
+  if (rec.nh) { const d = document.createElement('div'); d.innerHTML = rec.nh; const t = ntPlain(d); if (t) return t; }
+  if (rec.notes && String(rec.notes).trim()) return String(rec.notes).trim();
+  if (Array.isArray(rec.links) && rec.links.length) return rec.links.map(x => (x.n ? x.n + ': ' : '') + (x.u || '')).join('\n');
+  return '';
+}
+async function ncCopyTextInline(txt, btn) {
+  if (!txt) return;
+  let ok = typeof fsCopyText === 'function' ? await fsCopyText(txt) : false;
+  if (!ok) {
+    try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { ok = false; }
+  }
+  if (ok) {
+    try { haptic('light'); } catch (e) {}
+    if (btn) flashCopyBtn(btn);
+  } else {
+    showIsland('कॉपी नहीं हो सका', 'error');
+  }
+}
+async function ncCopyRecord(recId, btn) {
+  const rec = getLogs().find(x => String(x.id) === String(recId));
+  if (!rec) return;
+  const txt = ncRecPlainClean(rec);
+  if (!txt) return;
+  await ncCopyTextInline(txt, btn);
+}
 function histItem(l) {
   return { id: l.id, sub: l.sub, col: subCol(l.sub), title: (l.chap || '—') + (l.lec ? ' · ' + l.lec : ''), d1: chDate(chTs(l.date)), g: l.date, r1: (l.time || 0) + 'm',
-    pill: diffHi(l.diff), pc: l.diff === 'Easy' ? 'lo' : l.diff === 'Hard' ? 'hi' : 'md', note: l.notes, nv: noteView(l),
+    pill: diffHi(l.diff), pc: l.diff === 'Easy' ? 'lo' : l.diff === 'Hard' ? 'hi' : 'md', note: l.notes, nv: noteView(l), ncnt: histNoteCount(l),
     attr: 'data-id="' + esc(l.id) + '"', sel: selMode && selIds.has(l.id), open: !selMode && openId === l.id,
     cols: [l.date, l.sub, l.chap, l.lec, (l.time || 0) + 'm', diffHi(l.diff)] };
 }
@@ -8089,22 +8242,100 @@ function wsEmpty(tab) {
 }
 
 // ---------- 5 view builders ----------
+function hxHydrateNotes(root) {
+  const scope = root || document;
+  scope.querySelectorAll('.wv-note-clip').forEach(clip => {
+    if (clip.classList.contains('is-full')) return;
+    const inner = clip.querySelector('.wv-note-in');
+    const over = inner ? (inner.scrollHeight > 202) : (clip.scrollHeight > clip.clientHeight + 8);
+    clip.classList.toggle('is-clipped', !!over);
+  });
+  scope.querySelectorAll('.chr-nt-clip').forEach(clip => {
+    if (clip.classList.contains('is-full')) return;
+    const inner = clip.querySelector('.chr-nt-in');
+    const over = inner ? (inner.scrollHeight > 162) : (clip.scrollHeight > clip.clientHeight + 8);
+    clip.classList.toggle('is-clipped', !!over);
+  });
+}
+function hxToggleFull(btn, collapse) {
+  const note = btn && btn.closest ? btn.closest('.wv-note, .hx-in') : null;
+  if (!note) return;
+  const clip = note.querySelector('.wv-note-clip');
+  const card = note.closest('.wv-item, .wv-cr, .wv-gc');
+  if (!clip) return;
+  const toFull = collapse === true ? false : !clip.classList.contains('is-full');
+  if (!toFull) clip.scrollTop = 0;
+  clip.classList.toggle('is-full', toFull);
+  if (card) card.classList.toggle('is-full-note', toFull);
+  note.classList.toggle('is-full-note', toFull);
+  try { haptic('light'); } catch (e) {}
+  if (card) {
+    const pane = card.closest('.ws-pane');
+    if (pane) {
+      requestAnimationFrame(() => {
+        const cr = card.getBoundingClientRect(), pr = pane.getBoundingClientRect();
+        if (toFull) {
+          const padBot = 14;
+          if (cr.bottom > pr.bottom - padBot) {
+            const delta = Math.min(cr.bottom - (pr.bottom - padBot), Math.max(0, cr.top - pr.top - 8));
+            if (delta > 6) {
+              try { pane.scrollBy({ top: delta, behavior: 'smooth' }); } catch (e) { pane.scrollTop += delta; }
+            }
+          }
+        } else if (cr.top < pr.top + 8) {
+          try { pane.scrollBy({ top: cr.top - pr.top - 10, behavior: 'smooth' }); } catch (e) { pane.scrollTop += (cr.top - pr.top - 10); }
+        }
+      });
+    }
+  }
+}
+function chrToggleFull(btn) {
+  const clip = btn && btn.closest ? btn.closest('.chr-nt-clip') : null;
+  if (!clip) return;
+  const toFull = !clip.classList.contains('is-full');
+  if (!toFull) clip.scrollTop = 0;
+  clip.classList.toggle('is-full', toFull);
+  const sp = btn.querySelector('span');
+  if (sp) sp.textContent = toFull ? 'समेटें' : 'पूरा पढ़ें';
+  try { haptic('light'); } catch (e) {}
+}
 function wsBuild(items, tab, heads) {
   if (!items.length) return wsEmpty(tab);
   const k = WS_VIEWS[wsViewIdx].key;
-  const noteBody = it => it.nv ? it.nv : (it.note ? esc(it.note).replace(/\n/g, '<br>') : 'No notes recorded.');
+  const noteIc = '<svg class="wv-nic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>';
+  const noteTag = it => it.ncnt ? '<span class="wv-nbdg" aria-label="' + it.ncnt + ' notes">' + noteIc + '<span>' + it.ncnt + '</span></span>' : '';
+  const noteAct = it => {
+    if (!it.id) return '';
+    const hasN = !!(it.nv || (it.note && String(it.note).trim()));
+    const ic = hasN
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 1 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    const foldBtn = hasN
+      ? '<button type="button" class="wv-note-fold" onclick="event.stopPropagation();hxToggleFull(this,true)" aria-label="कम करें"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg><span>समेटें</span></button>'
+      : '';
+    const cpBtn = hasN
+      ? '<button type="button" class="wv-note-cp" aria-label="नोट कॉपी करें" title="कॉपी करें" onclick="event.stopPropagation();ncCopyRecord(\'' + esc(it.id) + '\',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'
+      : '';
+    const lbl = hasN ? 'Notes पेज में खोलें / एडिट करें' : 'इस रिकॉर्ड में नोट जोड़ें';
+    return '<div class="wv-note-act"><button type="button" class="wv-note-btn" data-rec-notes="' + esc(it.id) + '" onclick="event.stopPropagation();ncOpenRecord(\'' + esc(it.id) + '\')">' + ic + '<span>' + lbl + '</span></button><div class="wv-note-act-r">' + foldBtn + cpBtn + '</div></div>';
+  };
+  const noteBody = it => {
+    const raw = it.nv ? it.nv : (it.note ? esc(it.note).replace(/\n/g, '<br>') : '');
+    if (!raw) return '<span class="wv-note-empty">इस सेशन में कोई नोट नहीं जुड़ा है</span>' + noteAct(it);
+    return '<div class="wv-note-clip"><div class="wv-note-in">' + raw + '</div><div class="wv-note-fade"><button type="button" class="wv-note-more" onclick="event.stopPropagation();hxToggleFull(this)"><span>पूरा यहीं पढ़ें</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div>' + noteAct(it);
+  };
   const note = it => it.open ? '<div class="wv-note">' + noteBody(it) + '</div>' : '';
-  const cls = (b, it) => b + (it.sel ? ' sel' : '') + (it.idle ? ' idle' : '');
+  const cls = (b, it) => b + (it.sel ? ' sel' : '') + (it.idle ? ' idle' : '') + (it.open ? ' is-open' : '');
   const pill = it => '<span class="wv-pill ' + it.pc + '">' + esc(it.pill) + '</span>';
   const dot = '<i class="wv-dot"></i>';
-  if (k === 'list') return '<div class="wv-list">' + items.map(it => '<div class="' + cls('wv-item', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div class="wv-m"><div class="wv-t">' + esc(it.title) + '</div><div class="wv-meta">' + (it.ns ? '' : '<span style="color:' + it.col + ';font-weight:700">' + esc(it.sub) + '</span>' + dot) + '<span>' + it.d1 + '</span>' + dot + '<span>' + esc(it.r1) + '</span></div>' + (it.bar != null ? '<div class="wv-bar"><i style="width:' + it.bar + '%"></i></div>' : '') + note(it) + '</div>' + pill(it) + '</div>').join('') + '</div>';
-  if (k === 'grid') return '<div class="wv-grid">' + items.map(it => '<div class="' + cls('wv-gc', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div><div class="wv-gt"><span><i class="wv-sd"></i>' + esc(it.sub) + '</span><span>' + it.d1 + '</span></div><div class="wv-t2">' + esc(it.title) + '</div>' + note(it) + '</div><div class="wv-gf"><span>' + esc(it.r1) + '</span>' + pill(it) + '</div></div>').join('') + '</div>';
+  if (k === 'list') return '<div class="wv-list">' + items.map(it => '<div class="' + cls('wv-item', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div class="wv-top"><div class="wv-m"><div class="wv-t">' + esc(it.title) + '</div><div class="wv-meta">' + (it.ns ? '' : '<span style="color:' + it.col + ';font-weight:700">' + esc(it.sub) + '</span>' + dot) + '<span>' + it.d1 + '</span>' + dot + '<span>' + esc(it.r1) + '</span>' + (it.ncnt ? dot + noteTag(it) : '') + '</div>' + (it.bar != null ? '<div class="wv-bar"><i style="width:' + it.bar + '%"></i></div>' : '') + '</div>' + pill(it) + '</div>' + note(it) + '</div>').join('') + '</div>';
+  if (k === 'grid') return '<div class="wv-grid">' + items.map(it => '<div class="' + cls('wv-gc', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div class="wv-gc-hd"><div class="wv-gt"><span><i class="wv-sd"></i>' + esc(it.sub) + '</span><span>' + it.d1 + '</span></div><div class="wv-t2">' + esc(it.title) + '</div></div><div class="wv-gf"><span class="wv-gf-l"><span>' + esc(it.r1) + '</span>' + noteTag(it) + '</span>' + pill(it) + '</div>' + note(it) + '</div>').join('') + '</div>';
   if (k === 'timeline') {
     const groups = [], idx = {};
     items.forEach(it => { if (!(it.g in idx)) { idx[it.g] = groups.length; groups.push([it.g, []]); } groups[idx[it.g]][1].push(it); });
-    return '<div class="wv-tl">' + groups.map(gr => '<div class="wv-tg"><div class="wv-td"><span>' + esc(gr[0]) + '</span><span class="wv-tc">' + gr[1].length + ' Records</span></div><div class="wv-tlist">' + gr[1].map(it => '<div class="' + cls('wv-item', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div class="wv-m"><div class="wv-t">' + esc(it.title) + '</div><div class="wv-meta"><span style="color:' + it.col + ';font-weight:700">' + esc(it.sub) + '</span>' + dot + '<span>' + esc(it.r1) + '</span></div>' + note(it) + '</div>' + pill(it) + '</div>').join('') + '</div></div>').join('') + '</div>';
+    return '<div class="wv-tl">' + groups.map(gr => '<div class="wv-tg"><div class="wv-td"><span>' + esc(gr[0]) + '</span><span class="wv-tc">' + gr[1].length + ' Records</span></div><div class="wv-tlist">' + gr[1].map(it => '<div class="' + cls('wv-item', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div class="wv-top"><div class="wv-m"><div class="wv-t">' + esc(it.title) + '</div><div class="wv-meta"><span style="color:' + it.col + ';font-weight:700">' + esc(it.sub) + '</span>' + dot + '<span>' + esc(it.r1) + '</span>' + (it.ncnt ? dot + noteTag(it) : '') + '</div></div>' + pill(it) + '</div>' + note(it) + '</div>').join('') + '</div></div>').join('') + '</div>';
   }
-  if (k === 'compact') return '<div class="wv-cmp">' + items.map(it => '<div class="' + cls('wv-cr', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div class="wv-cl"><i class="wv-sd"></i><span class="wv-ct">' + esc(it.title) + '</span><span class="wv-cs">· ' + esc(it.sub) + '</span></div><div class="wv-cs2"><span class="wv-cs">' + it.d1 + '</span>' + pill(it) + '</div></div>' + (it.open ? note(it) : '')).join('') + '</div>';
+  if (k === 'compact') return '<div class="wv-cmp">' + items.map(it => '<div class="' + cls('wv-cr', it) + '" style="--sc:' + it.col + '" ' + it.attr + '><div class="wv-cr-top"><div class="wv-cl"><i class="wv-sd"></i><span class="wv-ct">' + esc(it.title) + '</span><span class="wv-cs">· ' + esc(it.sub) + '</span></div><div class="wv-cs2">' + (it.ncnt ? noteTag(it) : '') + '<span class="wv-cs">' + it.d1 + '</span>' + pill(it) + '</div></div>' + note(it) + '</div>').join('') + '</div>';
   const th = heads || WS_HEADS[tab];
   return '<div class="tc wv-tc"><table><thead><tr>' + th.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' + items.map(it => '<tr class="' + cls('wv-tr', it) + '" style="--sc:' + it.col + '" ' + it.attr + '>' + it.cols.map((c, i) => '<td' + (i === 1 ? ' class="wv-tcs"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>' + (it.open ? '<tr class="wv-trd"><td colspan="' + th.length + '"><div class="hx-in">' + noteBody(it) + '</div></td></tr>' : '')).join('') + '</tbody></table></div>';
 }
@@ -8113,7 +8344,10 @@ function wsBuild(items, tab, heads) {
 function chRecRows(o, f) { return o.recs.filter(r => (!f.d.length || f.d.includes(r.diff)) && (!f.m.length || f.m.includes(r.mode === 'revision' ? 'revision' : 'add')) && (!f.l.length || f.l.includes(r.lec))); }
 function chRF_n(f) { f = f || chRF; return (f.d.length ? 1 : 0) + (f.m.length ? 1 : 0) + (f.l.length ? 1 : 0); }
 function chRec(r, lab) {
-  return '<div class="chr-item"><div class="chr-top"><span class="chr-date">' + esc(r.date) + '</span><span class="chr-lec">' + esc(lab || r.lec || '—') + '</span><span class="chr-mode">' + (r.mode === 'revision' ? 'रिवीजन' : 'नया') + '</span><span class="chr-time">' + esc(r.time) + 'm</span></div><div class="chr-bot"><span style="color:' + (r.diff === 'Easy' ? 'var(--d-easy)' : r.diff === 'Hard' ? 'var(--d-hard)' : 'var(--d-med)') + '">' + esc(diffHi(r.diff)) + '</span>' + (noteView(r) ? '<div class=\"chr-nt\">' + noteView(r) + '</div>' : '') + '</div></div>';
+  const nv = noteView(r);
+  const cpBtn = (r.id && nv) ? '<button type="button" class="chr-cp-btn" aria-label="नोट कॉपी करें" title="कॉपी करें" onclick="event.stopPropagation();ncCopyRecord(\'' + esc(r.id) + '\',this)">' + SVG_CP_IC + '</button>' : '';
+  const recBtn = r.id ? '<span class="chr-acts">' + cpBtn + '<button type="button" class="chr-edit-btn" onclick="event.stopPropagation();ncOpenRecord(\'' + esc(r.id) + '\')">' + (nv ? 'Notes एडिट' : '+ नोट जोड़ें') + '</button></span>' : '';
+  return '<div class="chr-item"><div class="chr-top"><span class="chr-date">' + esc(r.date) + '</span><span class="chr-lec">' + esc(lab || r.lec || '—') + '</span><span class="chr-mode">' + (r.mode === 'revision' ? 'रिवीजन' : 'नया') + '</span><span class="chr-time">' + esc(r.time) + 'm</span></div><div class="chr-bot"><div class="chr-bot-row"><span style="color:' + (r.diff === 'Easy' ? 'var(--d-easy)' : r.diff === 'Hard' ? 'var(--d-hard)' : 'var(--d-med)') + '">' + esc(diffHi(r.diff)) + '</span>' + recBtn + '</div>' + (nv ? '<div class="chr-nt"><div class="chr-nt-clip"><div class="chr-nt-in">' + nv + '</div><div class="chr-nt-fade"><button type="button" class="chr-more-btn" onclick="event.stopPropagation();chrToggleFull(this)"><span>पूरा पढ़ें</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div></div>' : '') + '</div></div>';
 }
 function chStat(v, l) { return '<div class="chd-stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
 function chDetailHTML(o) {
@@ -8123,6 +8357,7 @@ function chDetailHTML(o) {
     '<div class="ws-dv"></div><div class="ch-sh"><span>सारे रिकॉर्ड</span><span class="ch-rc">' + (n ? rows.length + ' of ' + o.recs.length : o.recs.length) + '<button type="button" class="rfb' + (n ? ' has' : '') + '" onclick="openFSheet()" aria-label="Filter records">' + SVG_FLT + '<span class="rfb-n">' + n + '</span></button></span></div><div class="chr-list">' + (rows.length ? rows.map(r => chRec(r)).join('') : '<div class="wv-empty">' + (n ? 'इस फ़िल्टर से कोई रिकॉर्ड नहीं मिला' : 'इस चैप्टर का अभी कोई रिवीजन नहीं') + '</div>') + '</div>';
 }
 function startCurLecSession() { if (chSt.sub && chSt.chap && chSt.lec) startLecSession(chSt.sub, chSt.chap, chSt.lec); }
+function openCurLecNotes() { if (chSt.sub && chSt.chap && chSt.lec && window.ncOpenLecture) window.ncOpenLecture(chSt.sub, chSt.chap, chSt.lec); }
 function startLecSession(sub, chap, lec) {
   const locked = !!(state.run || state.elapsed > 0);
   if (locked) {
@@ -8170,7 +8405,11 @@ function chLecHTML(o, lec) {
   const dc = { Easy: 0, Medium: 0, Hard: 0 }; all.forEach(r => { if (dc[r.diff] !== undefined) dc[r.diff]++; });
   const first = all.reduce((a, r) => Math.min(a, chTs(r.date) || a), Infinity), last = all.reduce((a, r) => Math.max(a, chTs(r.date)), 0);
   const w = k => (dc[k] / all.length * 100) + '%';
-  return '<div class="chd-stats">' + chStat(all.length, 'रिवीजन') + chStat(chMin(tot), 'कुल समय') + chStat(chMin(tot / all.length), 'औसत') + chStat(chDate(last), 'आख़िरी') + '</div>' + ctaBtn +
+  const lecNotesCnt = lecPastNotesCount(o.sub, o.chap, lec);
+  const lecNotesBtn = lecNotesCnt > 0
+    ? '<button type="button" class="spb-notes-cta" onclick="openCurLecNotes()"><span class="snc-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg><span>इस लेक्चर के सभी नोट्स</span></span><span class="snc-r"><b>' + lecNotesCnt + '</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button>'
+    : '';
+  return '<div class="chd-stats">' + chStat(all.length, 'रिवीजन') + chStat(chMin(tot), 'कुल समय') + chStat(chMin(tot / all.length), 'औसत') + chStat(chDate(last), 'आख़िरी') + '</div>' + ctaBtn + lecNotesBtn +
     '<div class="ch-sh"><span>कठिनाई</span><small>पहला: ' + chDate(first) + '</small></div><div class="dsp"><i style="width:' + w('Easy') + ';background:var(--d-easy)"></i><i style="width:' + w('Medium') + ';background:var(--d-med)"></i><i style="width:' + w('Hard') + ';background:var(--d-hard)"></i></div><div class="dl"><span>Clear <b>' + dc.Easy + '</b></span><span>Practice <b>' + dc.Medium + '</b></span><span>Relearn <b>' + dc.Hard + '</b></span></div>' +
     '<div class="ws-dv"></div><div class="ch-sh"><span>इस लेक्चर के रिकॉर्ड</span><small>' + all.length + '</small></div><div class="chr-list">' + all.map((r, k) => chRec(r, 'रिवीजन #' + (all.length - k))).join('') + '</div>';
 }
@@ -8599,6 +8838,7 @@ document.addEventListener('scroll', e => { const p = e.target; if (p && p.classL
 function wsSetPane(id, html) {   // v15: हेडर हमेशा स्थिर ऊपर है; पैनल में केवल साफ़ सामग्री
   const pn = g(id); if (!pn) return;
   pn.innerHTML = '<div class="ws-bounce-wrap">' + html + '</div>';
+  try { hxHydrateNotes(pn); } catch (e) {}
 }
 var wsOv = null, wsOvT = 0;
 function wsHdrFade() {}
@@ -8708,7 +8948,7 @@ function sylRenderStack(plvl, o, sylSearch, sq, instant) {
   const prev = (sylLastLvl < 0 || instant) ? plvl : sylLastLvl;
   const setWrap = (lvl, htmlStr, resetScroll) => {
     const w = document.getElementById('sylWrap' + lvl), sc = document.getElementById('sylScr' + lvl);
-    if (w) w.innerHTML = htmlStr;
+    if (w) { w.innerHTML = htmlStr; try { hxHydrateNotes(w); } catch (e) {} }
     if (lvl > 0) {
       const cr = document.getElementById('sylCrumb' + lvl);
       if (cr) { cr.innerHTML = sylCrumbHTML(lvl); requestAnimationFrame(() => { cr.scrollLeft = cr.scrollWidth; }); }
@@ -9072,6 +9312,7 @@ function wsSetTab(i) {
     if (trk) trk.style.transition = 'none';
   }
   wsTab = i; wsRender();
+  if (i === 1 || i === 2) requestAnimationFrame(() => { try { hxHydrateNotes(g('wsPane' + i)); } catch (e) {} });
   if (isSyl) {
     const pn = g('wsPane' + i);
     if (pn) {
@@ -9136,6 +9377,7 @@ g('wsPopList').addEventListener('click', e => {
   const tr = g('wsTrack'); let lp = null, fired = false, x0 = 0, y0 = 0;
   tr.addEventListener('pointerdown', e => {
     fired = false; const el = e.target.closest('[data-id]'); if (!el || wsTab !== 1) return;
+    if (!selMode && e.target.closest('.wv-note')) return;
     x0 = e.clientX; y0 = e.clientY; clearTimeout(lp);
     lp = setTimeout(() => { fired = true; haptic('medium'); enterSel(el.dataset.id); }, 500);
   });
@@ -9144,7 +9386,7 @@ g('wsPopList').addEventListener('click', e => {
   tr.addEventListener('contextmenu', e => { if (e.target.closest('[data-id]')) e.preventDefault(); });
   tr.addEventListener('click', e => {
     if (fired) { fired = false; return; }
-    if (!selMode && e.target.closest('a.nt-lkc, a.nt-lki, a[href]')) return;
+    if (!selMode && e.target.closest('a.nt-lkc, a.nt-lki, a[href], .wv-note, .chr-edit-btn, .chr-cp-btn, .chr-more-btn')) return;
     const h = e.target.closest('[data-id]');
     if (h && wsTab === 1) { if (selMode) toggleSel(h.dataset.id); else hxToggle(h.dataset.id); return; }
     const lc = e.target.closest('[data-lec]');
@@ -9630,9 +9872,10 @@ async function fsCopyText(text) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+    ta.style.cssText = 'position:fixed;top:0;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px;';
     document.body.appendChild(ta);
-    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+    ta.select(); ta.setSelectionRange(0, text.length);
     const ok = document.execCommand('copy');
     ta.remove();
     return ok;
@@ -9790,7 +10033,7 @@ function initHistEvents() {
 
   tb.addEventListener('click', e => {
     if (lpFired) { lpFired = false; return; }
-    if (!selMode && e.target.closest('a.nt-lkc, a.nt-lki, a[href]')) return;
+    if (!selMode && e.target.closest('a.nt-lkc, a.nt-lki, a[href], .wv-note, .chr-edit-btn, .chr-cp-btn, .chr-more-btn')) return;
     const tr = e.target.closest('tr');
     if (!tr) return;
     if (tr.classList.contains('detail')) { if (openId) hxToggle(openId); return; }
@@ -9856,7 +10099,26 @@ function hxToggle(id) {
     roots.forEach(r => keep.push(hxScrollers(r)));
     openId = next; renderHistory();
     keep.forEach(hxRestore);
-    if (next) roots.forEach(r => { const el = hxFind(r, next); if (el) hxAnim(el, true); });
+    if (next) roots.forEach(r => {
+      try { hxHydrateNotes(r); } catch (e) {}
+      const el = hxFind(r, next);
+      if (el) {
+        hxAnim(el, true, () => {
+          const card = el.closest && el.closest('.wv-item, .wv-cr, .wv-gc');
+          const pane = el.closest && el.closest('.ws-pane');
+          if (card && pane) {
+            const cr = card.getBoundingClientRect(), pr = pane.getBoundingClientRect();
+            const padBot = 16;
+            if (cr.bottom > pr.bottom - padBot) {
+              const delta = Math.min(cr.bottom - (pr.bottom - padBot), Math.max(0, cr.top - pr.top - 8));
+              if (delta > 6) {
+                try { pane.scrollBy({ top: delta, behavior: 'smooth' }); } catch (e) { pane.scrollTop += delta; }
+              }
+            }
+          }
+        });
+      }
+    });
     hxBusy = false;
   };
   const cur = openId ? roots.map(r => hxFind(r, openId)).filter(Boolean) : [];
@@ -11165,6 +11427,11 @@ function syncToGoogleSheets() {
 <symbol id="nci-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
 <symbol id="nci-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/><path d="M14 11v6"/><path d="M11 14h6"/></symbol>
 <symbol id="nci-x" viewBox="0 0 24 24"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></symbol>
+<symbol id="nci-eye" viewBox="0 0 24 24"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="nci-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.1 10.1 0 0 1 12 19c-6.2 0-10-7-10-7a18.4 18.4 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.2 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M3 3l18 18"/></symbol>
+<symbol id="nci-cloze" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"/><path d="M9.5 12h5"/></symbol>
+<symbol id="nci-star" viewBox="0 0 24 24"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.8 12 17.8 6.2 20.8 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></symbol>
+<symbol id="nci-send" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></symbol>
 </defs></svg>
 
 <div class="app" id="nc_app">
@@ -11172,10 +11439,11 @@ function syncToGoogleSheets() {
   <header>
     <button type="button" class="ib" id="nc_closeBtn" aria-label="Close"><svg class="i"><use href="#nci-x"/></svg></button>
     <button type="button" class="ib" id="nc_subBackBtn" aria-label="Back to Links"><svg class="i"><use href="#nci-back"/></svg></button>
-    <h1 id="nc_hdrTitle">Notes</h1>
+    <div class="nc-ht"><h1 id="nc_hdrTitle">Notes</h1><span id="nc_hdrSub" class="nc-hdr-sub"></span></div>
     <span id="nc_subCountBadge"></span>
     <span class="sub-link-spacer"></span>
     <button type="button" class="ib" id="nc_doneBtn" aria-label="Save" disabled><svg class="i"><use href="#nci-check"/></svg></button>
+    <button type="button" class="ib" id="nc_recallBtn" aria-label="एक्टिव रिकॉल टेस्ट" title="एक्टिव रिकॉल टेस्ट"><svg class="i"><use href="#nci-eye"/></svg></button>
     <button type="button" class="ib ur" id="nc_undo" aria-label="Undo" disabled><svg class="i"><use href="#nci-undo"/></svg></button>
     <button type="button" class="ib ur" id="nc_redo" aria-label="Redo" disabled><svg class="i"><use href="#nci-redo"/></svg></button>
     <button type="button" class="ib" id="nc_cancelEditBtn" aria-label="Cancel" title="Cancel"><svg class="i"><use href="#nci-x"/></svg></button>
@@ -11186,6 +11454,9 @@ function syncToGoogleSheets() {
       <button type="button" class="clr" id="nc_qClr" aria-label="Clear text"><svg class="i"><use href="#nci-x"/></svg></button>
     </div>
   </header>
+
+  <!-- संदर्भ / स्विचर पट्टी (पिछले सेशन के नोट्स, रिकॉर्ड विवरण, या लेक्चर मास्टर) -->
+  <div class="nc-ctx-bar" id="nc_ctxBar" style="display:none"></div>
 
   <!-- Notes टैग्स बार + दाएँ साइड बिना काली रिंग का साफ + बटन -->
   <div class="cw" id="nc_notesCw">
@@ -11203,12 +11474,25 @@ function syncToGoogleSheets() {
     <button type="button" class="plus" id="nc_newLBtn" aria-label="Add new"><svg class="i"><use href="#nci-plus"/></svg></button>
   </div>
 
+  <!-- पिछले सेशन / लेक्चर के फ़िल्टर पिल्स (स्क्रॉल नहीं होते, ऊपर स्थिर रहते हैं) -->
+  <div class="cw nc-past-cw" id="nc_pastCw" style="display:none">
+    <div class="chips-vp">
+      <div class="chips" id="nc_pchips"></div>
+    </div>
+  </div>
+
+  <!-- एक्टिव रिकॉल कंट्रोल पट्टी (केवल रिकॉल मोड में सक्रिय) -->
+  <div class="nc-rc-bar" id="nc_rcBar" style="display:none"></div>
+
   <!-- चारों कोनों से गोल मुख्य स्क्रॉल बॉक्स -->
   <div class="box-shell">
     <!-- Notes Pane (मुख्य Notes और Link Sub-View दोनों में काम करता है) -->
     <div class="pg" id="nc_notesPane">
       <div id="nc_cards"></div>
     </div>
+
+    <!-- पिछले सेशन / लेक्चर के सभी नोट्स का पैनल -->
+    <div class="pg" id="nc_pastPane" style="display:none"></div>
 
     <!-- Links Pane -->
     <div id="nc_linksPane">
@@ -11229,6 +11513,8 @@ function syncToGoogleSheets() {
         <span id="nc_tabLinksLbl">Links</span>
       </button>
     </nav>
+    <!-- पिछले सेशन / लेक्चर मोड के लिए नीचे का त्वरित बटन -->
+    <div class="nc-past-foot" id="nc_pastFoot" style="display:none"></div>
     <!-- Edit Mode में यही निचली पट्टी औज़ार बार बन जाती है -->
     <div class="tb" id="nc_tb">
       <div class="tbs" id="nc_tbs"></div>
@@ -11540,7 +11826,110 @@ function updateStuckCards() {
 
 pg.addEventListener('scroll', updateStuckCards, {passive: true});
 
+let ncRecallOn = false, ncDirectEdit = false;
+function ncIsExamCard(c) {
+  const t = typeOf(c.t);
+  return ncIsExamMeta(c.t, t && t.n, c.p);
+}
+function ncHasClozeInCurrentView() {
+  const isPastView = (ncCtx.mode === 'lecture') || (ncCtx.mode === 'session' && ncCtx.view === 'past');
+  if (isPastView) {
+    const pp = $('nc_pastPane');
+    return !!(pp && pp.querySelector('.nt-clz'));
+  }
+  return cards.some(c => c && typeof c.h === 'string' && /\{\{[^{}]+?\}\}/.test(c.h));
+}
+function ncSyncRecallBtn() {
+  const btn = $('nc_recallBtn');
+  if (!btn) return;
+  const show = ncRecallOn || ncHasClozeInCurrentView();
+  btn.style.display = show ? '' : 'none';
+}
+function ncApplyClozeDOM(root) {
+  if (!root) return 0;
+  let count = 0;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  let n;
+  while ((n = walker.nextNode())) {
+    if (n.nodeValue && n.nodeValue.indexOf('{{') >= 0 && !(n.parentElement && n.parentElement.closest && n.parentElement.closest('.nt-clz'))) {
+      nodes.push(n);
+    }
+  }
+  nodes.forEach(tn => {
+    const s = tn.nodeValue;
+    const re = /\{\{([^{}]+?)\}\}/g;
+    let last = 0, m;
+    const frag = document.createDocumentFragment();
+    let hit = false;
+    while ((m = re.exec(s)) !== null) {
+      hit = true;
+      count++;
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const sp = document.createElement('span');
+      sp.className = 'nt-clz';
+      sp.setAttribute('tabindex', '0');
+      sp.textContent = m[1];
+      frag.appendChild(sp);
+      last = m.index + m[0].length;
+    }
+    if (hit) {
+      if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+      tn.parentNode.replaceChild(frag, tn);
+    }
+  });
+  return count;
+}
+function ncActiveRecallScope() {
+  const isPastView = (ncCtx.mode === 'lecture') || (ncCtx.mode === 'session' && ncCtx.view === 'past');
+  return isPastView ? $('nc_pastPane') : $('nc_cards');
+}
+function ncUpdateRecallBar() {
+  const bar = $('nc_rcBar');
+  if (!bar) return;
+  if (!ncRecallOn) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+  const scope = ncActiveRecallScope();
+  const all = scope ? Array.from(scope.querySelectorAll('.nt-clz')) : [];
+  const rev = all.filter(x => x.classList.contains('rev')).length;
+  const total = all.length;
+  const hiddenCnt = total - rev;
+  bar.style.display = 'flex';
+  if (!total) {
+    bar.innerHTML = '<div class="nc-rc-info"><b>रिकॉल मोड</b><span>एडिटर या नीचे {{उत्तर}} में लिखें</span></div>'
+      + '<button type="button" class="nc-rc-btn" data-rc="off">बंद करें</button>';
+  } else {
+    bar.innerHTML = '<div class="nc-rc-info"><b>' + rev + '/' + total + '</b><span>' + (hiddenCnt ? 'ब्लर पर टैप कर जाँचें' : 'सभी उत्तर खुल गए') + '</span></div>'
+      + '<div class="nc-rc-acts">'
+      + '<button type="button" class="nc-rc-btn" data-rc="' + (hiddenCnt ? 'showall' : 'hideall') + '">' + (hiddenCnt ? 'सब दिखाएँ' : 'सब छिपाएँ') + '</button>'
+      + '<button type="button" class="nc-rc-btn off" data-rc="off">बंद</button>'
+      + '</div>';
+  }
+}
+function ncSyncQC() { ncSyncRecallBtn(); }
+function ncSetRecall(on) {
+  const next = !!on;
+  if (next && editId !== null) exitEdit(false);
+  if (next) closePop(true);
+  ncRecallOn = next;
+  app.classList.toggle('recall-on', ncRecallOn);
+  const btn = $('nc_recallBtn');
+  if (btn) {
+    btn.classList.toggle('rc-on', ncRecallOn);
+    btn.innerHTML = I(ncRecallOn ? 'eye-off' : 'eye');
+    btn.setAttribute('aria-label', ncRecallOn ? 'एक्टिव रिकॉल बंद करें' : 'एक्टिव रिकॉल टेस्ट');
+  }
+  const isPastView = (ncCtx.mode === 'lecture') || (ncCtx.mode === 'session' && ncCtx.view === 'past');
+  if (isPastView) {
+    const pp = $('nc_pastPane');
+    if (pp) pp.querySelectorAll('.nt-clz.rev').forEach(x => x.classList.remove('rev'));
+  } else {
+    drawCards();
+  }
+  ncUpdateRecallBar();
+  ncSyncQC();
+}
 function sync() {
+  if (ncRecallOn) return;
   document.querySelectorAll('#ncPage .card').forEach(el => {
     const c = cards.find(x => x.id === +el.dataset.id);
     if (c) {
@@ -11666,6 +12055,7 @@ function placeCaretSafeEnd(cb) {
 // Focused Edit Mode
 // =========================================================
 function enterEdit(id, moveToEnd, isNew = false) {
+  if (ncRecallOn) ncSetRecall(false);
   const c = cards.find(x => x.id === id);
   if (!c) return;
   if (activeTab !== 'notes' && linkFlt === null) switchTab('notes', false);
@@ -11681,7 +12071,7 @@ function enterEdit(id, moveToEnd, isNew = false) {
     el.classList.remove('is-stuck');
     el.classList.toggle('f', +el.dataset.id === id);
   });
-  const cardEl = document.querySelector(`.card[data-id="${id}"]`);
+  const cardEl = document.querySelector(`#ncPage .card[data-id="${id}"]`);
   if (cardEl) {
     const cb = cardEl.querySelector('.cb');
     lastCb = cb;
@@ -11690,6 +12080,7 @@ function enterEdit(id, moveToEnd, isNew = false) {
       if (moveToEnd) placeCaretSafeEnd(cb);
     }
   }
+  ncSyncQC();
   updSaveBtn();
   updUR();
 }
@@ -11702,7 +12093,7 @@ function exitEdit(isCancel = false) {
 
   const prevId = editId;
   const wasNew = editIsNew;
-  const cardEl = document.querySelector(`.card[data-id="${prevId}"]`);
+  const cardEl = document.querySelector(`#ncPage .card[data-id="${prevId}"]`);
   const cb = cardEl ? cardEl.querySelector('.cb') : null;
   cleanEmptyCb(cb);
   const emptyNow = isCbEmpty(cb);
@@ -11736,17 +12127,28 @@ function exitEdit(isCancel = false) {
     cards = cards.filter(x => x.id !== prevId);
     drawAll();
     commit();
+    if (ncCtx.mode === 'record') ncOut();
   } else {
     commit();
     drawAll();
+    if (ncCtx.mode === 'record') ncOut();
   }
+
+  if (ncDirectEdit && ncCtx.mode === 'record' && ncCtx.returnTo) {
+    ncDirectEdit = false;
+    const ret = ncCtx.returnTo;
+    ncRestoreReturnCtx(ret);
+    return;
+  }
+  ncDirectEdit = false;
 
   if (linkFlt !== null) updateSubHeaderInfo();
 
-  const targetEl = document.querySelector(`.card[data-id="${prevId}"]`);
+  const targetEl = document.querySelector(`#ncPage .card[data-id="${prevId}"]`);
   if (targetEl) targetEl.scrollIntoView({block: 'nearest'});
   else pg.scrollTop = savedScroll;
   updateStuckCards();
+  ncSyncQC();
   updUR();
 }
 
@@ -11825,13 +12227,14 @@ function switchTab(tab, isPickMode) {
   activeTab = tab;
   pick = !!isPickMode;
   const isLinks = tab === 'links';
+  if (isLinks && ncRecallOn) ncSetRecall(false);
   if (!isLinks) closeSearch();
   app.classList.toggle('links-mode', isLinks);
   if (linkFlt !== null && !isLinks) {
     app.classList.add('sub-link-mode');
     updateSubHeaderInfo();
   } else {
-    $('nc_hdrTitle').textContent = isLinks ? 'Links' : 'Notes';
+    $('nc_hdrTitle').textContent = isLinks ? 'Links' : ncTitleText();
   }
   $('nc_notesCw').style.display = isLinks ? 'none' : 'flex';
   $('nc_linksCw').style.display = isLinks ? 'flex' : 'none';
@@ -11849,6 +12252,7 @@ function switchTab(tab, isPickMode) {
       updateStuckCards();
     }
   }
+  ncSyncQC();
 }
 
 $('nc_tabNotes').onclick = () => {
@@ -11914,7 +12318,7 @@ function restore(entry) {
   types = o.types;
   savePersisted(entry.data);
 
-  if (flt !== 'all' && !types.some(t => t.id === flt)) flt = 'all';
+  if (flt !== 'all' && flt !== 'exam' && !types.some(t => t.id === flt)) flt = 'all';
   if (linkFlt !== null && !links.some(l => l.id === linkFlt)) {
     closeLinkSubView();
     return;
@@ -11983,8 +12387,11 @@ $('nc_redo').onclick = redo;
 // ---- टैग्स और नोट्स ----
 function drawChips() {
   const realCards = cards.filter(c => !(c.id === editId && editIsNew && !c.h));
+  const examCnt = realCards.filter(ncIsExamCard).length;
+  if (flt === 'exam' && !examCnt) flt = 'all';
   $('nc_chips').innerHTML =
     `<button type="button" class="chip${flt==='all'?' on':''}" data-f="all"><span class="t">All</span><span class="n">${realCards.length}</span></button>` +
+    (examCnt > 0 ? `<button type="button" class="chip chip-exam${flt==='exam'?' on':''}" data-f="exam">${I('star')}<span class="t">एग्ज़ाम शीट</span><span class="n">${examCnt}</span></button>` : '') +
     types.map(t => {
       const n = realCards.filter(c => c.t === t.id).length;
       return `<button type="button" class="chip${flt===t.id?' on':''}" data-f="${t.id}" style="--c:${t.c}"><i></i><span class="t">${esc(t.n)}</span>${n ? `<span class="n">${n}</span>` : ''}</button>`;
@@ -11995,6 +12402,7 @@ function getVisibleCards() {
   const filtered = cards.filter(c => {
     if (c.id === editId) return true;
     if (linkFlt !== null) return noteHasLink(c, linkFlt);
+    if (flt === 'exam') return ncIsExamCard(c);
     return flt === 'all' || c.t === flt;
   });
   return filtered.sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0));
@@ -12021,11 +12429,15 @@ function makeCardEl(c) {
 
 function drawCards() {
   drawChips();
+  if (ncIsOpen && ncCtx && ncCtx.mode === 'session') { const sp = document.querySelector('#nc_ctxBar [data-nc-view="current"] span'); if (sp) sp.textContent = String(cards.filter(c => !ncIsEmpty(c.h) && c.t !== 'l').length); }
   const container = $('nc_cards');
   const list = getVisibleCards();
 
   if (!list.length) {
-    container.innerHTML = `<div class="empty">${I('note')}<div>अभी कोई नोट नहीं</div></div>`;
+    const emptyMsg = flt === 'exam' ? 'एग्ज़ाम शीट में अभी कोई नोट नहीं (पिन, सूत्र या गलती जोड़ें)' : 'अभी कोई नोट नहीं';
+    container.innerHTML = `<div class="empty">${I(flt === 'exam' ? 'star' : 'note')}<div>${emptyMsg}</div></div>`;
+    if (ncRecallOn) ncUpdateRecallBar();
+    ncSyncQC();
     return;
   }
 
@@ -12053,7 +12465,18 @@ function drawCards() {
         tySpan.innerHTML = `<i></i><span class="ty-n">${esc(t.n)}</span>${c.p ? `<svg class="i pin-ic"><use href="#nci-pin"/></svg>` : ''}`;
       }
       const cb = el.querySelector('.cb');
-      if (cb && cb.innerHTML !== c.h) cb.innerHTML = c.h;
+      if (cb && !ncRecallOn && cb.innerHTML !== c.h) cb.innerHTML = c.h;
+    }
+    const cb = el.querySelector('.cb');
+    if (cb) {
+      if (ncRecallOn) {
+        cb.setAttribute('contenteditable', 'false');
+        cb.innerHTML = c.h;
+        ncApplyClozeDOM(cb);
+      } else {
+        cb.setAttribute('contenteditable', 'true');
+        if (cb.querySelector('.nt-clz')) cb.innerHTML = c.h;
+      }
     }
     const curChild = container.children[idx];
     if (curChild !== el) container.insertBefore(el, curChild || null);
@@ -12061,6 +12484,8 @@ function drawCards() {
 
   refreshLC();
   updateStuckCards();
+  if (ncRecallOn) ncUpdateRecallBar();
+  ncSyncQC();
   if (editId !== null) {
     const activeCb = container.querySelector(`.card[data-id="${editId}"] .cb`);
     if (activeCb) lastCb = activeCb;
@@ -12077,7 +12502,7 @@ function drawAll() {
 let lpT = 0, lpFired = false, lpX = 0, lpY = 0;
 $('nc_chips').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-f]');
-  if (!b || b.dataset.f === 'all') return;
+  if (!b || b.dataset.f === 'all' || b.dataset.f === 'exam') return;
   lpFired = false;
   lpX = e.clientX;
   lpY = e.clientY;
@@ -12097,7 +12522,7 @@ $('nc_chips').addEventListener('contextmenu', e => {
   if (b) {
     e.preventDefault();
     clearTimeout(lpT);
-    if (b.dataset.f !== 'all') tagMenu(b);
+    if (b.dataset.f !== 'all' && b.dataset.f !== 'exam') tagMenu(b);
   }
 });
 $('nc_chips').addEventListener('click', e => {
@@ -12106,7 +12531,7 @@ $('nc_chips').addEventListener('click', e => {
   if (lpFired) { lpFired = false; return; }
   sync();
   const fId = b.dataset.f;
-  if (fId !== 'all' && flt === fId) {
+  if (fId !== 'all' && fId !== 'exam' && flt === fId) {
     tagMenu(b);
     return;
   }
@@ -12409,10 +12834,13 @@ function openTagModal(editingTagId) {
 }
 
 function addNote(t) {
+  if (ncRecallOn) ncSetRecall(false);
   sync();
   const newNoteId = cid++;
-  cards.push({id: newNoteId, t, h: ''});
-  if (flt !== 'all' && flt !== t) flt = t;
+  const ncObj = {id: newNoteId, t, h: ''};
+  cards.push(ncObj);
+  if (flt === 'exam' && !ncIsExamCard(ncObj)) flt = t;
+  else if (flt !== 'all' && flt !== 'exam' && flt !== t) flt = t;
   drawCards();
   enterEdit(newNoteId, true, true);
 }
@@ -12435,7 +12863,7 @@ function openPlusMenu(anchor, mode) {
         <button type="button" class="pm-item" data-act="link"><span>Link</span></button>
       `;
     } else {
-      const needSub = flt === 'all';
+      const needSub = (flt === 'all' || flt === 'exam');
       el.innerHTML = `
         <div class="pm-head"><span>Add new</span></div>
         <div class="pm-sep"></div>
@@ -12480,7 +12908,7 @@ function openPlusMenu(anchor, mode) {
     const actName = b.dataset.act;
 
     if (actName === 'note') {
-      if (flt !== 'all') {
+      if (flt !== 'all' && flt !== 'exam') {
         closePop(true);
         addNote(flt);
       } else {
@@ -12515,6 +12943,15 @@ $('nc_newLBtn').onclick = () => openPlusMenu($('nc_newLBtn'), 'links');
 
 // ---- नोट पर इंटरैक्शन: इनलाइन लिंक, डिवाइडर और ⋮ मेन्यू ----
 $('nc_cards').addEventListener('click', e => {
+  if (ncRecallOn) {
+    const clz = e.target.closest('.nt-clz');
+    if (clz) {
+      clz.classList.toggle('rev');
+      vib(6);
+      ncUpdateRecallBar();
+      return;
+    }
+  }
   const lc = e.target.closest('a.lc');
   if (lc) {
     e.preventDefault();
@@ -12611,11 +13048,10 @@ $('nc_cards').addEventListener('click', e => {
       act(() => { c.p = !c.p; drawAll(); });
       toast(c.p ? 'Pinned to top' : 'Unpinned');
     } else if (actType === 'cp') {
-      const txt = cardEl.querySelector('.cb').innerText.replace(/\u200b/g, '').trim();
+      const txt = ntPlain(cardEl.querySelector('.cb'));
       if (!txt) return toast('Note is empty');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => toast('Copied to clipboard'));
-      }
+      ncCopyTextInline(txt, null);
+      toast('नोट कॉपी हुआ');
     } else if (actType === 'dup') {
       sync();
       if (!c.h || isCbEmpty(cardEl.querySelector('.cb'))) return toast('Note is empty');
@@ -12880,6 +13316,7 @@ const TB = [
   ['quote','Quote'],
   0,
   ['mark','Highlight'],
+  ['cloze','Active Recall {{ }}'],
   ['sup','Superscript'],
   ['sub','Subscript'],
   0,
@@ -12897,6 +13334,7 @@ function inCb(n) {
 }
 
 document.addEventListener('focusin', e => {
+  if (ncRecallOn) return;
   const cb = e.target.closest && e.target.closest('.cb');
   if (cb) {
     const c = cb.closest('.card');
@@ -13110,6 +13548,23 @@ tbs.addEventListener('click', e => {
     if (mk && cb.contains(mk)) mk.replaceWith(...mk.childNodes);
     else if (s.isCollapsed) toast('Select text first');
     else document.execCommand('insertHTML', false, '<mark>' + esc(String(s)) + '</mark>');
+  } else if (c === 'cloze') {
+    const s = getSelection();
+    if (!s.isCollapsed) {
+      const raw = String(s);
+      const unwrapped = /^\{\{([\s\S]+)\}\}$/.exec(raw);
+      document.execCommand('insertText', false, unwrapped ? unwrapped[1] : ('{{' + raw + '}}'));
+    } else if (s.rangeCount) {
+      const r = s.getRangeAt(0);
+      r.deleteContents();
+      const tn = document.createTextNode('{{उत्तर}}');
+      r.insertNode(tn);
+      const nr = document.createRange();
+      nr.setStart(tn, 2);
+      nr.setEnd(tn, 7);
+      s.removeAllRanges();
+      s.addRange(nr);
+    }
   } else if (c === 'clear') {
     document.execCommand('removeFormat');
     const s = getSelection();
@@ -13371,37 +13826,452 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ================== ऐप से जोड़ना ==================
+// ================== ऐप से जोड़ना (Multi-Mode: session | record | lecture) ==================
 let ncSuf = '', ncIsOpen = false, ncPushed = false, ncClosing = false;
+let ncCtx = { mode: 'session', view: 'current', sub: '', chap: '', lec: '', recId: '', title: 'Notes', subText: '', returnTo: null };
+let ncPastTag = 'all';
 const ncRoot = () => document.getElementById('ncPage');
+function ncTitleText() {
+  if (ncCtx.mode === 'record' || ncCtx.mode === 'lecture') return ncCtx.title || 'Notes';
+  return 'Notes';
+}
 function ncIsEmpty(h) { const d = document.createElement('div'); d.innerHTML = h || ''; return !d.innerText.replace(/\u200b/g, '').trim() && !d.querySelector('.nt-hr,.nt-pb,a.lc,.ck,ul,ol,blockquote,h3,hr'); }
-function ncOut() {   // एडिटर -> ऐप का NT + छिपा textarea (सादा टेक्स्ट)
+function ncResolveTypeId(c) {
+  if (c && c.t && types.some(x => x.id === c.t)) return c.t;
+  if (c && c.tn) {
+    const byName = types.find(x => x.n === c.tn);
+    if (byName) return byName.id;
+    const nt = { id: 'u' + (tid++), n: c.tn, c: c.tc || PAL[0] };
+    types.splice(Math.max(0, types.length - 1), 0, nt);
+    try { localStorage.setItem(NC_LIB, JSON.stringify({ types: types, links: links })); } catch (e) {}
+    return nt.id;
+  }
+  return 'n';
+}
+function ncCardsFromRecord(rec) {
+  const arr = [];
+  if (!rec) return arr;
+  if (Array.isArray(rec.nc) && rec.nc.length) {
+    rec.nc.forEach(c => {
+      arr.push({ id: cid++, t: ncResolveTypeId(c), h: upgradeLegacyLinksInHTML(c.h || ''), p: c.p ? 1 : 0 });
+    });
+  } else if (rec.nh && String(rec.nh).trim()) {
+    arr.push({ id: cid++, t: 'n', h: upgradeLegacyLinksInHTML(rec.nh), p: 0 });
+  } else if (rec.notes && String(rec.notes).trim()) {
+    arr.push({ id: cid++, t: 'n', h: ncFromPlain(rec.notes.trim()), p: 0 });
+  }
+  return arr;
+}
+function ncOut() {   // एडिटर -> session NT (साझा) या History रिकॉर्ड में सीधा सेव
   if (!ncIsOpen) return;
+  if (ncCtx.mode === 'lecture') return;
+  if (ncCtx.mode === 'session' && ncCtx.view === 'past') return;
   sync();
   const keep = cards.filter(c => !ncIsEmpty(c.h));
-  NT[ncSuf] = { cards: keep.map(c => { const t = typeOf(c.t); return { id: c.id, t: c.t, tn: t.n, tc: t.c, h: c.h, p: c.p ? 1 : 0 }; }) };
+  const packed = keep.map(c => { const t = typeOf(c.t); return { id: c.id, t: c.t, tn: t.n, tc: t.c, h: c.h, p: c.p ? 1 : 0 }; });
+  if (ncCtx.mode === 'record' && ncCtx.recId) {
+    const logs = getLogs();
+    const rec = logs.find(x => String(x.id) === String(ncCtx.recId));
+    if (rec) {
+      rec.nc = packed.map(c => ({ t: c.t, tn: c.tn, tc: c.tc, h: c.h, p: c.p ? 1 : 0 }));
+      rec.notes = ncPlainAll(packed);
+      if (rec.nh) delete rec.nh;
+      jset(HISTORY_KEY, logs);
+      try { renderHistory(); } catch (e) {}
+      try { updateDailyStats(); } catch (e) {}
+      try { if (typeof wsRender === 'function' && wsOpen) wsRender(); } catch (e) {}
+      try { if (window.__ntTele) window.__ntTele(); } catch (e) {}
+    }
+    return;
+  }
+  NT[ncSuf] = { cards: packed };
+  ntMirror(ncSuf);
   const ta = document.getElementById('notes' + ncSuf);
-  if (ta) { ta.value = ncPlainAll(NT[ncSuf].cards); ta.dispatchEvent(new Event('input')); }
+  if (ta) ta.dispatchEvent(new Event('input'));
 }
+
+function ncDrawPastPane() {
+  const pane = $('nc_pastPane');
+  const pastCw = $('nc_pastCw');
+  const pchips = $('nc_pchips');
+  if (!pane) return;
+  const list = lecPastNotesFlat(ncCtx.sub, ncCtx.chap, ncCtx.lec);
+  const tags = [];
+  const tagMap = {};
+  let examCnt = 0;
+  list.forEach(x => {
+    if (x.isExam) examCnt++;
+    if (!tagMap[x.tn]) { tagMap[x.tn] = { n: x.tn, c: x.tc, cnt: 0 }; tags.push(tagMap[x.tn]); }
+    tagMap[x.tn].cnt++;
+  });
+  if (ncPastTag === 'exam' && !examCnt) ncPastTag = 'all';
+  if (ncPastTag !== 'all' && ncPastTag !== 'exam' && !tagMap[ncPastTag]) ncPastTag = 'all';
+  const filtered = ncPastTag === 'all' ? list : (ncPastTag === 'exam' ? list.filter(x => x.isExam) : list.filter(x => x.tn === ncPastTag));
+
+  if (pastCw && pchips) {
+    const showChips = list.length > 0 && (tags.length > 1 || examCnt > 0);
+    pastCw.style.display = showChips ? 'flex' : 'none';
+    if (showChips) {
+      pchips.innerHTML =
+        `<button type="button" class="chip${ncPastTag === 'all' ? ' on' : ''}" data-ptag="all"><span class="t">सभी</span><span class="n">${list.length}</span></button>` +
+        (examCnt > 0 ? `<button type="button" class="chip chip-exam${ncPastTag === 'exam' ? ' on' : ''}" data-ptag="exam">${I('star')}<span class="t">एग्ज़ाम शीट</span><span class="n">${examCnt}</span></button>` : '') +
+        tags.map(t => `<button type="button" class="chip${ncPastTag === t.n ? ' on' : ''}" data-ptag="${esc(t.n)}" style="--c:${esc(t.c)}"><i></i><span class="t">${esc(t.n)}</span><span class="n">${t.cnt}</span></button>`).join('');
+    } else {
+      pchips.innerHTML = '';
+    }
+  }
+
+  if (!filtered.length) {
+    const eMsg = ncPastTag === 'exam' ? 'एग्ज़ाम शीट में अभी कोई नोट नहीं' : 'इस लेक्चर के अभी कोई पुराने नोट्स नहीं हैं';
+    pane.innerHTML = '<div class="empty">' + I(ncPastTag === 'exam' ? 'star' : 'note') + '<div>' + eMsg + '</div></div>';
+    ncSyncRecallBtn();
+    if (ncRecallOn) ncUpdateRecallBar();
+    return;
+  }
+
+  // Group notes by session so Rev N · Date · Diff lives cleanly OUTSIDE the note cards
+  const groups = [];
+  const gMap = {};
+  filtered.forEach(x => {
+    const key = String(x.recId || x.date || 'g');
+    if (!gMap[key]) {
+      gMap[key] = { recId: x.recId, rev: x.rev, date: x.date, diff: x.diff, items: [] };
+      groups.push(gMap[key]);
+    }
+    gMap[key].items.push(x);
+  });
+
+  const h = '<div class="nc-past-groups">' + groups.map(grp => {
+    const dCol = grp.diff === 'Easy' ? 'var(--d-easy,#30d158)' : (grp.diff === 'Hard' ? 'var(--d-hard,#ff453a)' : 'var(--d-med,#ff9f0a)');
+    const dLbl = typeof diffHi === 'function' ? diffHi(grp.diff) : (grp.diff || '');
+    const revHtml = grp.rev ? '<span class="nc-rev-bdg">Rev ' + grp.rev + '</span>' : '';
+    const dateHtml = grp.date ? (grp.rev ? '<span class="nc-pgrp-sep">·</span>' : '') + '<span class="nc-pgrp-date">' + esc(grp.date) + '</span>' : '';
+    const diffHtml = dLbl ? '<span class="nc-pgrp-sep">·</span><em class="nc-pgrp-diff" style="color:' + dCol + '">' + esc(dLbl) + '</em>' : '';
+    const sessEdBtn = grp.recId ? '<button type="button" class="nc-pgrp-ed" data-edit-rec="' + esc(grp.recId) + '">सेशन खोलें</button>' : '';
+    const cardsHtml = grp.items.map(x => {
+      const pinIc = x.p ? '<svg class="i nc-pcard-pin" aria-hidden="true"><use href="#nci-pin"/></svg>' : '';
+      const cardEdBtn = (x.recId && x.cardIdx >= 0)
+        ? '<button type="button" class="nc-pcard-ic" data-edit-rec="' + esc(x.recId) + '" data-edit-idx="' + x.cardIdx + '" aria-label="नोट एडिट करें">' + I('edit') + '</button>'
+        : '';
+      return '<div class="nc-pcard' + (x.p ? ' is-pin' : '') + '">'
+        + '<div class="nc-pcard-h">'
+        + '<span class="nc-pcard-tag"><i style="background:' + esc(x.tc) + '"></i><b>' + esc(x.tn) + '</b>' + pinIc + '</span>'
+        + '<span class="nc-pcard-acts">'
+        + '<button type="button" class="nc-pcard-ic nc-pcard-cp" data-copy-pcard="1" aria-label="नोट कॉपी करें"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'
+        + cardEdBtn
+        + '</span>'
+        + '</div>'
+        + '<div class="nc-pcard-b nt-rich">' + x.html + '</div>'
+        + '</div>';
+    }).join('');
+    return '<section class="nc-pgrp">'
+      + '<div class="nc-pgrp-h"><div class="nc-pgrp-l">' + revHtml + dateHtml + diffHtml + '</div>' + sessEdBtn + '</div>'
+      + '<div class="nc-pgrp-box">' + cardsHtml + '</div>'
+      + '</section>';
+  }).join('') + '</div>';
+
+  pane.innerHTML = h;
+  ncSyncRecallBtn();
+  if (ncRecallOn) ncUpdateRecallBar();
+}
+
+function ncSyncModeUI() {
+  const ctxBar = $('nc_ctxBar');
+  const pastPane = $('nc_pastPane');
+  const pastFoot = $('nc_pastFoot');
+  const pastCw = $('nc_pastCw');
+  const notesPane = $('nc_notesPane');
+  const linksPane = $('nc_linksPane');
+  const notesCw = $('nc_notesCw');
+  const linksCw = $('nc_linksCw');
+  const hdrSub = $('nc_hdrSub');
+  const closeBtn = $('nc_closeBtn');
+  const bnav = document.querySelector('#ncPage .bnav');
+  const urBtns = document.querySelectorAll('#ncPage .ur');
+
+  const isPastView = (ncCtx.mode === 'lecture') || (ncCtx.mode === 'session' && ncCtx.view === 'past');
+  app.classList.toggle('nc-past-mode', isPastView);
+  app.classList.toggle('nc-rec-mode', ncCtx.mode === 'record');
+
+  $('nc_hdrTitle').textContent = (activeTab === 'links' && !isPastView) ? 'Links' : ncTitleText();
+  if (closeBtn) {
+    const isBack = (ncCtx.mode === 'record' && !!ncCtx.returnTo);
+    closeBtn.innerHTML = I(isBack ? 'back' : 'x');
+    closeBtn.setAttribute('aria-label', isBack ? 'Back' : 'Close');
+  }
+
+  let subTxt = '';
+  if (ncCtx.mode === 'session') {
+    const pastCnt = (ncCtx.sub && ncCtx.chap && ncCtx.lec) ? lecPastNotesCount(ncCtx.sub, ncCtx.chap, ncCtx.lec) : 0;
+    const curCnt = cards.filter(c => !ncIsEmpty(c.h) && c.t !== 'l').length;
+    if (pastCnt > 0) {
+      ctxBar.style.display = 'flex';
+      ctxBar.innerHTML = '<div class="nc-seg">'
+        + '<button type="button" class="nc-seg-btn' + (ncCtx.view === 'current' ? ' on' : '') + '" data-nc-view="current">इस सेशन के <span>' + curCnt + '</span></button>'
+        + '<button type="button" class="nc-seg-btn' + (ncCtx.view === 'past' ? ' on' : '') + '" data-nc-view="past">पिछले सेशन के <span>' + pastCnt + '</span></button>'
+        + '</div>';
+    } else {
+      ctxBar.style.display = 'none';
+      ctxBar.innerHTML = '';
+      if (ncCtx.view === 'past') ncCtx.view = 'current';
+    }
+  } else if (ncCtx.mode === 'record') {
+    ctxBar.style.display = 'none';
+    ctxBar.innerHTML = '';
+    subTxt = ncCtx.subText || '';
+  } else if (ncCtx.mode === 'lecture') {
+    ctxBar.style.display = 'none';
+    ctxBar.innerHTML = '';
+    const plist = lecPastNotesFlat(ncCtx.sub, ncCtx.chap, ncCtx.lec);
+    const sessCnt = plist.length ? (plist[0].totalRevs || 0) : 0;
+    subTxt = [ncCtx.sub, sessCnt ? (sessCnt + ' सेशन') : '', plist.length + ' नोट्स'].filter(Boolean).join(' · ');
+  }
+
+  if (hdrSub) {
+    const showSub = !!subTxt && !(activeTab === 'links' && !isPastView);
+    hdrSub.textContent = showSub ? subTxt : '';
+    hdrSub.style.display = showSub ? 'block' : 'none';
+  }
+
+  if (isPastView) {
+    notesCw.style.display = 'none';
+    linksCw.style.display = 'none';
+    notesPane.style.display = 'none';
+    linksPane.style.display = 'none';
+    pastPane.style.display = 'block';
+    if (bnav) bnav.style.display = 'none';
+    urBtns.forEach(b => b.style.display = 'none');
+    pastFoot.style.display = 'flex';
+    if (ncCtx.mode === 'session') {
+      pastFoot.innerHTML = '<button type="button" class="nc-pfoot-btn" data-nc-act="new-in-session">' + I('plus') + '<span>इस सेशन में नया नोट जोड़ें</span></button>';
+    } else {
+      pastFoot.innerHTML = '<button type="button" class="nc-pfoot-btn" data-nc-act="start-lec-session">' + I('plus') + '<span>इस लेक्चर का नया सेशन शुरू करें</span></button>';
+    }
+    ncDrawPastPane();
+  } else {
+    if (pastCw) pastCw.style.display = 'none';
+    pastPane.style.display = 'none';
+    pastFoot.style.display = 'none';
+    notesPane.style.display = '';
+    linksPane.style.display = '';
+    if (bnav) bnav.style.display = '';
+    urBtns.forEach(b => b.style.display = '');
+    const isLinks = activeTab === 'links';
+    notesCw.style.display = isLinks ? 'none' : 'flex';
+    linksCw.style.display = isLinks ? 'flex' : 'none';
+  }
+  ncSyncRecallBtn();
+  if (ncRecallOn) ncUpdateRecallBar();
+}
+
+$('nc_ctxBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-nc-view]');
+  if (!b || ncCtx.mode !== 'session') return;
+  const v = b.dataset.ncView;
+  if (v === ncCtx.view) return;
+  if (ncCtx.view === 'current') {
+    if (editId !== null) exitEdit(false);
+    ncOut();
+  }
+  ncCtx.view = v;
+  ncPastTag = 'all';
+  vib(8);
+  ncSyncModeUI();
+  if (v === 'current' && ncRecallOn) drawCards();
+});
+
+$('nc_recallBtn').onclick = () => {
+  vib(8);
+  ncSetRecall(!ncRecallOn);
+};
+$('nc_rcBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-rc]');
+  if (!b) return;
+  const a = b.dataset.rc;
+  vib(6);
+  if (a === 'off') { ncSetRecall(false); return; }
+  const scope = ncActiveRecallScope();
+  if (!scope) return;
+  scope.querySelectorAll('.nt-clz').forEach(el => el.classList.toggle('rev', a === 'showall'));
+  ncUpdateRecallBar();
+});
+$('nc_pchips').addEventListener('click', e => {
+  const chip = e.target.closest('[data-ptag]');
+  if (!chip) return;
+  ncPastTag = chip.dataset.ptag || 'all';
+  vib(6);
+  ncDrawPastPane();
+  const pp = $('nc_pastPane');
+  if (pp) pp.scrollTop = 0;
+});
+
+$('nc_pastPane').addEventListener('click', e => {
+  if (ncRecallOn) {
+    const clz = e.target.closest('.nt-clz');
+    if (clz) {
+      clz.classList.toggle('rev');
+      vib(6);
+      ncUpdateRecallBar();
+      return;
+    }
+  }
+  const cp = e.target.closest('[data-copy-pcard]');
+  if (cp) {
+    const bodyEl = cp.closest('.nc-pcard') && cp.closest('.nc-pcard').querySelector('.nc-pcard-b');
+    const txt = bodyEl ? ntPlain(bodyEl) : '';
+    if (txt) ncCopyTextInline(txt, cp);
+    return;
+  }
+  const ed = e.target.closest('[data-edit-rec]');
+  if (ed) {
+    const rid = ed.dataset.editRec;
+    if (!rid) return;
+    const rawIdx = ed.dataset.editIdx;
+    const focusIdx = (rawIdx !== undefined && rawIdx !== '') ? parseInt(rawIdx, 10) : null;
+    vib(8);
+    const snapReturn = Object.assign({}, ncCtx);
+    ncSwitchToRecord(rid, snapReturn, Number.isInteger(focusIdx) ? focusIdx : null);
+  }
+});
+
+$('nc_pastFoot').addEventListener('click', e => {
+  const act = e.target.closest('[data-nc-act]');
+  if (!act) return;
+  const a = act.dataset.ncAct;
+  if (a === 'new-in-session' && ncCtx.mode === 'session') {
+    ncCtx.view = 'current';
+    ncSyncModeUI();
+    drawAll();
+    const defT = (types[0] && types[0].id) || 'n';
+    const nc = { id: cid++, t: defT, h: '', p: 0 };
+    cards.unshift(nc);
+    drawCards();
+    enterEdit(nc.id, true, true);
+  } else if (a === 'start-lec-session' && ncCtx.mode === 'lecture') {
+    const s = ncCtx.sub, c = ncCtx.chap, l = ncCtx.lec;
+    ncRequestClose();
+    setTimeout(() => { try { startLecSession(s, c, l); } catch (err) {} }, 120);
+  }
+});
+
+function ncSwitchToRecord(recId, returnTo, focusCardIdx) {
+  const rec = getLogs().find(x => String(x.id) === String(recId));
+  if (!rec) return;
+  closePop(true); closeModal(false);
+  try { closeSearch(); } catch (e) {}
+  ncDirectEdit = false;
+  if (editId !== null) exitEdit(false);
+  if (ncCtx.mode === 'session' && ncCtx.view === 'current') ncOut();
+  ncCtx = {
+    mode: 'record',
+    view: 'current',
+    sub: rec.sub || '',
+    chap: rec.chap || '',
+    lec: rec.lec || '',
+    recId: rec.id,
+    title: (rec.chap || rec.sub || 'Notes') + (rec.lec ? ' · ' + rec.lec : ''),
+    subText: [rec.date, rec.sub, (rec.time || 0) + 'm', typeof diffHi === 'function' ? diffHi(rec.diff) : rec.diff].filter(Boolean).join(' · '),
+    returnTo: returnTo || null
+  };
+  cid = 10;
+  cards = ncCardsFromRecord(rec);
+  flt = 'all'; qq = ''; editId = null; editIsNew = false; linkFlt = null; pendingLinkRange = null; editingInlineAnchor = null; savedScroll = 0; savedLinksScroll = 0;
+  if (ncRecallOn) { ncRecallOn = false; app.classList.remove('recall-on'); const rb = $('nc_recallBtn'); if (rb) { rb.classList.remove('rc-on'); rb.innerHTML = I('eye'); } const rcb = $('nc_rcBar'); if (rcb) rcb.style.display = 'none'; }
+  app.classList.remove('sub-link-mode', 'search-open', 'links-mode', 'typing');
+  updateLinkHighlightStyle();
+  H = []; hi = -1; clearTimeout(cT); cT = 0;
+  drawAll(); switchTab('notes', false);
+  commit();
+  ncSyncModeUI();
+  syncViewport();
+  if (typeof focusCardIdx === 'number' && cards.length) {
+    const target = cards[focusCardIdx] || cards[0];
+    if (target) {
+      ncDirectEdit = !!returnTo;
+      enterEdit(target.id, true, false);
+    }
+  }
+}
+
+function ncRestoreReturnCtx(ret) {
+  closePop(true); closeModal(false);
+  try { closeSearch(); } catch (e) {}
+  if (editId !== null) exitEdit(false); else commit();
+  ncOut();
+  ncCtx = Object.assign({}, ret);
+  if (ncCtx.mode === 'session') {
+    const src = (NT[ncSuf] && NT[ncSuf].cards) || [];
+    cards = JSON.parse(JSON.stringify(src)).map(c => Object.assign(c, { h: upgradeLegacyLinksInHTML(c.h) }));
+    cid = 10; cards.forEach(c => { if (+c.id >= cid) cid = +c.id + 1; });
+  } else {
+    cards = [];
+  }
+  flt = 'all'; qq = ''; editId = null; editIsNew = false; linkFlt = null;
+  if (ncRecallOn) { ncRecallOn = false; app.classList.remove('recall-on'); const rb = $('nc_recallBtn'); if (rb) { rb.classList.remove('rc-on'); rb.innerHTML = I('eye'); } const rcb = $('nc_rcBar'); if (rcb) rcb.style.display = 'none'; }
+  app.classList.remove('sub-link-mode', 'search-open', 'links-mode', 'typing');
+  updateLinkHighlightStyle();
+  H = []; hi = -1; clearTimeout(cT); cT = 0;
+  drawAll(); switchTab('notes', false);
+  ncSyncModeUI();
+  syncViewport();
+}
+
 function ncOpen(suf, tab, opt) {
   if (ncIsOpen) return;
-  ncSuf = suf || ''; ncIsOpen = true;
-  const src = (NT[ncSuf] && NT[ncSuf].cards) || [];
+  ncSuf = suf || ''; ncIsOpen = true; ncPastTag = 'all';
+  const curSub = (document.getElementById('mSub') && document.getElementById('mSub').value) || '';
+  const curChap = (document.getElementById('mChap') && document.getElementById('mChap').value) || '';
+  const curLec = (document.getElementById('mLec') && document.getElementById('mLec').value) || '';
+  const src = (NT[ncSuf] && NT[ncSuf].cards) || (NT[ncSuf === 'Manual' ? '' : 'Manual'] && NT[ncSuf === 'Manual' ? '' : 'Manual'].cards) || [];
   cards = JSON.parse(JSON.stringify(src)).map(c => Object.assign(c, {h: upgradeLegacyLinksInHTML(c.h)}));
   const ta = document.getElementById('notes' + ncSuf), legacy = ta ? ta.value.trim() : '';
   cid = 10; cards.forEach(c => { if (+c.id >= cid) cid = +c.id + 1; });
   if (!cards.length && legacy) cards.push({id: cid++, t: 'n', h: ncFromPlain(legacy)});
+  const hasCur = cards.some(c => !ncIsEmpty(c.h));
+  const pastCnt = (curSub && curChap && curLec) ? lecPastNotesCount(curSub, curChap, curLec) : 0;
+  const startView = (tab !== 'links' && opt !== 'pill' && !hasCur && pastCnt > 0) ? 'past' : 'current';
+  ncCtx = { mode: 'session', view: startView, sub: curSub, chap: curChap, lec: curLec, recId: '', title: 'Notes', subText: '', returnTo: null };
   flt = 'all'; qq = ''; editId = null; editIsNew = false; linkFlt = null; pendingLinkRange = null; editingInlineAnchor = null; savedScroll = 0; savedLinksScroll = 0;
+  if (ncRecallOn) { ncRecallOn = false; app.classList.remove('recall-on'); const rb = $('nc_recallBtn'); if (rb) { rb.classList.remove('rc-on'); rb.innerHTML = I('eye'); } const rcb = $('nc_rcBar'); if (rcb) rcb.style.display = 'none'; }
   app.classList.remove('sub-link-mode', 'search-open', 'links-mode'); updateLinkHighlightStyle(); try { $('nc_q').value = ''; } catch(e) {}
   app.classList.remove('typing');
   H = []; hi = -1; clearTimeout(cT); cT = 0;
   ncRoot().classList.add('open'); document.body.style.overflow = 'hidden';
   drawAll(); switchTab(tab === 'links' ? 'links' : 'notes', false);
   commit();
+  ncSyncModeUI();
   try { history.pushState({nc: 1}, ''); ncPushed = true; } catch(e) { ncPushed = false; }
   syncViewport();
   if (opt === 'pill') setTimeout(() => { if (ncIsOpen) openPillModal(); }, 340);
 }
+
+function ncOpenRecord(recId, returnTo) {
+  if (!recId) return;
+  if (ncIsOpen) { ncSwitchToRecord(recId, returnTo || null); return; }
+  const rec = getLogs().find(x => String(x.id) === String(recId));
+  if (!rec) return;
+  ncIsOpen = true; ncPastTag = 'all';
+  ncRoot().classList.add('open'); document.body.style.overflow = 'hidden';
+  ncSwitchToRecord(recId, returnTo || null);
+  try { history.pushState({nc: 1}, ''); ncPushed = true; } catch(e) { ncPushed = false; }
+}
+
+function ncOpenLecture(sub, chap, lec) {
+  if (!sub || !chap || !lec || ncIsOpen) return;
+  ncIsOpen = true; ncPastTag = 'all';
+  ncCtx = { mode: 'lecture', view: 'past', sub: sub, chap: chap, lec: lec, recId: '', title: chap + ' · ' + lec, subText: '', returnTo: null };
+  cards = []; flt = 'all'; qq = ''; editId = null; editIsNew = false; linkFlt = null;
+  if (ncRecallOn) { ncRecallOn = false; app.classList.remove('recall-on'); const rb = $('nc_recallBtn'); if (rb) { rb.classList.remove('rc-on'); rb.innerHTML = I('eye'); } const rcb = $('nc_rcBar'); if (rcb) rcb.style.display = 'none'; }
+  app.classList.remove('sub-link-mode', 'search-open', 'links-mode', 'typing');
+  updateLinkHighlightStyle();
+  H = []; hi = -1; clearTimeout(cT); cT = 0;
+  ncRoot().classList.add('open'); document.body.style.overflow = 'hidden';
+  switchTab('notes', false);
+  ncSyncModeUI();
+  try { history.pushState({nc: 1}, ''); ncPushed = true; } catch(e) { ncPushed = false; }
+  syncViewport();
+}
+
 function ncFinish() {
   if (!ncIsOpen) return;
   closePop(true); closeModal(false);
@@ -13410,11 +14280,23 @@ function ncFinish() {
   if (linkFlt !== null) { linkFlt = null; updateLinkHighlightStyle(); app.classList.remove('sub-link-mode'); }
   ncOut();
   ncIsOpen = false; ncPushed = false; ncClosing = false;
+  ncCtx = { mode: 'session', view: 'current', sub: '', chap: '', lec: '', recId: '', title: 'Notes', subText: '', returnTo: null };
+  ncDirectEdit = false; ncRecallOn = false; app.classList.remove('recall-on'); const rb = $('nc_recallBtn'); if (rb) { rb.classList.remove('rc-on'); rb.innerHTML = I('eye'); } const rcb = $('nc_rcBar'); if (rcb) rcb.style.display = 'none';
+  app.classList.remove('nc-past-mode', 'nc-rec-mode');
   ncRoot().classList.remove('open'); document.body.style.overflow = '';
   app.style.height = '';
   ntPaint(''); ntPaint('Manual');
 }
-function ncRequestClose() { if (!ncIsOpen) return; ncClosing = true; if (ncPushed) { try { history.back(); return; } catch(e) {} } ncFinish(); }
+function ncRequestClose() {
+  if (!ncIsOpen) return;
+  if (ncCtx.mode === 'record' && ncCtx.returnTo) {
+    ncRestoreReturnCtx(ncCtx.returnTo);
+    return;
+  }
+  ncClosing = true;
+  if (ncPushed) { try { history.back(); return; } catch(e) {} }
+  ncFinish();
+}
 $('nc_closeBtn').onclick = ncRequestClose;
 const ncPush = () => { try { history.pushState({nc: 1}, ''); ncPushed = true; } catch(e) {} };
 window.addEventListener('popstate', () => {
@@ -13427,6 +14309,7 @@ window.addEventListener('popstate', () => {
   if (editId !== null) { exitEdit($('nc_doneBtn').disabled); ncPush(); return; }
   if (linkFlt !== null) { closeLinkSubView(); ncPush(); return; }
   if (activeTab === 'links') { switchTab('notes', false); ncPush(); return; }
+  if (ncCtx.mode === 'record' && ncCtx.returnTo) { ncRestoreReturnCtx(ncCtx.returnTo); ncPush(); return; }
   ncPushed = false; ncFinish();
 });
 // फ़िक्स 3: ऐप छिपे या बंद हो तो आख़िरी लिखा भी सेव
@@ -13434,6 +14317,8 @@ const ncFlush = () => { if (ncIsOpen) { clearTimeout(cT); cT = 0; commit(); ncOu
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ncFlush(); });
 window.addEventListener('pagehide', ncFlush);
 window.ncOpen = ncOpen;
+window.ncOpenRecord = ncOpenRecord;
+window.ncOpenLecture = ncOpenLecture;
 window.ncStepBack = function () {
   if (!ncIsOpen) return false;
   const md = $('nc_mdWrap');
@@ -13443,6 +14328,7 @@ window.ncStepBack = function () {
   if (editId !== null) { exitEdit($('nc_doneBtn').disabled); return true; }
   if (linkFlt !== null) { closeLinkSubView(); return true; }
   if (activeTab === 'links') { switchTab('notes', false); return true; }
+  if (ncCtx.mode === 'record' && ncCtx.returnTo) { ncRestoreReturnCtx(ncCtx.returnTo); return true; }
   ncRequestClose();
   return true;
 };
@@ -13491,8 +14377,8 @@ try { ntPaint(''); ntPaint('Manual'); } catch(e) {}
   // - बैकग्राउंड (#bgOrbs), ऊपर के हेडर (.app-header, .ws-chrome) और नीचे के टैब बार (.bbw) कभी नहीं खिंचेंगे।
   // - किसी भी कार्ड के अंदर के हिस्से अलग-अलग नहीं टूटेंगे; पूरा स्क्रॉल कंटेंट एक इकाई की तरह नर्म रबड़ जैसा स्ट्रेच होगा।
   const K = 0.16; // 16% Ultra-Soft setting
-  const FIXED_CHROME = '.app-header, .ws-chrome, .ws-top, .ws-tabs, .ws-selbar, .ws-hclone, .ws-ov, .bbw, .sp-bar, .sp-foot, .sp-fab, .tl-pg-h, .tl-sub-bar, .tl-sheet-h, .tl-sheet-top, .tl-sheet-t, .sb-head, .sb-foot, #ncPage header, #ncPage .cw, #ncPage .btm-wrap, .hf-sheet-top, .hf-sheet-footer, .fx-top, .fx-foot, .chm-h, .chm-hd, .chp-h, .chp-top, .sp2-top, .ds-sh-h, .syl-crumb, #di';
-  const PAGE_SCROLLERS = new Set(['wsPane0', 'wsPane1', 'spBody', 'tlSubBody', 'tlSheetB', 'hfSheetBody', 'crBody', 'nc_notesPane', 'nc_ldb', 'dsSh']);
+  const FIXED_CHROME = '.nc-rc-bar, .nc-past-cw, .app-header, .ws-chrome, .ws-top, .ws-tabs, .ws-selbar, .ws-hclone, .ws-ov, .bbw, .sp-bar, .sp-foot, .sp-fab, .tl-pg-h, .tl-sub-bar, .tl-sheet-h, .tl-sheet-top, .tl-sheet-t, .sb-head, .sb-foot, #ncPage header, #ncPage .cw, #ncPage .btm-wrap, .hf-sheet-top, .hf-sheet-footer, .fx-top, .fx-foot, .chm-h, .chm-hd, .chp-h, .chp-top, .sp2-top, .ds-sh-h, .syl-crumb, #di';
+  const PAGE_SCROLLERS = new Set(['wsPane0', 'wsPane1', 'spBody', 'tlSubBody', 'tlSheetB', 'hfSheetBody', 'crBody', 'nc_notesPane', 'nc_pastPane', 'nc_ldb', 'dsSh']);
 
   function isPageScroller(el) {
     if (!el || el.nodeType !== 1) return false;
@@ -13508,7 +14394,7 @@ try { ntPaint(''); ntPaint('Manual'); } catch(e) {}
     for (let el = target; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
       if (el.nodeType !== 1) continue;
       // इनर स्क्रॉलर (जैसे #uList, #weeklyDayDetail, .hf-inl-scroll, या खुला हुआ नोट .card.f .cb)
-      if (el.id === 'uList' || el.id === 'weeklyDayDetail' || el.classList.contains('hf-inl-scroll') || (el.classList.contains('cb') && el.closest('.card.f'))) {
+      if (el.id === 'uList' || el.id === 'weeklyDayDetail' || el.classList.contains('hf-inl-scroll') || (el.classList.contains('cb') && el.closest('.card.f')) || ((el.classList.contains('wv-note-clip') || el.classList.contains('chr-nt-clip')) && el.classList.contains('is-full'))) {
         if (el.scrollHeight > el.clientHeight + 2) return el;
       }
       if (isPageScroller(el)) return el;
@@ -13745,17 +14631,24 @@ try { ntPaint(''); ntPaint('Manual'); } catch(e) {}
 (function ncKeyboardBar() {
   const pg = document.getElementById('ncPage');
   if (!pg) return;
-  const isInput = t => t && t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, [contenteditable=""], [contenteditable="true"]');
+  const isHideInput = t => t && t.matches && t.matches('#nc_q, .md-wrap input, .md-wrap textarea');
   let tm = null;
-  pg.addEventListener('focusin', e => { if (isInput(e.target)) { clearTimeout(tm); pg.classList.add('nc-kb'); } });
-  pg.addEventListener('focusout', () => { clearTimeout(tm); tm = setTimeout(() => { if (!isInput(document.activeElement) || !pg.contains(document.activeElement)) pg.classList.remove('nc-kb'); }, 120); });
-  // यदि यूज़र फ़ोन के हार्डवेयर बैक/डाउन बटन से कीबोर्ड बंद करे (बिना blur हुए), तब भी बार वापस आ जाए
+  pg.addEventListener('focusin', e => {
+    if (isHideInput(e.target)) { clearTimeout(tm); pg.classList.add('nc-kb'); }
+    else { clearTimeout(tm); pg.classList.remove('nc-kb'); }
+  });
+  pg.addEventListener('focusout', () => {
+    clearTimeout(tm);
+    tm = setTimeout(() => {
+      if (!isHideInput(document.activeElement) || !pg.contains(document.activeElement)) pg.classList.remove('nc-kb');
+    }, 120);
+  });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
       if (!pg.classList.contains('open')) return;
       const kbUp = window.visualViewport.height < window.innerHeight * 0.82;
       if (!kbUp) pg.classList.remove('nc-kb');
-      else if (isInput(document.activeElement) && pg.contains(document.activeElement)) pg.classList.add('nc-kb');
+      else if (isHideInput(document.activeElement) && pg.contains(document.activeElement)) pg.classList.add('nc-kb');
     });
   }
 })();
@@ -17369,7 +18262,16 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
       total += links.length;
     }
 
-    ntCap.classList.toggle('is-filled', total > 0);
+    var subV = (mSub && mSub.value) || '', chapV = (mChap && mChap.value) || '', lecV = (mLec && mLec.value) || '';
+    var pastCount = 0;
+    try{
+      if(subV && chapV && lecV && typeof window.lecPastNotesCount === 'function'){
+        pastCount = window.lecPastNotesCount(subV, chapV, lecV);
+      }
+    }catch(_){ pastCount = 0; }
+
+    ntCap.classList.toggle('is-filled', total > 0 || pastCount > 0);
+    ntCap.classList.toggle('has-past', pastCount > 0);
 
     if(ntBar){
       ntBar.innerHTML = '';
@@ -17384,6 +18286,13 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
 
     ntTrack.innerHTML = '';
     if(total === 0){
+      if(pastCount > 0){
+        var pp = document.createElement('span');
+        pp.className = 'nt-past-pill';
+        pp.innerHTML = '<i></i><span>पिछले ' + pastCount + ' नोट्स · देखें</span>';
+        ntTrack.appendChild(pp);
+        return;
+      }
       var empty = document.createElement('span');
       empty.className = 'nt-empty';
       empty.textContent = 'सूत्र, ट्रिक या लिंक जोड़ें';
@@ -17391,7 +18300,8 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
       return;
     }
 
-    var visible = groups.slice(0, 3);
+    var maxBeads = pastCount > 0 ? 2 : 3;
+    var visible = groups.slice(0, maxBeads);
     var extra = groups.length - visible.length;
 
     visible.forEach(function(g){
@@ -17409,8 +18319,15 @@ body.sp-open #rvSheet .cl{min-height:46px;border:0;border-radius:14px;background
       var ov = document.createElement('span');
       ov.className = 'nt-overflow';
       ov.textContent = '+' + extra;
-      ov.title = groups.slice(3).map(function(x){ return x.name + ': ' + x.count; }).join(' · ');
+      ov.title = groups.slice(maxBeads).map(function(x){ return x.name + ': ' + x.count; }).join(' · ');
       ntTrack.appendChild(ov);
+    }
+
+    if(pastCount > 0){
+      var pm = document.createElement('span');
+      pm.className = 'nt-past-mini';
+      pm.textContent = 'पिछले ' + pastCount;
+      ntTrack.appendChild(pm);
     }
   }
 
@@ -20893,6 +21810,1281 @@ html[data-theme="light"] #di {
 #wsTitle {
   cursor: pointer;
 }
+
+/* --- 23. v34: UNIFIED NOTES WORKFLOW (STUDY PAST NOTES, HISTORY MODE A, LECTURE MASTER NOTES) --- */
+
+/* 23A. Study Session Notes Capsule Past-Notes Pills */
+#studyPage .nt-past-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--hover);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#studyPage .nt-past-pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cta-bg, #0a84ff);
+  flex: none;
+}
+#studyPage .nt-past-mini {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 23B. History Mode A Quick Peek Footer Action & Chapter/Lecture Record Edit Pill */
+.wv-note-empty {
+  color: var(--muted-dim);
+  font-style: italic;
+}
+.wv-note-act {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--border-subtle, var(--border));
+  display: flex;
+  align-items: center;
+}
+.wv-note-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wv-note-btn:active {
+  background: var(--primary-dim);
+  transform: scale(0.97);
+}
+.wv-note-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.chr-bot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chr-edit-btn {
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--primary);
+  border-radius: 999px;
+  height: 30px;
+  padding: 0 11px;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.chr-edit-btn:active {
+  background: var(--primary-dim);
+}
+
+/* 23C. Lecture Hub — "इस लेक्चर के सभी नोट्स (N)" Secondary Hairline CTA */
+.spb-notes-cta {
+  width: 100%;
+  min-height: 46px;
+  margin: 2px 0 8px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.spb-notes-cta:active {
+  background: var(--surface-hover);
+  transform: scale(0.985);
+}
+.spb-notes-cta .snc-l,
+.spb-notes-cta .snc-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.spb-notes-cta .snc-l svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.spb-notes-cta .snc-r b {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--primary-dim);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.spb-notes-cta .snc-r svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 23D. #ncPage Multi-Mode Base Visibility */
+#ncPage .nc-ctx-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+#ncPage .typing .nc-ctx-bar,
+#ncPage .sub-link-mode .nc-ctx-bar,
+#ncPage .links-mode .nc-ctx-bar {
+  display: none !important;
+}
+#ncPage .nc-past-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- 24. v35: TOP-LOCKED RATING PILL + FULL-WIDTH QUICK-PEEK NOTES + MODERN .ncr & ALL-VIEW FIXES --- */
+
+/* 24A. List & Timeline (.wv-item): Vertical stack so Rating Pill stays locked at Top-Right & Notes span 100% width */
+.wv-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 0 !important;
+}
+.wv-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.wv-top .wv-m {
+  min-width: 0;
+  flex: 1;
+}
+.wv-top .wv-pill {
+  margin-top: 1px;
+  align-self: flex-start;
+}
+
+/* 24B. Compact View (.wv-cr): Vertical stack with full-width note framed inside the card */
+.wv-cr {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+}
+.wv-cr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 24C. Grid View (.wv-gc): Expanded card smoothly spans full width so long notes never crush into a skinny column */
+.wv-gc {
+  justify-content: space-between;
+}
+.wv-gc.is-open {
+  grid-column: 1 / -1;
+}
+.wv-gc .wv-gf {
+  margin-top: 2px;
+}
+.wv-gc .wv-gf-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wv-gc.is-open .wv-t2 {
+  -webkit-line-clamp: unset;
+}
+
+/* 24D. Table View (.wv-trd): Keep expanded note cleanly inside viewport even on horizontal scroll */
+.wv-trd .hx-in {
+  position: sticky;
+  left: 0;
+  max-width: calc(100vw - 56px);
+}
+
+/* 24E. Crisp Open-Card Accent & Full-Width Note Section */
+.wv-item.is-open,
+.wv-cr.is-open,
+.wv-gc.is-open {
+  border-color: color-mix(in srgb, var(--sc, var(--primary)) 34%, var(--pebble-border)) !important;
+}
+.wv-note {
+  width: 100%;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid var(--border);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.wv-item .wv-note,
+.wv-cr .wv-note,
+.wv-gc .wv-note {
+  cursor: default;
+}
+
+/* 24F. Subtle Note-Count Indicator on Collapsed History Cards */
+.wv-nbdg {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.wv-nic {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* 24G. Modern .ncr Note Cards inside Quick Peek & Chapter/Lecture Records (Smooth corners, floating accent pill, crisp text) */
+.ncr {
+  position: relative;
+  margin-top: 8px;
+  padding: 10px 12px 10px 15px;
+  border: 1px solid var(--pebble-border, var(--border));
+  border-left: 1px solid var(--pebble-border, var(--border));
+  border-radius: 13px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.ncr:first-child {
+  margin-top: 0;
+}
+.ncr::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--c, var(--primary));
+}
+.ncr-h {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 750;
+  color: var(--c, var(--primary));
+  margin-bottom: 5px;
+  letter-spacing: 0.1px;
+}
+.ncr-h i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c, var(--primary));
+}
+.ncr .nt-rich {
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--text);
+  opacity: 0.92;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 24H. Quick Peek Action Row: Edit/Add Pill + 1-Tap Copy Icon Button */
+.wv-note-act {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle, var(--border));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wv-note-cp {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wv-note-cp:active {
+  background: var(--surface-hover);
+  color: var(--primary);
+  transform: scale(0.93);
+}
+.wv-note-cp svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- 25. v36: SMART PREVIEW + OPTIONAL INLINE FULL READ WITH AUTO-STICKY TOP & BOTTOM --- */
+
+/* 25A. Smart Preview Clip Container (Zero overhead for short notes; smooth fade + pill ONLY when overflowing) */
+.wv-note-clip {
+  position: relative;
+  max-height: 196px;
+  overflow: hidden;
+}
+.wv-note-clip.is-full {
+  max-height: none;
+  overflow: visible;
+}
+.wv-note-fade {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76px;
+  padding-bottom: 6px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 0%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 84%, transparent) 58%,
+    var(--bg) 90%
+  );
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.wv-note-clip.is-clipped:not(.is-full) .wv-note-fade {
+  display: flex;
+}
+.wv-note-more {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--primary);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="light"] .wv-note-more {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+}
+.wv-note-more:active {
+  background: var(--primary-dim);
+  transform: scale(0.96);
+}
+.wv-note-more svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 25B. Action Row Right Group + "समेटें" Collapse Pill (only visible when expanded inline) */
+.wv-note-act-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.wv-note-fold {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.wv-note-fold:active {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.wv-note-fold svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wv-note.is-full-note .wv-note-fold,
+.hx-in.is-full-note .wv-note-fold {
+  display: inline-flex;
+}
+
+/* 25C. Auto-Sticky Top Header & Bottom Action Bar when User Expands a Long Note Inline */
+.wv-item.is-full-note > .wv-top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--bg);
+  margin: -12px -13px 0 -10px;
+  padding: 12px 13px 10px 10px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+}
+.wv-item.is-full-note > .wv-note {
+  margin-top: 0;
+  padding-top: 11px;
+  border-top: 0;
+}
+.wv-item.is-full-note .wv-note-act {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: var(--bg);
+  margin: 11px -13px -12px -10px;
+  padding: 10px 13px 12px 10px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 16px 16px;
+}
+
+.wv-cr.is-full-note > .wv-cr-top {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--bg);
+  margin: -10px -12px 0 -9px;
+  padding: 10px 12px 9px 9px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+}
+.wv-cr.is-full-note > .wv-note {
+  margin-top: 0;
+  padding-top: 10px;
+  border-top: 0;
+}
+.wv-cr.is-full-note .wv-note-act {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: var(--bg);
+  margin: 10px -12px -10px -9px;
+  padding: 9px 12px 10px 9px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 12px 12px;
+}
+
+.wv-gc.is-full-note > .wv-gc-hd {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--bg);
+  margin: -9px -11px 0 -11px;
+  padding: 9px 11px 8px 11px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+}
+.wv-gc.is-full-note .wv-note-act {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  background: var(--bg);
+  margin: 10px -12px -12px -12px;
+  padding: 9px 12px 12px 12px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 16px 16px;
+}
+
+/* 25D. Smart Preview for Syllabus Chapter/Lecture Record Notes (.chr-nt-clip) */
+.chr-nt-clip {
+  position: relative;
+  max-height: 156px;
+  overflow: hidden;
+}
+.chr-nt-clip.is-full {
+  max-height: none;
+  overflow: visible;
+}
+.chr-nt-fade {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  padding-bottom: 4px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg) 0%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 86%, transparent) 60%,
+    var(--bg) 92%
+  );
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.chr-nt-clip.is-clipped .chr-nt-fade {
+  display: flex;
+}
+.chr-nt-clip.is-full .chr-nt-fade {
+  position: static;
+  height: auto;
+  padding: 8px 0 0;
+  background: none;
+  justify-content: flex-start;
+}
+.chr-more-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.chr-more-btn:active {
+  background: var(--primary-dim);
+}
+.chr-more-btn svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.18s ease;
+}
+.chr-nt-clip.is-full .chr-more-btn svg {
+  transform: rotate(180deg);
+}
+
+/* Compact screen safeguard: keep action buttons neat on 360px phones */
+@media (max-width: 380px) {
+  .wv-note-btn {
+    padding: 0 11px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .wv-note-fold {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+}
+
+/* --- 26. v37: LEAK-PROOF BOUNDED CARD READER + ZERO-BLINK TAP + CHATGPT CHECKMARK COPY --- */
+
+/* 26A. Eliminate Whole-Card Blink when Tapping Buttons or Reading Inside Open Cards */
+.wv-item.is-open:active,
+.wv-gc.is-open:active,
+.wv-cr.is-open:active {
+  background: var(--bg) !important;
+  background-color: var(--bg) !important;
+}
+.wv-item.is-open > .wv-top:active,
+.wv-cr.is-open > .wv-cr-top:active,
+.wv-gc.is-open > .wv-gc-hd:active {
+  opacity: 0.72;
+}
+.wv-note-btn,
+.wv-note-cp,
+.wv-note-more,
+.wv-note-fold,
+.chr-edit-btn,
+.chr-cp-btn,
+.chr-more-btn,
+#ncPage .nc-pcard-cp {
+  -webkit-tap-highlight-color: transparent !important;
+  touch-action: manipulation;
+}
+
+/* 26B. Replace Leaky Outer-Pane Sticky Bars with Clean Leak-Proof Bounded Card Reader */
+.wv-item.is-full-note > .wv-top,
+.wv-cr.is-full-note > .wv-cr-top,
+.wv-gc.is-full-note > .wv-gc-hd,
+.wv-item.is-full-note .wv-note-act,
+.wv-cr.is-full-note .wv-note-act,
+.wv-gc.is-full-note .wv-note-act {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  z-index: auto !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+.wv-item.is-full-note > .wv-top,
+.wv-cr.is-full-note > .wv-cr-top,
+.wv-gc.is-full-note > .wv-gc-hd {
+  padding: 0 !important;
+  border-bottom: 0 !important;
+  background: transparent !important;
+}
+.wv-item.is-full-note > .wv-note,
+.wv-cr.is-full-note > .wv-note,
+.wv-gc.is-full-note > .wv-note {
+  margin-top: 11px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--border) !important;
+}
+.wv-item.is-full-note .wv-note-act,
+.wv-cr.is-full-note .wv-note-act,
+.wv-gc.is-full-note .wv-note-act {
+  margin-top: 10px !important;
+  padding: 10px 0 0 0 !important;
+  border-top: 1px solid var(--border) !important;
+  background: transparent !important;
+}
+
+/* Clean, self-contained scroll reader inside card — ZERO text can ever leak above header or below buttons */
+.wv-note-clip.is-full {
+  max-height: min(52dvh, 390px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pebble-border, var(--border)) transparent;
+}
+.wv-note-clip.is-full::-webkit-scrollbar {
+  width: 3px;
+}
+.wv-note-clip.is-full::-webkit-scrollbar-thumb {
+  background: var(--pebble-border, var(--border));
+  border-radius: 99px;
+}
+.wv-note-clip.is-full::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Bounded scroll for expanded Syllabus record notes too */
+.chr-nt-clip.is-full {
+  max-height: min(44dvh, 320px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pebble-border, var(--border)) transparent;
+}
+.chr-nt-clip.is-full .chr-nt-fade {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  padding: 6px 0 2px;
+  margin-top: 6px;
+  border-top: 1px solid var(--border-subtle, var(--border));
+}
+
+/* 26C. ChatGPT-Style Inline Green Checkmark Feedback on ALL Copy Buttons */
+@keyframes ruCpPop {
+  0% { transform: scale(0.75); opacity: 0.4; }
+  60% { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.wv-note-cp.is-copied,
+.chr-cp-btn.is-copied,
+#ncPage .nc-pcard-cp.is-copied {
+  color: var(--d-easy, #30d158) !important;
+  border-color: color-mix(in srgb, var(--d-easy, #30d158) 52%, transparent) !important;
+  background: color-mix(in srgb, var(--d-easy, #30d158) 12%, var(--bg)) !important;
+}
+.wv-note-cp.is-copied svg,
+.chr-cp-btn.is-copied svg,
+#ncPage .nc-pcard-cp.is-copied svg {
+  stroke-width: 2.5 !important;
+  animation: ruCpPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 26D. Syllabus chRec & #ncPage Past-Card Inline Copy Buttons */
+.chr-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.chr-cp-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--bg);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+.chr-cp-btn:active {
+  background: var(--surface-hover);
+  transform: scale(0.92);
+}
+.chr-cp-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#ncPage .nc-pcard-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+#ncPage .nc-pcard-cp {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--bd);
+  background: var(--frame);
+  color: var(--mu);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+#ncPage .nc-pcard-cp:active {
+  background: var(--pr-bg);
+  transform: scale(0.92);
+}
+#ncPage .nc-pcard-cp svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- 27. v40: CALM, BREATHABLE, ZERO-CLUTTER #ncPage --- */
+
+/* 27A. Inline Header Title + Quiet Subtitle (Zero bulky banners) */
+#ncPage .nc-ht {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-right: auto;
+}
+#ncPage .nc-ht h1 {
+  margin-right: 0;
+  line-height: 1.2;
+}
+#ncPage .nc-rec-mode .nc-ht h1,
+#ncPage .nc-past-mode .nc-ht h1 {
+  font-size: 17px;
+  line-height: 1.22;
+}
+#ncPage .nc-hdr-sub {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--mu);
+  line-height: 1.25;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ncPage .typing .nc-ht {
+  display: none;
+}
+#ncPage .sub-link-mode:not(.typing) .nc-ht {
+  flex: 0 1 auto;
+  margin-right: 0;
+}
+#ncPage .links-mode.search-open .nc-ht {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 27B. Weightless Flat Underline Session Switcher (इस सेशन के | पिछले सेशन के) */
+#ncPage .nc-ctx-bar {
+  padding: 0 12px 6px;
+}
+#ncPage .nc-seg {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--bd);
+}
+#ncPage .nc-seg-btn {
+  position: relative;
+  height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: color 0.14s ease;
+}
+#ncPage .nc-seg-btn span {
+  font-size: 11.5px;
+  opacity: 0.65;
+}
+#ncPage .nc-seg-btn.on {
+  color: var(--tx);
+  font-weight: 650;
+}
+#ncPage .nc-seg-btn.on span {
+  color: var(--pr);
+  opacity: 1;
+}
+#ncPage .nc-seg-btn.on::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--pr);
+}
+
+/* 27C. Fixed, Borderless Past Filter Pills (#nc_pastCw — Never scrolls with notes) */
+#ncPage .nc-past-cw {
+  padding: 2px 12px 8px;
+}
+#ncPage .nc-past-cw .chips-vp {
+  height: 34px !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  background: transparent !important;
+}
+#ncPage .nc-past-cw .chips {
+  gap: 6px;
+  border-radius: 0;
+  background: transparent;
+}
+#ncPage .nc-past-cw .chip {
+  height: 30px !important;
+  padding: 0 11px !important;
+  font-size: 12.5px;
+}
+#ncPage .nc-past-cw .chip .t {
+  font-size: 12.5px;
+}
+#ncPage .nc-past-cw .chip .n {
+  font-size: 11px;
+}
+
+/* 27D. Zero Double-Boxing in Past View + Outside Session Headers (Rev N · Date · Diff) */
+#ncPage .nc-past-mode .box-shell {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+  background: transparent !important;
+}
+#ncPage .nc-past-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 6px 12px 24px;
+}
+#ncPage .nc-pgrp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#ncPage .nc-pgrp-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+}
+#ncPage .nc-pgrp-l {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--mu);
+  overflow: hidden;
+  white-space: nowrap;
+}
+#ncPage .nc-rev-bdg {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tx);
+  letter-spacing: 0.1px;
+}
+#ncPage .nc-pgrp-date {
+  flex: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--mu);
+}
+#ncPage .nc-pgrp-sep {
+  opacity: 0.5;
+  flex: none;
+}
+#ncPage .nc-pgrp-diff {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#ncPage .nc-pgrp-ed {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--mu);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+#ncPage .nc-pgrp-ed:active {
+  background: var(--s2);
+  color: var(--tx);
+}
+#ncPage .nc-pgrp-box {
+  border-radius: 16px;
+  border: 1px solid var(--bd);
+  background: var(--box);
+  overflow: hidden;
+}
+[data-theme="light"] #ncPage .nc-pgrp-box {
+  background: #ffffff;
+}
+#ncPage .nc-pcard {
+  padding: 11px 13px 13px;
+  border-bottom: 1px solid var(--bd);
+}
+#ncPage .nc-pcard:last-child {
+  border-bottom: 0;
+}
+#ncPage .nc-pcard-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+#ncPage .nc-pcard-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mu);
+}
+#ncPage .nc-pcard-tag b {
+  font-weight: 600;
+  color: var(--mu);
+}
+#ncPage .nc-pcard-tag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+#ncPage .nc-pcard-pin {
+  width: 12px;
+  height: 12px;
+  color: var(--pr);
+  margin-left: 1px;
+}
+#ncPage .nc-pcard-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+#ncPage .nc-pcard-ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--mu);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+#ncPage .nc-pcard-ic:active {
+  background: var(--s2) !important;
+  color: var(--tx);
+}
+#ncPage .nc-pcard-ic svg,
+#ncPage .nc-pcard-ic .i {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#ncPage .nc-pcard-b {
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--tx);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 27E. Slim, Quiet Bottom CTA in Past / Lecture View */
+#ncPage .nc-past-mode .btm-wrap {
+  padding: 6px 12px calc(8px + var(--sab));
+}
+#ncPage .nc-pfoot-btn {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--bd);
+  background: var(--s1);
+  color: var(--tx);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#ncPage .nc-pfoot-btn .i {
+  width: 16px;
+  height: 16px;
+}
+#ncPage .nc-pfoot-btn:active {
+  background: var(--s2);
+}
+[data-theme="light"] #ncPage .nc-pfoot-btn {
+  background: #ffffff;
+}
+
+/* 27F. Subtle Cloze Pill (.nt-clz) & Active Recall Mode (Auto-hidden unless {{ }} used) */
+.nt-clz {
+  display: inline;
+  padding: 1px 6px;
+  margin: 0 1px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary, #68cbff) 14%, transparent);
+  color: var(--primary, #68cbff);
+  font-weight: 650;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+#ncPage .typing #nc_recallBtn,
+#ncPage .links-mode #nc_recallBtn {
+  display: none !important;
+}
+#ncPage #nc_recallBtn.rc-on {
+  color: var(--pr);
+  background: var(--pr-bg);
+}
+#ncPage .nc-rc-bar {
+  flex-shrink: 0;
+  margin: 0 12px 8px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 12px;
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#ncPage .nc-rc-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+#ncPage .nc-rc-info b {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pr);
+  white-space: nowrap;
+}
+#ncPage .nc-rc-info span {
+  font-size: 12px;
+  color: var(--mu);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ncPage .nc-rc-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+#ncPage .nc-rc-btn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--bd);
+  background: var(--box);
+  color: var(--tx);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+#ncPage .nc-rc-btn.off {
+  color: var(--mu);
+}
+#ncPage .nt-clz {
+  background: var(--pr-bg);
+  color: var(--pr);
+}
+#ncPage .recall-on .nt-clz {
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  background: color-mix(in srgb, var(--pr) 18%, var(--s2));
+  color: transparent;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--tx) 68%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--pr) 44%, transparent);
+  border-radius: 6px;
+  padding: 0 7px;
+  line-height: 1.45;
+}
+#ncPage .recall-on .nt-clz.rev {
+  color: #34d399;
+  text-shadow: none;
+  background: rgba(52, 211, 153, 0.14);
+  border-style: solid;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+[data-theme="light"] #ncPage .recall-on .nt-clz.rev {
+  color: #059669;
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.36);
+}
+
+/* 27G. Calm Exam Sheet Chip Icon */
+#ncPage .chip.chip-exam .i {
+  width: 13px;
+  height: 13px;
+  color: currentColor;
+  opacity: 0.78;
+  flex-shrink: 0;
+}
 </style>
 
 <script id="ruV33Ergo">
@@ -20915,6 +23107,11 @@ html[data-theme="light"] #di {
       }
     });
   }
+  var _hxRt = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(_hxRt);
+    _hxRt = setTimeout(function () { try { if (typeof hxHydrateNotes === 'function') hxHydrateNotes(document.getElementById('wsTrack')); } catch (e) {} }, 120);
+  });
   var sf = document.getElementById('wsSf');
   if (sf && !sf._v33Focus) {
     sf._v33Focus = true;
