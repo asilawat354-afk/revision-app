@@ -4470,7 +4470,7 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <header class="ws-chrome" id="wsChrome">
   <div class="ws-top" id="wsTop">
     <div class="ws-hl">
-      <button type="button" class="ws-bi" id="wsBack" data-hold-label="Menu" aria-label="Menu" onclick="wsBack()"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h8"/></svg></button>
+      <button type="button" class="ws-bi" id="wsBack" data-hold-label="Menu" aria-label="Menu" onclick="wsBack()"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h8.5"/></svg></button>
       <div class="ws-ht"><div class="ws-title is-brand" id="wsTitle">Revision</div><div class="ws-sub" id="wsSub"></div></div>
     </div>
     <div class="ws-hr">
@@ -4712,6 +4712,7 @@ window.sbOpen=function(){
 };
 window.sbClose=function(){popClose();optClose();var sb=$('appSidebar');sb.style.transition=sb.style.transform='';$('appSbScrim').style.opacity='';document.body.classList.remove('sb-open');sb.setAttribute('aria-hidden','true');};
 window.__sbIsOpen=function(){return document.body.classList.contains('sb-open')};
+window.__sbClosePop=function(){var o=$('sbOpt'),p=$('sbPop'),hit=false;if(o&&o.classList.contains('on')){optClose();hit=true;}if(p&&p.classList.contains('on')){popClose();hit=true;}return hit;};
 
 function showOpt(anchor,key,items,cur){
  var o=$('sbOpt');
@@ -6592,6 +6593,8 @@ function openStudyPage() {
   try { haptic('light'); } catch (e) {}
 }
 function spFinish() {
+  const rvs = document.getElementById('rvSheet');
+  if (rvs && rvs.classList.contains('on')) rvs.classList.remove('on');
   const el = document.getElementById('studyPage');
   spOpen = false;
   if (el) { el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); clearTimeout(window._spT); window._spT = setTimeout(function () { if (!spOpen) el.classList.remove('show'); }, 380); }
@@ -8953,7 +8956,7 @@ function wsGhostMake(back) {   // पुराना पेज = उसकी �
   return wrap;
 }
 // ---------- v17: rock-solid fixed header (NEVER collapses or moves up/down) ----------
-const WS_TOPH = 52;
+const WS_TOPH = 56;
 let wsHdrOff = 0, wsLastY = [0, 0, 0], wsIgnore = false, wsSnapT = null, wsTouching = false;
 let wsSnapRaf = 0;
 var wsGliding = false, wsHC = 0, wsHT = 0, wsHPin = true, wsHTab = 0, wsHColl = false, wsKeepOff = null;
@@ -9998,16 +10001,38 @@ function wsExitAll() {
   const A = C && C.Plugins && C.Plugins.App;
   if (!A || !C.isNativePlatform || !C.isNativePlatform()) return;
   A.addListener('backButton', () => {
+    const cfEl = document.getElementById('cf');
+    if (cfEl && cfEl.style.display === 'flex') { cfAnswer(false); return; }
+    const rvEl = document.getElementById('rvSheet');
+    if (rvEl && rvEl.classList.contains('on')) {
+      const rx = rvEl.querySelector('.rv-x, .cl');
+      if (rx) rx.click(); else rvEl.classList.remove('on');
+      return;
+    }
     const ncPg = document.getElementById('ncPage');
     if (ncPg && ncPg.classList.contains('open')) {
+      if (window.ncStepBack && window.ncStepBack()) return;
       const cb = document.getElementById('nc_closeBtn');
       if (cb) cb.click();
       return;
     }
     if (window.__tlHasOverlay && window.__tlHasOverlay()) { window.__tlBack(); return; }
     if (typeof spOpen !== 'undefined' && spOpen) { closeStudyPage(); return; }
-    if (window.__sbIsOpen && window.__sbIsOpen()) { window.sbClose(); return; }
-    if (wsOpen || g('ds').classList.contains('open')) { if (fsOpen || chShOpen || dsModal || g('ds').classList.contains('open') || g('wsPop').classList.contains('open')) { if (wsPop()) return; } if (wsTab === 2 && chSt.sub) { history.back(); return; } if (wsPop()) return; }
+    if (window.__sbIsOpen && window.__sbIsOpen()) {
+      if (window.__sbClosePop && window.__sbClosePop()) return;
+      window.sbClose();
+      return;
+    }
+    const hfPop = document.getElementById('hfPopover');
+    if (hfPop && hfPop.classList.contains('open') && window.__hfClosePop) { window.__hfClosePop(); return; }
+    if (typeof selMode !== 'undefined' && selMode) { exitSel(); return; }
+    if (dsModal) { dsSubClose(); return; }
+    if (g('ds').classList.contains('open')) { dsCloseNow(); if (wsTab === 2) wsRender(); return; }
+    if (wsOpen) {
+      if (fsOpen || chShOpen || g('wsPop').classList.contains('open')) { if (wsPop()) return; }
+      if (wsTab === 2 && chSt.sub) { history.back(); return; }
+      if (wsPop()) return;
+    }
     if (wsPop()) return;
     const act = document.querySelector('.ni.active');
     if (act && act.getAttribute('data-tab') !== 'study') { go('study'); return; }
@@ -13409,6 +13434,18 @@ const ncFlush = () => { if (ncIsOpen) { clearTimeout(cT); cT = 0; commit(); ncOu
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') ncFlush(); });
 window.addEventListener('pagehide', ncFlush);
 window.ncOpen = ncOpen;
+window.ncStepBack = function () {
+  if (!ncIsOpen) return false;
+  const md = $('nc_mdWrap');
+  if (md && md.classList.contains('on')) { closeModal(false); return true; }
+  if (pp) { closePop(true); return true; }
+  if (app.classList.contains('search-open')) { closeSearch(); return true; }
+  if (editId !== null) { exitEdit($('nc_doneBtn').disabled); return true; }
+  if (linkFlt !== null) { closeLinkSubView(); return true; }
+  if (activeTab === 'links') { switchTab('notes', false); return true; }
+  ncRequestClose();
+  return true;
+};
 // Flow के तेज़ कैप्चर के लिए
 window.ncPalette = () => PAL.slice();
 window.ncAddType = (n, c) => {
@@ -14936,7 +14973,7 @@ body.nav-hide .wrap { padding-bottom: calc(24px + var(--sab)); }
 .hx-in { display: block; }
 </style>
 <script id="v3js">
-var SVG_BURGER='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h12M4 17h8"/></svg>', SVG_BACK='<svg viewBox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>';
+var SVG_BURGER='<svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h8.5"/></svg>', SVG_BACK='<svg viewBox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"/></svg>';
 function anFmt(m){m=Math.round(m||0);var h=Math.floor(m/60),r=m%60;return h?(h+'h'+(r?' '+r+'m':'')):(r+'m');}
 function anStreak(){
   var logs=[];try{logs=getLogs()}catch(e){}
@@ -20050,6 +20087,524 @@ html[data-theme="light"] #appSidebar .sb-grp .sb-row .sb-bd {
   .sb-hrz, .sb-hrz-sun, .sb-hrz-moon, .sb-hrz-line, .sb-hrz-sea, .sb-hrz-sea .hr, .sb-hrz-sky .hs {
     transition: none !important;
   }
+}
+
+/* --- 19. v30: ANDROID TOUCH ERGONOMICS (44-48px TAP TARGETS) & BALANCED MENU ICON SCALE --- */
+
+/* 19A. Main Top Bar (56px Android M3 band) & Generous Finger-Safe Action Buttons */
+.ws-top,
+.ws.chp-on .ws-top {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 8px 0 4px !important;
+}
+.ws-hl {
+  gap: 4px !important;
+}
+.ws-hr {
+  gap: 4px !important;
+}
+
+/* Menu / Back Button (#wsBack): Full 48x48px Android touch target + 25px crisp Stagger 3 SVG */
+#wsBack {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+}
+#wsBack svg {
+  width: 25px !important;
+  height: 25px !important;
+  stroke-width: 2.3 !important;
+}
+#wsBack.has-lb-err::after {
+  top: 10px !important;
+  right: 10px !important;
+}
+
+/* Right-Side Header Icon Buttons (Search, View, Filter): 44x44px safe tap targets with gap */
+.ws-hr .ws-bi {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+}
+.ws-hr .ws-bi svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 2.1 !important;
+}
+.ws-bi:active {
+  background: var(--surface-hover) !important;
+  opacity: 1 !important;
+}
+.ws-badge {
+  top: 5px !important;
+  right: 4px !important;
+}
+
+/* Search Pill inside 56px Top Bar */
+.ws-sf {
+  top: 7px !important;
+  height: 42px !important;
+}
+.ws-sf .ws-bi {
+  width: 40px !important;
+  height: 40px !important;
+}
+.ws-sf .ws-bi svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+/* Safe fit on narrow 320-355px phones without losing finger comfort */
+@media (max-width: 355px) {
+  .ws-hr {
+    gap: 2px !important;
+  }
+  .ws-hr .ws-bi {
+    width: 42px !important;
+    height: 42px !important;
+  }
+}
+
+/* 19B. Pill Tabs (#wsTabs): 40px tall thumb-friendly pills inside 50px band */
+.ws-tabs {
+  height: 50px !important;
+  padding: 2px 14px 8px !important;
+  gap: 6px !important;
+}
+.ws-tabs .ws-tab {
+  height: 40px !important;
+  padding: 0 20px !important;
+}
+.ws-tab-line {
+  top: 2px !important;
+  height: 40px !important;
+}
+
+/* 19C. Consistent 56px Top Bar & 46x46px Back Buttons across Sub-Pages */
+#studyPage .sp-bar,
+.tl-sub-bar,
+#ncPage header {
+  height: calc(56px + var(--sat)) !important;
+  min-height: calc(56px + var(--sat)) !important;
+}
+#studyPage .sp-back,
+.tl-back {
+  width: 46px !important;
+  height: 46px !important;
+  flex: 0 0 46px !important;
+}
+#studyPage .sp-back svg,
+.tl-back svg {
+  width: 23px !important;
+  height: 23px !important;
+}
+
+/* 19D. Sidebar & Popovers: Zero Mis-Taps (44-52px Android Targets) */
+#appSidebar .sb-grp .sb-row {
+  min-height: 52px !important;
+  padding: 10px 12px !important;
+}
+#appSidebar .sb-dots {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+}
+#appSidebar .sb-dots svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+#appSidebar .sb-dots.has-lb-err::after {
+  top: 8px !important;
+  right: 8px !important;
+}
+.sb-hrz::after {
+  inset: -8px -6px !important;
+}
+#sbOpt button,
+#sbPop button {
+  min-height: 46px !important;
+  padding: 10px 12px !important;
+}
+.ws-pop .ws-ps {
+  min-height: 46px !important;
+  height: auto !important;
+  padding: 0 12px !important;
+  font-size: 13.5px !important;
+}
+.ws-pop .ws-pin {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+}
+
+/* 19E. Sheet Close Buttons & Habit Week Arrows (42-44px Tap Targets) */
+.hf-close-btn,
+.fx-close,
+.tl-x,
+.chm-hd button {
+  width: 42px !important;
+  height: 42px !important;
+}
+.habit-nav {
+  width: 44px !important;
+  height: 44px !important;
+}
+
+/* --- 20. v31: FULL-APP ANDROID ERGONOMICS (STUDY, NOTES, FILTER, WEBVIEW PERF & TOUCH SAFETY) --- */
+
+/* 20A. Chrome Height Sync (56px top + 50px tabs = 106px) & Selection Bar */
+:root {
+  --chrome-h: 106px;
+}
+.ws-selbar {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 12px !important;
+  gap: 8px !important;
+}
+.ws-selbar .btn-sm {
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 14px !important;
+  font-size: 12.5px !important;
+  border-radius: 12px !important;
+}
+
+/* 20B. Prevent Accidental Text Selection & Long-Press Callout on Android UI Chrome */
+button,
+.ws-top,
+.ws-tabs,
+.ws-selbar,
+.syl-crumb,
+.rb-row,
+.dg-card,
+.stat-capsule,
+.habit-card,
+.wv-item,
+.wv-gc,
+.wv-cr,
+#appSidebar,
+#studyPage .sp-bar,
+#studyPage .sp-foot,
+#studyPage .sx-card,
+.hf-sheet-top,
+.hf-sheet-footer,
+.tl-sub-bar,
+.tl-row {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+input,
+textarea,
+[contenteditable="true"],
+.wv-note,
+.chr-nt,
+.nt-rich {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* 20C. Android WebView (native-lite): Remove remaining heavy backdrop-filter blurs for 60fps sheets/popups */
+html.native-lite .hf-backdrop,
+html.native-lite .fx-bk,
+html.native-lite #cf,
+html.native-lite .hf-glass-popover,
+html.native-lite .tl-pop,
+html.native-lite #ncPage .ch-fx {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.native-lite .hf-backdrop,
+html.native-lite .fx-bk,
+html.native-lite #cf {
+  background: rgba(0, 0, 0, 0.72) !important;
+}
+html.native-lite .hf-glass-popover {
+  background: var(--surface-elevated) !important;
+}
+
+/* 20D. Disable Sticky :hover Highlights on Touch Screens */
+@media (hover: none) {
+  .hf-sec-clear:hover { color: var(--hf-subtext); }
+  .hf-pop-clear:hover { color: var(--hf-subtext); background: transparent; }
+  .hf-sub-chev-btn:hover { background: transparent; }
+}
+
+/* 20E. Study Session (#studyPage): Android Finger-Safe Controls (Zero Mis-Taps) */
+#studyPage .sx-tg-micro {
+  padding: 3px !important;
+  border-radius: 12px !important;
+}
+#studyPage .sx-tg-micro .sx-tb {
+  height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 12px !important;
+  border-radius: 9px !important;
+}
+#studyPage .b1-row {
+  height: 50px !important;
+}
+#studyPage .rw-pane {
+  height: 176px !important;
+  padding: 11px 14px 8px !important;
+}
+#studyPage .rw-top {
+  height: 42px !important;
+}
+#studyPage .rw-pill {
+  height: 36px !important;
+  border-radius: 11px !important;
+  font-size: 12.5px !important;
+}
+#studyPage .circle-controls {
+  gap: 10px !important;
+}
+#studyPage .ctrl-circle,
+#studyPage .ctrl-circle.rw-play {
+  width: 42px !important;
+  height: 42px !important;
+}
+#studyPage .ctrl-circle svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+#studyPage .sx-tb.sx-diff-btn {
+  height: 42px !important;
+  font-size: 13px !important;
+  border-radius: 10px !important;
+}
+#studyPage .sx-info {
+  width: 32px !important;
+  height: 32px !important;
+}
+#studyPage .sx-info::after {
+  inset: -6px !important;
+}
+#studyPage .sv-capsule {
+  height: 56px !important;
+  border-radius: 28px !important;
+}
+#studyPage .sv-circle-btn {
+  width: 42px !important;
+  height: 42px !important;
+}
+#studyPage .sv-circle-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+#studyPage .sv-cta {
+  height: 42px !important;
+  border-radius: 21px !important;
+  padding: 0 16px !important;
+  font-size: 13.5px !important;
+}
+#studyPage .sv-cta.review-save {
+  padding: 0 14px !important;
+}
+
+/* 20F. Notes Full Page (#ncPage): Android Touch Ergonomics */
+#ncPage .ib,
+#ncPage .plus {
+  width: 44px !important;
+  height: 44px !important;
+}
+#ncPage .hdr-sf {
+  right: 58px !important;
+  top: calc(6px + var(--sat)) !important;
+  height: 44px !important;
+}
+#ncPage .links-mode.search-open .hdr-sf {
+  width: calc(100% - 70px) !important;
+}
+#ncPage .hdr-sf .clr {
+  width: 38px !important;
+  height: 38px !important;
+}
+#ncPage .chips-vp {
+  height: 44px !important;
+}
+#ncPage .chip {
+  height: 36px !important;
+  padding: 0 14px !important;
+}
+#ncPage .pill-r .ib {
+  width: 40px !important;
+  height: 40px !important;
+}
+#ncPage .tb {
+  height: 52px !important;
+}
+#ncPage .tbs {
+  gap: 6px !important;
+  padding: 0 8px !important;
+}
+#ncPage .tbs button {
+  width: 42px !important;
+  height: 42px !important;
+}
+#ncPage .pi,
+#ncPage .pm-item,
+#ncPage .pm-pill-item {
+  height: auto !important;
+  min-height: 44px !important;
+}
+#ncPage .dots {
+  grid-template-columns: repeat(4, 28px) !important;
+  gap: 10px !important;
+  padding: 8px 10px !important;
+}
+#ncPage .dots button {
+  width: 28px !important;
+  height: 28px !important;
+}
+#ncPage .li-note-ic {
+  height: 34px !important;
+  padding: 0 10px !important;
+  font-size: 12.5px !important;
+}
+#ncPage .md-btn {
+  min-height: 42px !important;
+  padding: 10px 16px !important;
+}
+
+/* 20G. Filter & Sort (#hfSheet, #hfPopover), Active Filter Chips, Daily Goal & Syllabus Chips */
+.hf-mini-tag,
+.mini-tag {
+  height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+}
+.hf-sub-chev-btn {
+  width: 40px !important;
+}
+.hf-sec-clear {
+  min-height: 34px !important;
+  padding: 4px 10px !important;
+  margin-right: -8px !important;
+  border-radius: 8px !important;
+}
+.hf-step-btn {
+  width: 38px !important;
+  height: 38px !important;
+}
+.hf-step-num {
+  height: 38px !important;
+  font-size: 14px !important;
+}
+.hf-seg-opt {
+  min-height: 36px !important;
+  font-size: 12px !important;
+}
+.hf-pop-icon-btn {
+  width: 38px !important;
+  height: 38px !important;
+}
+.hf-pop-text-btn,
+.hf-pop-clear,
+.hf-pop-done {
+  min-height: 38px !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+}
+.hf-tiny-pill {
+  min-height: 34px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+}
+.hf-grid-pill,
+.hf-ch-opt {
+  min-height: 38px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+}
+.hf-dark-input,
+.hf-ch-search,
+.hf-inl-search input {
+  height: 42px !important;
+  font-size: 14px !important;
+}
+.dg-btn {
+  height: 40px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+}
+@media (max-width: 360px) {
+  .dg-btn {
+    height: 38px !important;
+    padding: 0 11px !important;
+    font-size: 12.5px !important;
+  }
+}
+.rb-st {
+  height: 36px !important;
+  font-size: 12px !important;
+}
+.tl-pi {
+  min-height: 46px !important;
+}
+
+/* --- 21. v32: FINAL ANDROID POLISH (SEARCH PILL, POPOVER OVERFLOW, TOAST Z-INDEX & REMAINING TAP TARGETS) --- */
+
+/* 21A. Search Bar (#wsSf): Hide left #wsBack while searching so there's 1 clean Back arrow & +48px typing room */
+body:has(#ds.open) .ws-hl {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body:has(#ds.open) .ws-sf {
+  width: calc(100% - var(--sf-r, 96px) - 10px) !important;
+}
+
+/* 21B. Sidebar Popovers (#sbPop, #sbOpt) & View Popover (#wsPop): Never clip off-screen on compact phones */
+#sbPop,
+#sbOpt {
+  max-height: calc(100dvh - 140px - var(--sat) - var(--sab)) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+}
+.ws-pop {
+  width: min(252px, calc(100vw - 24px)) !important;
+}
+
+/* 21C. Toast (#di) always visible above Filter/Tools sheets */
+#di {
+  z-index: 3500 !important;
+}
+
+/* 21D. Remaining Small Tap Targets: Syllabus Breadcrumbs, Search Chips/Fill, Lecture Chips, #rvSheet Close */
+.syl-crumb {
+  min-height: 44px !important;
+  padding: 4px 14px 8px !important;
+}
+.syl-cbtn,
+.syl-ccur {
+  min-height: 36px !important;
+  padding: 6px 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+.ds-chip {
+  height: 38px !important;
+  padding: 0 13px !important;
+  font-size: 13px !important;
+}
+.ds-fill {
+  width: 42px !important;
+  height: 42px !important;
+}
+.chl-chip {
+  min-height: 36px !important;
+  padding: 6px 13px !important;
+}
+body.sp-open #rvSheet .rv-x,
+#rvSheet .rv-x {
+  width: 42px !important;
+  height: 42px !important;
+  display: grid !important;
+  place-items: center !important;
 }
 </style>
 </body>
