@@ -20606,7 +20606,326 @@ body.sp-open #rvSheet .rv-x,
   display: grid !important;
   place-items: center !important;
 }
+
+/* --- 22. v33: COMPLETE UNIFIED HAIRLINE COHESION + SMART CONTRAST TOAST & SCROLL-TO-TOP --- */
+
+/* 22A. Part 1 — Unified Hairline Search Bars (.ws-sf & #ncPage .hdr-sf) */
+.ws-sf,
+html[data-theme="light"] .ws-sf {
+  background: var(--bg) !important;
+  box-shadow: inset 0 0 0 1px var(--pebble-border) !important;
+  transition: width 0.27s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease, box-shadow 0.18s ease !important;
+}
+.ws-sf:focus-within,
+html[data-theme="light"] .ws-sf:focus-within {
+  box-shadow: inset 0 0 0 1.25px var(--primary) !important;
+}
+#ncPage .hdr-sf {
+  background: var(--frame) !important;
+  border: 1px solid transparent !important;
+  transition: width 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease, border-color 0.18s ease !important;
+}
+#ncPage .links-mode.search-open .hdr-sf {
+  border: 1px solid var(--bd) !important;
+}
+#ncPage .links-mode.search-open .hdr-sf:focus-within {
+  border-color: var(--pr) !important;
+}
+
+/* 22B. Part 2 — Unified Hairline Learning Status Info Sheet (#rvSheet & #rvTip) */
+body.sp-open #rvSheet,
+#rvSheet {
+  --m-bg: #0a0a0d !important;
+  --m-surface: #0a0a0d !important;
+  --m-well: #0a0a0d !important;
+  --m-border: rgba(255, 255, 255, 0.12) !important;
+  --m-border-strong: rgba(255, 255, 255, 0.18) !important;
+  --m-text: #f5f5f7 !important;
+  --m-soft: #d1d1d6 !important;
+  --m-muted: #98989d !important;
+}
+html[data-theme="light"] body.sp-open #rvSheet,
+html[data-theme="light"] #rvSheet,
+body.sp-open[data-theme="light"] #rvSheet {
+  --m-bg: #f2f2f7 !important;
+  --m-surface: #f2f2f7 !important;
+  --m-well: #f2f2f7 !important;
+  --m-border: rgba(15, 23, 42, 0.12) !important;
+  --m-border-strong: rgba(15, 23, 42, 0.18) !important;
+  --m-text: #1c1c1e !important;
+  --m-soft: #3a3a3c !important;
+  --m-muted: #6c6c70 !important;
+}
+body.sp-open #rvSheet .pn,
+#rvSheet .pn {
+  background: var(--bg) !important;
+  border-top: 1px solid var(--pebble-border) !important;
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.42) !important;
+}
+html[data-theme="light"] body.sp-open #rvSheet .pn,
+html[data-theme="light"] #rvSheet .pn {
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.12) !important;
+}
+body.sp-open #rvSheet .rv-intro,
+body.sp-open #rvSheet .rv-it,
+body.sp-open #rvSheet .rv-x,
+#rvSheet .rv-intro,
+#rvSheet .rv-it,
+#rvSheet .rv-x,
+#rvSheet .cl {
+  background: var(--bg) !important;
+  border: 1px solid var(--pebble-border) !important;
+}
+body.sp-open #rvSheet .rv-it.sel,
+#rvSheet .rv-it.sel {
+  background: color-mix(in srgb, var(--c, var(--primary)) 12%, var(--bg)) !important;
+  border-color: var(--c, var(--primary)) !important;
+}
+#rvTip {
+  background: #1c1c1e !important;
+  color: #f5f5f7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 22C. Part 3 — Notes Full Page (#ncPage) Popovers, Dialogs & Hairline Unity */
+#ncPage .pop,
+#ncPage .plus-pop,
+#ncPage .md-dlg {
+  background: var(--box) !important;
+  border: 1px solid rgba(255, 255, 255, 0.17) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48) !important;
+}
+html[data-theme="light"] #ncPage .pop,
+html[data-theme="light"] #ncPage .plus-pop,
+html[data-theme="light"] #ncPage .md-dlg {
+  background: var(--box) !important;
+  border: 1px solid rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+}
+#ncPage .md-fld label {
+  background: var(--box) !important;
+}
+#ncPage .chip:not(.on) {
+  background: var(--box) !important;
+  border: 1px solid var(--bd) !important;
+}
+
+/* 22D. Part 4 — Filter & Sort Sheets (#hfSheet, #crSheet, #fx) & Popover Hairline Outlines */
+.hf-sort-card,
+.hf-chip,
+.hf-sub-pill,
+.hf-ch-opt,
+.hf-grid-pill,
+.hf-tiny-pill,
+.hf-inl-ch,
+.fx-card,
+.fchip,
+.hf-close-btn,
+.fx-close,
+.hf-pop-icon-btn {
+  background: var(--bg) !important;
+  border: 1px solid var(--hf-border) !important;
+}
+.hf-sort-card.sel,
+.hf-chip.sel,
+.hf-sub-pill.sel,
+.hf-ch-opt.sel,
+.hf-grid-pill.sel,
+.hf-tiny-pill.sel,
+.hf-inl-ch.sel,
+.fx-card.sel,
+.fchip.sel,
+.hf-pop-icon-btn.active {
+  background: var(--hf-accent-bg) !important;
+  border-color: var(--hf-accent) !important;
+}
+.hf-dark-input,
+.hf-ch-search,
+.hf-inl-search input,
+.hf-stepper,
+.hf-seg-switch {
+  background: var(--bg) !important;
+  border: 1px solid var(--hf-border) !important;
+}
+.hf-dark-input:focus,
+.hf-ch-search:focus,
+.hf-inl-search input:focus {
+  background: var(--bg) !important;
+  border-color: var(--hf-accent) !important;
+}
+.hf-step-btn {
+  background: transparent !important;
+  border: 1px solid var(--hf-border) !important;
+}
+.hf-step-btn:active {
+  background: var(--surface-hover) !important;
+}
+.hf-inl-ch b {
+  background: transparent !important;
+  border: 1px solid var(--hf-border) !important;
+}
+.hf-inl-ch.sel b {
+  background: var(--hf-accent) !important;
+  border-color: transparent !important;
+}
+.hf-mini-tag:not(.active-filter):not(.clear-all),
+.mini-tag:not(.active-filter):not(.clear-all) {
+  background: var(--bg) !important;
+  border: 1px solid var(--pebble-border) !important;
+}
+.hf-sort-card:active,
+.hf-chip:active,
+.hf-ch-opt:active,
+.hf-grid-pill:active,
+.hf-inl-ch:active,
+.fx-card:active,
+.fchip:active,
+.hf-close-btn:active,
+.fx-close:active {
+  background: var(--surface-hover) !important;
+}
+
+/* 22E. Part 5 — Smart Contrast Toast (#di, #nc_toast) & Pure Neutral Tooltip (.ws-tip) */
+.ws-tip {
+  background: #1c1c1e !important;
+  color: #f5f5f7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42) !important;
+}
+html[data-theme="light"] .ws-tip {
+  background: #1c1c1e !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18) !important;
+}
+#di {
+  background: #1c1c1e !important;
+  color: #f5f5f7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme="light"] #di {
+  background: #1c1c1e !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+#ncPage #nc_toast {
+  background: #1c1c1e !important;
+  color: #f5f5f7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+#ncPage #nc_toast button {
+  color: #64b5ff !important;
+}
+
+/* 22F. Part 6 — Study Session (#studyPage) Inner Hairline Controls */
+#studyPage .sx-tg.sx-tg-micro,
+#studyPage .sx-tg.sx-diff-tg {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+}
+#studyPage .sx-tg.sx-tg-micro .sx-tb.active {
+  background: var(--hover) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+#studyPage .rw-pill:not(.active) {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--muted) !important;
+}
+#studyPage .rw-pill:not(.active):active {
+  background: var(--hover) !important;
+}
+#studyPage .ctrl-circle:not(.primary):not(.stop),
+#studyPage .sv-circle-btn {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+}
+#studyPage .ctrl-circle:not(.primary):not(.stop):active,
+#studyPage .sv-circle-btn:active {
+  background: var(--hover) !important;
+}
+#studyPage .rw-status-pill {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+}
+#studyPage .nt-capsule {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+}
+#studyPage .nt-capsule:active {
+  background: var(--pressed) !important;
+}
+#studyPage .nt-track {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+#studyPage .nt-icon-well,
+#studyPage .nt-launch {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* 22G. Part 7 — Tools Hub & Sheets Unified Hairline Polish */
+.tl-drop {
+  background: var(--bg) !important;
+  border: 1.5px dashed var(--pebble-border) !important;
+}
+.tl-drop:active {
+  background: var(--surface-hover) !important;
+  border-color: var(--primary) !important;
+}
+.tl-x,
+.tl-shc-url,
+.tl-seg,
+.tl-xt,
+.tl-opt,
+.tl-chip:not(.active) {
+  background: var(--bg) !important;
+  border: 1px solid var(--pebble-border) !important;
+}
+.tl-x:active,
+.tl-xt:active,
+.tl-opt:active {
+  background: var(--surface-hover) !important;
+}
+
+/* 22H. Tap-Title-to-Scroll-Top subtle affordance */
+#wsTitle {
+  cursor: pointer;
+}
 </style>
+
+<script id="ruV33Ergo">
+(function () {
+  var ttl = document.getElementById('wsTitle');
+  if (ttl && !ttl._v33ScrollTop) {
+    ttl._v33ScrollTop = true;
+    ttl.addEventListener('click', function () {
+      var target = null;
+      if (typeof wsTab !== 'undefined') {
+        if (wsTab === 2) {
+          target = document.querySelector('#sylStack .syl-page.is-cur .syl-scroll') || document.getElementById('wsPane2');
+        } else {
+          target = document.getElementById('wsPane' + wsTab);
+        }
+      }
+      if (target && target.scrollTop > 24) {
+        try { target.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { target.scrollTop = 0; }
+        try { if (typeof haptic === 'function') haptic('light'); } catch (e) {}
+      }
+    });
+  }
+  var sf = document.getElementById('wsSf');
+  if (sf && !sf._v33Focus) {
+    sf._v33Focus = true;
+    sf.addEventListener('click', function (e) {
+      if (e.target.closest('button')) return;
+      var inp = document.getElementById('dsIn');
+      if (inp) inp.focus();
+    });
+  }
+})();
+</script>
 </body>
 </html>
     
