@@ -3614,18 +3614,23 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <div class="sb-body" id="sbBody"></div>
   <div id="sbOpt" role="menu"></div>
   <div class="sb-foot" id="sbFoot">
-    <div class="sb-acc-row">
+    <div class="sb-wshelf" id="sbFbShelf" aria-hidden="true">
+      <div class="sb-wshelf-clip">
+        <div class="sb-wshelf-in">
+          <button type="button" class="sb-fb-btn pri" id="sbFbBk"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Backup</span></button>
+          <button type="button" class="sb-fb-btn" id="sbFbRs"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Restore</span></button>
+          <button type="button" class="sb-fb-btn dng" id="sbLogout"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg><span>Logout</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="sb-acc-row" id="sbAccRow">
       <div class="sb-av" id="sbAv"></div>
       <div class="sb-fi">
         <div class="sb-fn" id="sbFn">Firebase Cloud</div>
         <div class="sb-fs" id="sbFs"><i id="sbFd"></i><span id="sbFt">लॉगिन नहीं है</span></div>
       </div>
-      <button type="button" class="sb-gl" id="sbLogin" onclick="fbLogin()">Login</button>
-      <button type="button" class="sb-lo" id="sbLogout" style="display:none" aria-label="Logout"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg><span>Logout</span></button>
-    </div>
-    <div class="sb-fb-acts" id="sbFbActs" style="display:none">
-      <button type="button" class="sb-fb-btn pri" id="sbFbBk"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Backup</span></button>
-      <button type="button" class="sb-fb-btn" id="sbFbRs"><svg viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span>Restore</span></button>
+      <button type="button" class="sb-gl" id="sbLogin" onclick="event.stopPropagation();fbLogin()">Login</button>
+      <span class="sb-chev-up" id="sbFbChev" style="display:none" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></span>
     </div>
   </div>
 </aside>
@@ -3754,26 +3759,96 @@ function syncAutoBadges(){
  }
 }
 
+function fbRelTime(){
+ try{
+  var raw=localStorage.getItem('ru_fb_last');
+  if(!raw)return '';
+  var dt=new Date(raw);
+  if(isNaN(dt.getTime()))return '';
+  var diffMin=Math.floor((Date.now()-dt.getTime())/60000);
+  if(diffMin<1)return 'अभी';
+  if(diffMin<60)return diffMin+'m पहले';
+  var now=new Date();
+  if(dt.toDateString()===now.toDateString()){
+   return dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  }
+  var yest=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+  if(dt.toDateString()===yest.toDateString())return 'कल';
+  return dt.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ }catch(e){return '';}
+}
+
+function shelfClose(){
+ var ft=$('sbFoot'),sh=$('sbFbShelf'),row=$('sbAccRow');
+ if(ft)ft.classList.remove('is-open');
+ if(sh)sh.setAttribute('aria-hidden','true');
+ if(row)row.setAttribute('aria-expanded','false');
+}
+
+function shelfToggle(){
+ var ft=$('sbFoot'),sh=$('sbFbShelf'),row=$('sbAccRow');
+ if(!ft||!ft.classList.contains('is-in'))return;
+ optClose();
+ var next=!ft.classList.contains('is-open');
+ ft.classList.toggle('is-open',next);
+ if(sh)sh.setAttribute('aria-hidden',next?'false':'true');
+ if(row)row.setAttribute('aria-expanded',next?'true':'false');
+ try{haptic('light')}catch(x){}
+}
+
 function fbSync(){
  syncAutoBadges();
  var t=$('fbTitle'),st=$('fbStatus'),d=$('fbDot'),av=$('fbAvatar'),ac=$('fbActions'),lb=$('fbLoginBtn');
  if(!t||!$('sbFn'))return;
  var on=!!ac&&ac.style.display!=='none',canLogin=!!lb&&lb.style.display!=='none';
+ var rawName=(t&&t.textContent)?t.textContent.trim():'';
+ var dispName=rawName||'Account';
+ if(on&&dispName.indexOf('@')>0)dispName=dispName.split('@')[0];
  var rawSt=(st&&st.textContent)?st.textContent.trim():'';
- $('sbFn').textContent=on?(t.textContent||'Account'):'Firebase Cloud';
- $('sbFs').style.display='';
- $('sbFt').textContent=on?('Firebase · '+(rawSt||'सिंक चालू')):(canLogin?'लॉगिन नहीं है':(rawSt||'सिर्फ़ APK ऐप में उपलब्ध'));
  var dotCls='';
  if(on&&d){
   if(/(^|\s)ok(\s|$)/.test(d.className))dotCls='ok';
   else if(/(^|\s)warn(\s|$)/.test(d.className))dotCls='warn';
   else if(/(^|\s)err(\s|$)/.test(d.className))dotCls='err';
  }
+ var subTxt='';
+ if(on){
+  var tm=fbRelTime();
+  if(typeof fbBusy!=='undefined'&&fbBusy)subTxt='Firebase · सिंक हो रहा है…';
+  else if(dotCls==='err')subTxt='Firebase · त्रुटि'+(tm?' · '+tm:'');
+  else if(dotCls==='warn')subTxt='Firebase · बंद'+(tm?' · '+tm:'');
+  else subTxt='Firebase · Auto'+(tm?' · '+tm:'');
+ }else{
+  subTxt=canLogin?'लॉगिन नहीं है':(rawSt||'सिर्फ़ APK ऐप में उपलब्ध');
+ }
+ $('sbFn').textContent=on?dispName:'Firebase Cloud';
+ $('sbFs').style.display='';
+ $('sbFt').textContent=subTxt;
  $('sbFd').className=dotCls;
  $('sbLogin').style.display=(!on&&canLogin)?'':'none';
- var loBtn=$('sbLogout');if(loBtn)loBtn.style.display=on?'':'none';
- var acts=$('sbFbActs');if(acts)acts.style.display=on?'':'none';
- $('sbAv').innerHTML=(on&&av&&av.src&&av.style.display!=='none')?'<img alt="" referrerpolicy="no-referrer" src="'+av.src+'">':'<svg viewBox="0 0 24 24">'+IC.cl+'</svg>';
+ var chev=$('sbFbChev'),ft=$('sbFoot'),accRow=$('sbAccRow');
+ if(chev)chev.style.display=on?'':'none';
+ if(ft)ft.classList.toggle('is-in',on);
+ if(accRow){
+  accRow.classList.toggle('is-tap',on);
+  if(on){accRow.setAttribute('role','button');accRow.setAttribute('tabindex','0');accRow.setAttribute('aria-expanded',ft&&ft.classList.contains('is-open')?'true':'false');}
+  else{accRow.removeAttribute('role');accRow.removeAttribute('tabindex');accRow.removeAttribute('aria-expanded');shelfClose();}
+ }
+ var avEl=$('sbAv');
+ if(avEl){
+  if(on&&av&&av.src&&av.style.display!=='none'){
+   var curImg=avEl.querySelector('img');
+   if(!curImg||curImg.getAttribute('src')!==av.src){
+    avEl.innerHTML='<img alt="" referrerpolicy="no-referrer" src="'+av.src+'">';
+    var im=avEl.querySelector('img');
+    if(im)im.onerror=function(){avEl.innerHTML='<span class="sb-av-ini">'+((dispName[0]||'U').toUpperCase())+'</span>';};
+   }
+  }else if(on){
+   avEl.innerHTML='<span class="sb-av-ini">'+((dispName[0]||'U').toUpperCase())+'</span>';
+  }else{
+   avEl.innerHTML='<svg viewBox="0 0 24 24">'+IC.cl+'</svg>';
+  }
+ }
 }
 
 var optAnchor=null;
@@ -3797,7 +3872,7 @@ function posOpt(anchor){
 function showOpt(anchor,key,items,cur){
  var o=$('sbOpt');
  if(o.classList.contains('on')&&o.dataset.for===key){optClose();return}
- optClose();
+ optClose();shelfClose();
  o.innerHTML=items.map(function(it){
   var lead='';
   if(it[3]){lead='<i class="sb-dd" style="background:'+it[3]+'"></i>';}
@@ -3816,7 +3891,7 @@ function showOpt(anchor,key,items,cur){
 function showBackupOpt(anchor,mode){
  var o=$('sbOpt');
  if(o.classList.contains('on')&&o.dataset.for===mode){optClose();return}
- optClose();
+ optClose();shelfClose();
  optAnchor=anchor;
  anchor.classList.add('open');
  o.dataset.for=mode;
@@ -3857,14 +3932,14 @@ window.__sbSync=fbSync;
 var mo=new MutationObserver(fbSync),mi=setInterval(function(){var b=$('fbBox');if(b){mo.observe(b,{subtree:true,childList:true,attributes:true,characterData:true});clearInterval(mi);fbSync();}},400);
 window.sbOpen=function(){
  if(window.__sbIsOpen())return;
- build();fbSync();optClose();var sb=$('appSidebar');sb.setAttribute('aria-hidden','false');
+ shelfClose();build();fbSync();optClose();var sb=$('appSidebar');sb.setAttribute('aria-hidden','false');
  void sb.offsetWidth;
  requestAnimationFrame(function(){document.body.classList.add('sb-open');});
  try{haptic('light')}catch(e){}
 };
-window.sbClose=function(){optClose();var sb=$('appSidebar');sb.style.transition=sb.style.transform='';$('appSbScrim').style.opacity='';document.body.classList.remove('sb-open');sb.setAttribute('aria-hidden','true');};
+window.sbClose=function(){optClose();shelfClose();var sb=$('appSidebar');sb.style.transition=sb.style.transform='';$('appSbScrim').style.opacity='';document.body.classList.remove('sb-open');sb.setAttribute('aria-hidden','true');};
 window.__sbIsOpen=function(){return document.body.classList.contains('sb-open')};
-window.__sbClosePop=function(){var o=$('sbOpt');if(o&&o.classList.contains('on')){optClose();return true;}return false;};
+window.__sbClosePop=function(){var o=$('sbOpt'),ft=$('sbFoot'),hit=false;if(o&&o.classList.contains('on')){optClose();hit=true;}if(ft&&ft.classList.contains('is-open')){shelfClose();hit=true;}return hit;};
 
 var hrzBtn=$('sbHrz');
 if(hrzBtn){
@@ -3927,11 +4002,15 @@ $('sbOpt').addEventListener('click',function(e){
  try{haptic('light')}catch(x){}
 });
 
-var fbBkBtn=$('sbFbBk'),fbRsBtn=$('sbFbRs'),fbLoBtn=$('sbLogout');
-if(fbBkBtn)fbBkBtn.addEventListener('click',function(){optClose();try{haptic('light');fbBackup()}catch(x){}});
-if(fbRsBtn)fbRsBtn.addEventListener('click',function(){optClose();sbClose();setTimeout(function(){try{fbRestore()}catch(x){}},200);});
+var accRowEl=$('sbAccRow'),fbBkBtn=$('sbFbBk'),fbRsBtn=$('sbFbRs'),fbLoBtn=$('sbLogout');
+if(accRowEl){
+ accRowEl.addEventListener('click',function(e){if(e.target.closest('button'))return;shelfToggle();});
+ accRowEl.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();shelfToggle();}});
+}
+if(fbBkBtn)fbBkBtn.addEventListener('click',function(){optClose();shelfClose();try{haptic('light');fbBackup()}catch(x){}});
+if(fbRsBtn)fbRsBtn.addEventListener('click',function(){optClose();shelfClose();sbClose();setTimeout(function(){try{fbRestore()}catch(x){}},200);});
 if(fbLoBtn)fbLoBtn.addEventListener('click',function(){
- optClose();sbClose();
+ optClose();shelfClose();sbClose();
  setTimeout(function(){
   try{
    if(window.__tl&&window.__tl.modal){
@@ -3941,12 +4020,12 @@ if(fbLoBtn)fbLoBtn.addEventListener('click',function(){
  },200);
 });
 
-$('appSidebar').addEventListener('click',function(e){if(!e.target.closest('#sbOpt,[data-opt]'))optClose();},true);
+$('appSidebar').addEventListener('click',function(e){if(!e.target.closest('#sbOpt,[data-opt]'))optClose();if(!e.target.closest('#sbFoot'))shelfClose();},true);
 /* उँगली के साथ खिसकने वाला close-swipe: सिर्फ़ साफ़ बाईं ओर के इशारे पर */
 var dr=null,sb=$('appSidebar'),sc=$('appSbScrim'),EA='transform .24s cubic-bezier(.22,1,.36,1)';
 sb.addEventListener('touchstart',function(e){var t=e.touches[0];dr={x:t.clientX,y:t.clientY,t:Date.now(),m:0}},{passive:true});
 sb.addEventListener('touchmove',function(e){if(!dr)return;var t=e.touches[0],dx=t.clientX-dr.x,dy=t.clientY-dr.y;
- if(!dr.m){if(Math.abs(dy)>9||dx>9){dr=null;return}if(dx<-12&&Math.abs(dx)>Math.abs(dy)*2){dr.m=1;sb.style.transition='none';sc.style.transition='none';optClose()}else return}
+ if(!dr.m){if(Math.abs(dy)>9||dx>9){dr=null;return}if(dx<-12&&Math.abs(dx)>Math.abs(dy)*2){dr.m=1;sb.style.transition='none';sc.style.transition='none';optClose();shelfClose()}else return}
  var d=Math.min(0,dx);sb.style.transform='translate3d('+d+'px,0,0)';sc.style.opacity=String(Math.max(0,1+d/sb.offsetWidth));},{passive:true});
 function fin(e){if(!dr||!dr.m){dr=null;return}var t=(e.changedTouches||[{clientX:dr.x}])[0],dx=t.clientX-dr.x,v=dx/Math.max(1,Date.now()-dr.t),close=e.type!=='touchcancel'&&(dx<-sb.offsetWidth*.33||v<-.55);dr=null;
  sb.style.transition=EA;sc.style.transition='opacity .24s';
@@ -10338,7 +10417,7 @@ function cxState(dotId, txId, kind, text) {
   if (d) d.className = 'cx-dot ' + kind;
   if (t) t.textContent = text;
 }
-function fbState(kind, text) { cxState('fbDot', 'fbStatus', kind, text); if (window.tlRender) tlRender(); }
+function fbState(kind, text) { cxState('fbDot', 'fbStatus', kind, text); if (window.tlRender) tlRender(); if (window.__sbSync) window.__sbSync(); }
 
 function fbUI(user) {
   fbUser = user || null;
@@ -10423,6 +10502,7 @@ async function fbPull(a, meta) {
 async function fbDoBackup(silent, a, force) {
   if (fbBusy) return;
   fbBusy = true;
+  if (window.__sbSync) window.__sbSync();
   try {
     a = a || await fbAuth();
     const base = 'users/' + a.uid + '/backup/';
@@ -10462,6 +10542,7 @@ async function fbDoBackup(silent, a, force) {
     if (!silent) showIsland('बैकअप नहीं हुआ: ' + ((e && e.message) || e), 'error');
   } finally {
     fbBusy = false;
+    if (window.__sbSync) window.__sbSync();
   }
 }
 
@@ -24930,7 +25011,7 @@ html[data-theme="light"] .syl-d-sw button.on {
   color: var(--ic, var(--primary));
 }
 
-/* A1 Classic Footer Card: Account + Login/Logout on top, Firebase Backup & Restore below */
+/* 3B · Whisper Shelf Footer Card: Calm collapsed pill (Photo + Name + Firebase · Auto · Time); opens smoothly upward on tap */
 #appSidebar .sb-foot {
   display: flex !important;
   flex-direction: column !important;
@@ -24938,6 +25019,77 @@ html[data-theme="light"] .syl-d-sw button.on {
   gap: 0 !important;
   padding: 0 !important;
   overflow: hidden !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#appSidebar .sb-foot.is-open {
+  border-color: color-mix(in srgb, var(--primary) 34%, var(--border)) !important;
+}
+.sb-wshelf {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#appSidebar .sb-foot.is-open .sb-wshelf {
+  grid-template-rows: 1fr;
+}
+.sb-wshelf-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.sb-wshelf-in {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 8px 7px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--text) 2.5%, transparent);
+}
+.sb-fb-btn {
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--input-bg);
+  color: var(--text);
+  font: 700 11.5px var(--font);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s, background 0.14s, border-color 0.14s;
+}
+.sb-fb-btn:active {
+  transform: scale(0.95);
+  background: var(--surface-hover);
+}
+.sb-fb-btn.pri {
+  background: var(--primary-dim);
+  border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+  color: var(--primary);
+}
+.sb-fb-btn.pri:active {
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+.sb-fb-btn.dng {
+  background: color-mix(in srgb, var(--d-hard, #ff453a) 12%, transparent);
+  border-color: color-mix(in srgb, var(--d-hard, #ff453a) 24%, transparent);
+  color: var(--d-hard, #ff453a);
+}
+.sb-fb-btn.dng:active {
+  background: color-mix(in srgb, var(--d-hard, #ff453a) 22%, transparent);
+}
+.sb-fb-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
 }
 .sb-acc-row {
   display: flex;
@@ -24945,6 +25097,31 @@ html[data-theme="light"] .syl-d-sw button.on {
   gap: 10px;
   padding: 10px 11px;
   min-width: 0;
+  transition: background-color 0.14s ease;
+}
+.sb-acc-row.is-tap {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.sb-acc-row.is-tap:active {
+  background: var(--surface-hover);
+}
+#appSidebar .sb-av {
+  border: 1.5px solid var(--border);
+  font: 800 14px var(--font);
+}
+.sb-av-ini {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--primary-dim);
+  color: var(--primary);
+  font-weight: 800;
+  font-size: 14px;
+}
+#appSidebar .sb-fs i.ok {
+  background: var(--d-easy, #30d158);
 }
 #appSidebar .sb-fs i.warn {
   background: var(--warning, #ff9f0a);
@@ -24952,81 +25129,32 @@ html[data-theme="light"] .syl-d-sw button.on {
 #appSidebar .sb-fs i.err {
   background: var(--d-hard, #ff453a);
 }
-.sb-lo {
-  flex: none;
-  height: 34px;
-  padding: 0 11px;
-  border: 1px solid color-mix(in srgb, var(--d-hard, #ff453a) 26%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--d-hard, #ff453a) 13%, transparent);
-  color: var(--d-hard, #ff453a);
-  font: 700 12px var(--font);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.1s, background 0.14s;
-}
-.sb-lo:active {
-  transform: scale(0.95);
-  background: color-mix(in srgb, var(--d-hard, #ff453a) 22%, transparent);
-}
-.sb-lo svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-}
-.sb-fb-acts {
+.sb-chev-up {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 9px 11px 11px;
-  border-top: 1px solid var(--border-subtle);
+  place-items: center;
+  color: var(--muted);
+  flex: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s, color 0.15s;
 }
-.sb-fb-btn {
-  height: 38px;
-  padding: 0 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--input-bg);
-  color: var(--text);
-  font: 700 13px var(--font);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 0.1s, background 0.14s, border-color 0.14s;
-}
-.sb-fb-btn:active {
-  transform: scale(0.96);
-  background: var(--surface-hover);
-}
-.sb-fb-btn.pri {
-  background: var(--primary-dim);
-  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
-  color: var(--primary);
-}
-.sb-fb-btn.pri:active {
-  background: color-mix(in srgb, var(--primary) 24%, transparent);
-}
-.sb-fb-btn svg {
-  width: 15px;
-  height: 15px;
+.sb-chev-up svg {
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  flex: none;
+}
+#appSidebar .sb-foot.is-open .sb-chev-up {
+  transform: rotate(180deg);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-wshelf, .sb-chev-up { transition: none !important; }
 }
 
 .syl-d-addrow svg {
