@@ -3082,7 +3082,7 @@ body:has(#ds.open) .ws-hl{opacity:1;pointer-events:auto}body:has(#ds.open) .ws-h
 .ws-sum-w.anim,.ws-sum-w.anim .ws-sum{transition:height .2s cubic-bezier(.2,0,0,1),opacity .2s}
 </style>
 <style id="v15perf">
-body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-visibility:hidden;contain-intrinsic-size:auto 600px}
+body.ws-t0:not(.ws-swiping) #wsPane1>.ws-bounce-wrap,body.ws-t2:not(.ws-swiping) #wsPane1>.ws-bounce-wrap{content-visibility:hidden;contain-intrinsic-size:auto 600px}
 .ws-pane.ws-in{background:var(--bg);will-change:transform;backface-visibility:hidden;contain:paint}
 .ws-ghost.back>.ws-pane{background:var(--bg)}
 </style>
@@ -3258,12 +3258,13 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <!-- STUDY FLOW VIEW -->
   <main id="view-study" class="view active">
     <div class="stats-row">
-      <div class="stat-capsule">
-        <div class="stat-icon-wrap"><svg class="ic"><use href="#i-timer"/></svg></div>
+      <div class="stat-capsule stat-cap-act" id="anRelearnCard" role="button" tabindex="0" onclick="anOpenRelearn()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();anOpenRelearn();}" aria-label="Relearn बाकी सेशन देखें">
+        <div class="stat-icon-wrap"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></div>
         <div class="stat-body">
-          <span class="stat-val" id="todayTime">0m</span>
-          <span class="stat-lbl">आज का समय</span>
+          <span class="stat-val" id="relearnCount">0</span>
+          <span class="stat-lbl">Relearn बाकी</span>
         </div>
+        <svg class="stat-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
       </div>
       <div class="stat-capsule">
         <div class="stat-icon-wrap"><svg class="ic"><use href="#i-check-circle"/></svg></div>
@@ -3555,7 +3556,7 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <div class="ws-top" id="wsTop">
     <div class="ws-hl">
       <button type="button" class="ws-bi" id="wsBack" data-hold-label="Menu" aria-label="Menu" onclick="wsBack()"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h8.5"/></svg></button>
-      <div class="ws-ht"><div class="ws-title is-brand" id="wsTitle">Revision</div><div class="ws-sub" id="wsSub"></div></div>
+      <div class="ws-ht"><div class="ws-title is-brand" id="wsTitle">Revision</div><button type="button" class="ws-live-chip" id="wsLiveChip" onclick="openStudyPage()" aria-label="चालू स्टडी सेशन खोलें" style="display:none"><i class="wlc-dot" aria-hidden="true"></i><span id="wsLiveChipT">00:00</span></button><div class="ws-sub" id="wsSub"></div></div>
     </div>
     <div class="ws-hr">
             <button type="button" class="ws-bi" id="wsSearchBtn" data-hold-label="Search" aria-label="Search" onclick="openDS()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.35-4.35"/></svg></button>
@@ -3581,6 +3582,7 @@ body.ws-t0 #wsPane1>.ws-bounce-wrap,body.ws-t2 #wsPane1>.ws-bounce-wrap{content-
   <div class="ws-tabs" id="wsTabs" role="tablist">
     <button type="button" class="ws-tab active" role="tab" onclick="wsSetTab(0)">Analytics</button>
     <button type="button" class="ws-tab" role="tab" onclick="wsSetTab(1)">History</button>
+    <button type="button" class="ws-tab" role="tab" onclick="wsSetTab(2)">Syllabus</button>
     <i class="ws-tab-line" id="wsTabLine"></i>
   </div>
   <div class="rb-row" id="wsRb"></div>
@@ -3649,7 +3651,8 @@ var IC={
  sy:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
  md:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
  nw:'<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/>',
- df:'<path d="M4 20h4v-6H4zM10 20h4V10h-4zM16 20h4V4h-4z"/>'
+ df:'<path d="M4 20h4v-6H4zM10 20h4V10h-4zM16 20h4V4h-4z"/>',
+ nh:'<path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 16h4"/>'
 };
 var IC2={
  js:'<path d="M8 4a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2"/><path d="M16 4a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2"/>',
@@ -3723,10 +3726,11 @@ function build(){
  var df=LG('ru_def_diff','Medium');if(!DIFF_META[df])df='Medium';
  var st=getAutoBakStatus();
 
+ var nhc=typeof nhTotalCount==='function'?nhTotalCount():0;
  $('sbBody').innerHTML=
   '<div class="sb-sec">Quick Controls</div>'
   +'<div class="sb-grp">'
-  +row('','md','Study Mode',modeLabel(md),'mode')
+  +row('noteshub','nh','Notes &amp; Formulas',nhc?String(nhc):'Hub')
   +row('','df','Difficulty',diffBadge(df),'diff')
   +row('','vw','View Mode',vwLabel(),'view')
   +'</div>'
@@ -3963,7 +3967,7 @@ $('sbBody').addEventListener('click',function(e){
   else if(op==='export'||op==='import')showBackupOpt(b,op);
   return;
  }
- if(a){sbClose();setTimeout(function(){if(a==='syllabus'){openSyllabusPage();}else{window.__tl&&window.__tl.act(a,b)}},200);}
+ if(a){sbClose();setTimeout(function(){if(a==='syllabus'){openSyllabusPage();}else if(a==='noteshub'){if(typeof nhOpen==='function')nhOpen();}else{window.__tl&&window.__tl.act(a,b)}},200);}
 });
 
 $('sbOpt').addEventListener('click',function(e){
@@ -4047,11 +4051,41 @@ sb.addEventListener('touchend',fin,{passive:true});sb.addEventListener('touchcan
       <svg class="v-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
     <div class="sp-ttl">Study Session</div>
-    <button type="button" class="sp-vid-chip" id="vidDurChip" onclick="toggleVidDurPop(event)" aria-label="वीडियो की लंबाई सेट करें" style="display:none;">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 5 19 12 7 19" fill="currentColor" stroke="none"/></svg>
-      <span id="vidDurTxt">वीडियो समय</span>
-    </button>
+    <div class="sp-bar-chips">
+      <button type="button" class="sp-tgt-chip" id="spTgtChip" onclick="toggleTgtPop(event)" aria-label="फोकस लक्ष्य सेट करें">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
+        <span id="spTgtTxt">लक्ष्य</span>
+      </button>
+      <button type="button" class="sp-vid-chip" id="vidDurChip" onclick="toggleVidDurPop(event)" aria-label="वीडियो की लंबाई सेट करें" style="display:none;">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 5 19 12 7 19" fill="currentColor" stroke="none"/></svg>
+        <span id="vidDurTxt">वीडियो</span>
+      </button>
+    </div>
   </header>
+
+  <!-- Target Alert Popover (#spTgtPop) -->
+  <div class="vid-pop-scrim" id="spTgtScrim" onclick="closeTgtPop()" style="display:none;"></div>
+  <div class="vid-pop sp-tgt-pop" id="spTgtPop" role="dialog" aria-label="फोकस लक्ष्य समय" style="display:none;">
+    <div class="vp-head">
+      <span>फोकस लक्ष्य (शांत घंटी)</span>
+      <button type="button" class="vp-x" onclick="closeTgtPop()" aria-label="बंद करें"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="vp-presets" id="spTgtPresets">
+      <button type="button" class="vp-p" data-tmin="15" onclick="pickTargetMin(15)">15m</button>
+      <button type="button" class="vp-p" data-tmin="25" onclick="pickTargetMin(25)">25m</button>
+      <button type="button" class="vp-p" data-tmin="45" onclick="pickTargetMin(45)">45m</button>
+      <button type="button" class="vp-p" data-tmin="60" onclick="pickTargetMin(60)">1h</button>
+      <button type="button" class="vp-p" data-tmin="90" onclick="pickTargetMin(90)">1.5h</button>
+    </div>
+    <div class="vp-custom">
+      <label class="vp-fld"><span>कस्टम मिनट</span><input type="number" id="tgtCustomM" min="1" max="480" inputmode="numeric" placeholder="जैसे 35"></label>
+    </div>
+    <p class="stp-hint">लक्ष्य पूरा होते ही हल्की घंटी बजेगी — टाइमर रुकेगा नहीं।</p>
+    <div class="vp-foot">
+      <button type="button" class="vp-clr" id="tgtClearBtn" onclick="clearTargetMin()">बंद करें</button>
+      <button type="button" class="vp-ok" onclick="applyCustomTargetMin()">सेट करें</button>
+    </div>
+  </div>
 
   <!-- Video Duration Popover (First Study only) -->
   <div class="vid-pop-scrim" id="vidDurScrim" onclick="closeVidDurPop()" style="display:none;"></div>
@@ -4234,7 +4268,9 @@ sb.addEventListener('touchend',fin,{passive:true});sb.addEventListener('touchcan
           <div class="sw1c-readout" id="sw1cReadout" aria-live="off">
             <span class="sw1c-hr-wrap" id="sw1cHrWrap" style="display:none;"><span class="sw1c-dig" id="sw1cH">00</span><span class="sw1c-u">घं</span><span class="sw1c-sep">:</span></span><span class="sw1c-dig" id="sw1cM">00</span><span class="sw1c-u">मि</span><span class="sw1c-sep">:</span><span class="sw1c-dig" id="sw1cS">00</span><span class="sw1c-u">से</span><span class="sw1c-cs" id="sw1cCs">.00</span>
           </div>
+          <div class="sw-tgt-over" id="swTgtOver" style="display:none;"></div>
         </div>
+        <div class="sw-tgt-bar" id="swTgtBar" style="display:none;" aria-hidden="true"><i id="swTgtFill"></i></div>
       </div>
 
       <!-- 2-Bucket Chess-Clock Strip (First Study + Stopwatch only) -->
@@ -4497,7 +4533,7 @@ const RADIUS = 816;
 
 let currentFlowMode = 'manual';
 let masterData = {};
-let state = { mode: 'revision', diff: 'Medium', run: false, elapsed: 0, remMs: 0, start: 0, vidMin: 0, stage: 1, vidStudySec: 0, bucket: 'video', vidMs: 0, otherMs: 0, otherLogs: [] };
+let state = { mode: 'revision', diff: 'Medium', run: false, elapsed: 0, remMs: 0, start: 0, vidMin: 0, stage: 1, vidStudySec: 0, bucket: 'video', vidMs: 0, otherMs: 0, otherLogs: [], targetMin: 0, targetFired: false };
 let tick = null;
 let islandTimer = null;
 
@@ -5151,13 +5187,102 @@ function updateDailyStats() {
   });
   if (g('todaySubjects')) g('todaySubjects').textContent = subSet.size;
   if (g('todayChapters')) g('todayChapters').textContent = chapSet.size;
-  const hours = Math.floor(totalMins / 60);
-  const mins = totalMins % 60;
-  const timeText = hours > 0 ? (hours + "h " + mins + "m") : (mins + "m");
-  if (g('todayTime')) g('todayTime').textContent = timeText;
+  const revSt = getRevDueState();
+  const relearnCnt = revSt.activeRelearnCount;
+  const rcEl = document.getElementById('relearnCount');
+  if (rcEl) rcEl.textContent = relearnCnt;
+  const rcCard = document.getElementById('anRelearnCard');
+  if (rcCard) rcCard.classList.toggle('is-zero', relearnCnt === 0);
   if (g('todaySessions')) g('todaySessions').textContent = count;
   updateWeeklyHabit();
   try { if (typeof anRender === 'function') anRender(); } catch (e) {}
+}
+
+function getRevDueState() {
+  const logs = getLogs();
+  const now = new Date();
+  const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const map = new Map();
+
+  for (let i = 0; i < logs.length; i++) {
+    const l = logs[i];
+    if (!l || !l.sub || !l.chap || !l.lec) continue;
+    const key = l.sub + '\u0001' + l.chap + '\u0001' + l.lec;
+    const d = parseLogDate(l.date);
+    const ts = d ? d.getTime() : 0;
+    let entry = map.get(key);
+    if (!entry) {
+      entry = { key, sub: l.sub, chap: l.chap, lec: l.lec, count: 0, latest: l, latestTs: ts, latestIdx: i };
+      map.set(key, entry);
+    }
+    entry.count++;
+    if (ts > entry.latestTs || (ts === entry.latestTs && i < entry.latestIdx)) {
+      entry.latest = l;
+      entry.latestTs = ts;
+      entry.latestIdx = i;
+    }
+  }
+
+  const PRAC_STEPS = [1, 3, 7, 14, 21];
+  const CLEAR_STEPS = [3, 7, 14, 21, 30];
+  const due = [];
+  const activeRelearnIds = new Set();
+  let activeRelearnCount = 0;
+  let nextUpcomingDays = Infinity;
+  let nextUpcomingCount = 0;
+
+  map.forEach(entry => {
+    const diff = entry.latest.diff || 'Medium';
+    if (diff === 'Hard') {
+      activeRelearnCount++;
+      if (entry.latest.id) activeRelearnIds.add(entry.latest.id);
+    }
+    if (!entry.latestTs) return;
+    const daysSince = Math.max(0, Math.round((todayMid - entry.latestTs) / 86400000));
+    const stepIdx = Math.min(Math.max(0, entry.count - 1), 4);
+    const interval = diff === 'Hard' ? 1 : (diff === 'Easy' ? CLEAR_STEPS[stepIdx] : PRAC_STEPS[stepIdx]);
+    const overdue = daysSince - interval;
+    if (overdue >= 0) {
+      due.push({
+        sub: entry.sub,
+        chap: entry.chap,
+        lec: entry.lec,
+        diff,
+        count: entry.count,
+        daysSince,
+        interval,
+        overdue,
+        lastDate: entry.latest.date,
+        recId: entry.latest.id
+      });
+    } else {
+      const remDays = -overdue;
+      if (remDays < nextUpcomingDays) {
+        nextUpcomingDays = remDays;
+        nextUpcomingCount = 1;
+      } else if (remDays === nextUpcomingDays) {
+        nextUpcomingCount++;
+      }
+    }
+  });
+
+  const dRank = { Hard: 0, Medium: 1, Easy: 2 };
+  due.sort((a, b) => {
+    const aH = a.diff === 'Hard' ? 0 : 1, bH = b.diff === 'Hard' ? 0 : 1;
+    if (aH !== bH) return aH - bH;
+    if (b.overdue !== a.overdue) return b.overdue - a.overdue;
+    if ((dRank[a.diff] ?? 1) !== (dRank[b.diff] ?? 1)) return (dRank[a.diff] ?? 1) - (dRank[b.diff] ?? 1);
+    return a.sub.localeCompare(b.sub) || a.chap.localeCompare(b.chap);
+  });
+
+  return {
+    totalLogs: logs.length,
+    due,
+    activeRelearnCount,
+    activeRelearnIds,
+    nextUpcomingDays: isFinite(nextUpcomingDays) ? nextUpcomingDays : 0,
+    nextUpcomingCount
+  };
 }
 
 const defaultData = {
@@ -5790,6 +5915,7 @@ function persistSession() {
     vidMin: state.vidMin || 0, stage: state.bucket === 'other' ? 2 : 1, vidStudySec: Math.floor((state.vidMs || 0) / 1000),
     bucket: state.bucket || 'video', vidMs: state.vidMs || 0, otherMs: state.otherMs || 0,
     otherLogs: Array.isArray(state.otherLogs) ? state.otherLogs : [],
+    targetMin: state.targetMin || 0, targetFired: !!state.targetFired,
     manual: g('manualTime') ? g('manualTime').value : '',
     notes: g('notes') ? g('notes').value : '',
     notesManual: g('notesManual') ? g('notesManual').value : '',
@@ -5826,6 +5952,8 @@ function restoreSession() {
     state.start = Number(s.start) || 0;
     state.run = !!s.run && state.start > 0;
     state.vidMin = Math.max(0, Math.min(600, Number(s.vidMin) || 0));
+    state.targetMin = Math.max(0, Math.min(480, Number(s.targetMin) || 0));
+    state.targetFired = !!s.targetFired;
     state.otherLogs = Array.isArray(s.otherLogs) ? s.otherLogs.filter(x => x && typeof x === 'object') : [];
     const baseMs = (state.elapsed * 1000) + (state.remMs || 0);
     if (state.mode === 'first_study') {
@@ -5874,6 +6002,7 @@ function restoreSession() {
       renderVidReviewBox();
     }
     syncVidUI();
+    if (typeof syncTargetUI === 'function') syncTargetUI();
     updateTimerLockState();
   } finally { restoring = false; }
   if (state.run) showIsland('Timer session restored');
@@ -5899,17 +6028,18 @@ function go(tab) {
 
 // --- STUDY SESSION पेज + Home का + (FAB) ---
 var spOpen = false, spPushed = false;
-function spFabPaint() {   // टाइमर चालू / पॉज़ हो तो + बटन की जगह लाइव समय दिखे
-  const f = document.getElementById('spFab'); if (!f) return;
+function spFabPaint() {   // v60: लाइव पिल की जगह Analytics टॉप कार्ड (#anLive) + स्मार्ट हेडर चिप (#wsLiveChip)
+  const f = document.getElementById('spFab');
   const act = !!(state.run || state.elapsed > 0);
-  f.classList.toggle('live', act); f.classList.toggle('run', !!state.run);
+  if (f) {
+    f.classList.remove('live', 'run');
+    f.setAttribute('aria-label', 'Study Session शुरू करें');
+  }
   document.body.classList.toggle('sp-live', act);
-  f.setAttribute('aria-label', act ? 'चालू टाइमर पर वापस जाएँ' : 'Study Session शुरू करें');
-  if (act) { const t = document.getElementById('spFabT'), sec = totalT(); if (t) t.textContent = p2(Math.floor(sec / 60)) + ':' + p2(sec % 60); }
   const gb = document.getElementById('anNewSessBtn');
   if (gb) {
     const lbl = gb.querySelector('span');
-    if (lbl) lbl.textContent = state.run ? 'चालू सेशन' : (act ? 'रुका सेशन' : 'नया सेशन');
+    if (lbl) lbl.textContent = act ? 'सेशन खोलें' : 'नया सेशन';
     gb.classList.toggle('is-live', !!state.run);
   }
   const lcta = document.querySelector('#wsPane2 .spb-cta');
@@ -5919,6 +6049,10 @@ function spFabPaint() {   // टाइमर चालू / पॉज़ हो 
     if (sp) sp.textContent = sameL ? (state.run ? 'चालू सेशन खोलें' : 'रुका सेशन खोलें') : 'इस लेक्चर का नया सेशन';
     lcta.classList.toggle('is-live', !!(sameL && state.run));
   }
+  if (typeof anLiveRender === 'function') anLiveRender();
+  if (typeof anLiveTick === 'function') anLiveTick();
+  if (typeof anGoalLiveSync === 'function') anGoalLiveSync();
+  if (typeof wsLiveChipSync === 'function') wsLiveChipSync();
   if (window.__fabSync) window.__fabSync();
 }
 function openStudyPage() {
@@ -5926,11 +6060,13 @@ function openStudyPage() {
   spOpen = true; clearTimeout(window._spT);
   el.classList.add('show'); void el.offsetWidth;
   el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); document.body.classList.add('sp-open');
+  if (typeof wsLiveChipSync === 'function') wsLiveChipSync();
   syncLecModeBadge(false);
   try { haptic('light'); } catch (e) {}
 }
 function spFinish() {
   if (typeof closeVidDurPop === 'function') closeVidDurPop();
+  if (typeof closeTgtPop === 'function') closeTgtPop();
   if (typeof closeOtherLogSheet === 'function') closeOtherLogSheet();
   const rvs = document.getElementById('rvSheet');
   if (rvs && rvs.classList.contains('on')) rvs.classList.remove('on');
@@ -5944,8 +6080,10 @@ function spCloseNow() { if (spOpen) spFinish(); }
 (function () {   // + बटन सिर्फ़ Home टैब पर दिखे (Master Database / Study Session खुले हों तो नहीं)
   const fab = document.getElementById('spFab'), vs = document.getElementById('view-study'); if (!fab || !vs) return;
   const sync = function () {
+    const bc = document.body.classList;
     const live = !!(state.run || state.elapsed > 0);
-    const bc = document.body.classList, show = live && bc.contains('in-ws') && wsOpen && !['sp-open', 'ws-sel', 'ds-on', 'tl-open', 'sb-open', 'chp-on', 'syl-edit-on'].some(c => bc.contains(c));
+    const onHist = bc.contains('ws-t1');
+    const show = bc.contains('in-ws') && onHist && !live && wsOpen && !['sp-open', 'ws-sel', 'ds-on', 'tl-open', 'sb-open', 'chp-on', 'syl-edit-on'].some(c => bc.contains(c));
     fab.classList.toggle('hide', !show);
   };
   new MutationObserver(sync).observe(vs, { attributes: true, attributeFilter: ['class'] });
@@ -6404,6 +6542,7 @@ function deleteOtherLog() {
 
 function toggleVidDurPop(e) {
   if (e) e.stopPropagation();
+  if (typeof closeTgtPop === 'function') closeTgtPop();
   const pop = document.getElementById('vidDurPop');
   const scr = document.getElementById('vidDurScrim');
   if (!pop || !scr) return;
@@ -6452,6 +6591,113 @@ function applyCustomVidMin() {
   pickVidMin(tot);
 }
 
+function toggleTgtPop(e) {
+  if (e) e.stopPropagation();
+  if (typeof closeVidDurPop === 'function') closeVidDurPop();
+  const pop = document.getElementById('spTgtPop');
+  const scr = document.getElementById('spTgtScrim');
+  if (!pop || !scr) return;
+  const isOpen = pop.style.display !== 'none';
+  if (isOpen) { closeTgtPop(); return; }
+  const cur = state.targetMin || 0;
+  const mIn = document.getElementById('tgtCustomM');
+  if (mIn) mIn.value = cur > 0 ? String(cur) : '';
+  pop.querySelectorAll('.vp-p').forEach(b => b.classList.toggle('on', Number(b.dataset.tmin) === cur));
+  const clr = document.getElementById('tgtClearBtn');
+  if (clr) clr.style.display = cur > 0 ? '' : 'none';
+  scr.style.display = 'block';
+  pop.style.display = 'block';
+  haptic('light');
+}
+
+function closeTgtPop() {
+  const pop = document.getElementById('spTgtPop');
+  const scr = document.getElementById('spTgtScrim');
+  if (pop) pop.style.display = 'none';
+  if (scr) scr.style.display = 'none';
+}
+
+function pickTargetMin(mins) {
+  const next = Math.max(0, Math.min(480, Math.round(Number(mins) || 0)));
+  state.targetMin = next;
+  state.targetFired = next > 0 && totalT() >= next * 60;
+  closeTgtPop();
+  syncTargetUI();
+  persistSession();
+  haptic('light');
+  if (next > 0) showIsland('फोकस लक्ष्य ' + fmtVidMin(next) + ' सेट हुआ');
+}
+
+function clearTargetMin() {
+  state.targetMin = 0;
+  state.targetFired = false;
+  closeTgtPop();
+  syncTargetUI();
+  persistSession();
+  haptic('light');
+  showIsland('फोकस लक्ष्य बंद किया गया');
+}
+
+function applyCustomTargetMin() {
+  const m = Math.max(0, Math.min(480, parseInt(document.getElementById('tgtCustomM').value, 10) || 0));
+  if (m <= 0) { clearTargetMin(); return; }
+  pickTargetMin(m);
+}
+
+function syncTargetUI() {
+  const chip = document.getElementById('spTgtChip');
+  const txt = document.getElementById('spTgtTxt');
+  const bar = document.getElementById('swTgtBar');
+  const fill = document.getElementById('swTgtFill');
+  const over = document.getElementById('swTgtOver');
+  const tMin = Math.max(0, Number(state.targetMin) || 0);
+  const sec = totalT();
+
+  if (tMin <= 0) {
+    if (chip) { chip.classList.remove('has-val', 'is-done'); }
+    if (txt) txt.textContent = 'लक्ष्य';
+    if (bar) bar.style.display = 'none';
+    if (over) over.style.display = 'none';
+    return;
+  }
+
+  const tgtSec = tMin * 60;
+  const done = sec >= tgtSec;
+  if (done && !state.targetFired && state.run) {
+    state.targetFired = true;
+    playChime();
+    haptic('success');
+    showIsland('लक्ष्य ' + fmtVidMin(tMin) + ' पूरा! चाहें तो जारी रखें', 'success');
+    persistSession();
+  }
+
+  if (chip) {
+    chip.classList.add('has-val');
+    chip.classList.toggle('is-done', done);
+  }
+  if (txt) txt.textContent = done ? ('✓ ' + fmtVidMin(tMin)) : fmtVidMin(tMin);
+
+  const pct = Math.min(100, (sec / Math.max(1, tgtSec)) * 100);
+  if (bar && fill) {
+    bar.style.display = 'block';
+    bar.classList.toggle('is-done', done);
+    fill.style.width = pct.toFixed(1) + '%';
+  }
+  if (over) {
+    if (done) {
+      const ex = Math.max(0, sec - tgtSec);
+      const exStr = '+' + p2(Math.floor(ex / 60)) + ':' + p2(ex % 60);
+      over.textContent = '✓ लक्ष्य पूरा · ' + exStr + ' अतिरिक्त';
+      over.style.display = 'inline-flex';
+    } else {
+      const remS = Math.max(0, tgtSec - sec);
+      over.textContent = 'लक्ष्य में ' + Math.ceil(remS / 60) + 'm बाकी';
+      over.style.display = 'inline-flex';
+    }
+    over.classList.toggle('is-done', done);
+  }
+}
+
 function setMode(m) {
   if (state.run || state.elapsed > 0) {
     haptic('warning');
@@ -6490,6 +6736,7 @@ function paintT() {
   const s = totalT();
   g('clock').textContent = p2(Math.floor(s / 60)) + ':' + p2(s % 60);
   if (typeof syncVidStageUI === 'function') syncVidStageUI();
+  if (typeof syncTargetUI === 'function') syncTargetUI();
   spFabPaint();
 }
 
@@ -6540,6 +6787,7 @@ function resetTimer() {
   state.bucket = 'video';
   state.vidMs = 0;
   state.otherMs = 0;
+  state.targetFired = false;
   const sb = g('startBtn');
   if (sb) {
   }
@@ -6550,6 +6798,7 @@ function resetTimer() {
   if (saveCard) saveCard.style.display = 'none';
   if (typeof renderVidReviewBox === 'function') renderVidReviewBox();
   if (typeof syncVidUI === 'function') syncVidUI();
+  if (typeof syncTargetUI === 'function') syncTargetUI();
   // टाइमर रीसेट पर नोट्स सुरक्षित रहते हैं ताकि Manual/दोबारा शुरू करने पर न खोएँ
   updateTimerLockState();
   persistSession();
@@ -6624,6 +6873,9 @@ function saveSession() {
   state.vidMs = 0;
   state.otherMs = 0;
   state.otherLogs = [];
+  state.targetMin = 0;
+  state.targetFired = false;
+  if (typeof syncTargetUI === 'function') syncTargetUI();
   if (typeof renderVidReviewBox === 'function') renderVidReviewBox();
   const sb = g('startBtn');
   if (sb) {
@@ -6891,6 +7143,7 @@ function ncLinksIn(cards) {   // सारे कार्डों के ल�
 }
 function ntPaint(suf) {
   try { if (window.__ntTele) window.__ntTele(suf); } catch (e) {}
+  try { if (typeof anLiveRender === 'function') anLiveRender(); } catch (e) {}
 }
 function ntOpen(suf, tab, opt) { if (window.ncOpen) window.ncOpen(suf || '', tab === 2 ? 'links' : 'notes', opt); }
 function toggleNoteField(suffix = '') { ntOpen(suffix, 1); }
@@ -7015,7 +7268,8 @@ const HF = (function () {
       subjects: [],       // [] means "All"
       chapters: [],
       status: "",         // "" | "Revision" | "New"
-      priority: ""        // "" | "Hard" | "Medium" | "Easy"
+      priority: "",       // "" | "Hard" | "Medium" | "Easy"
+      activeRelearn: false
     };
   }
   function cloneState(s) { return Object.assign({}, s, { subjects: [...s.subjects], chapters: [...s.chapters] }); }
@@ -7071,7 +7325,9 @@ const HF = (function () {
   function run(state) {
     const todayStr = daysAgoDate(0);
     const timeOn = isTimeActive(state);
+    const actRelIds = state.activeRelearn ? getRevDueState().activeRelearnIds : null;
     const out = getLogs().filter(l => {
+      if (actRelIds && !actRelIds.has(l.id)) return false;
       if (state.subjects.length > 0 && !state.subjects.includes(l.sub)) return false;
       if (state.chapters.length > 0 && !state.chapters.includes(l.chap)) return false;
       if (state.status && (l.mode === 'revision' ? 'Revision' : 'New') !== state.status) return false;
@@ -7613,7 +7869,8 @@ const HF = (function () {
       h += '<button type="button" class="hf-mini-tag active-filter" onclick="HF.rm(\'status\')"><span>' + (TLBL[s.status] || s.status) + '</span>' + SVG_CLOSE + '</button>';
     }
     if (s.priority) {
-      h += '<button type="button" class="hf-mini-tag active-filter" onclick="HF.rm(\'priority\')"><span>' + (DLBL[s.priority] || s.priority) + '</span>' + SVG_CLOSE + '</button>';
+      const pLbl = (s.activeRelearn && s.priority === 'Hard') ? 'सक्रिय Relearn' : (DLBL[s.priority] || s.priority);
+      h += '<button type="button" class="hf-mini-tag active-filter" onclick="HF.rm(\'priority\')"><span>' + pLbl + '</span>' + SVG_CLOSE + '</button>';
     }
     if (activeCount > 1) {
       h += '<button type="button" class="hf-mini-tag clear-all" onclick="HF.rm(\'all\')">' + SVG_RESET + '<span>Clear</span></button>';
@@ -7628,7 +7885,7 @@ const HF = (function () {
     else if (kind === 'subject') { applied.subjects = applied.subjects.filter(s => s !== val); pruneOrphanChapters(applied); }
     else if (kind === 'chapter') applied.chapters = applied.chapters.filter(c => c !== val);
     else if (kind === 'status') applied.status = "";
-    else if (kind === 'priority') applied.priority = "";
+    else if (kind === 'priority') { applied.priority = ""; applied.activeRelearn = false; }
     haptic('light');
     renderFS();
     renderHistory();
@@ -7767,7 +8024,7 @@ const HF = (function () {
     btn.onclick = () => { draft.status = draft.status === btn.dataset.val ? "" : btn.dataset.val; syncSheetUI(); };
   });
   document.querySelectorAll("#hfPriorityChips .hf-chip").forEach(btn => {
-    btn.onclick = () => { draft.priority = draft.priority === btn.dataset.val ? "" : btn.dataset.val; syncSheetUI(); };
+    btn.onclick = () => { draft.priority = draft.priority === btn.dataset.val ? "" : btn.dataset.val; draft.activeRelearn = false; syncSheetUI(); };
   });
   $("hfResetBtn").onclick = resetDraft;
   $("hfApplyBtn").onclick = applyDraft;
@@ -7800,6 +8057,15 @@ const HF = (function () {
     currentY = 0;
   });
 
+  function setPriority(val, activeOnly) {
+    refreshData();
+    applied = defaultState();
+    applied.priority = val || '';
+    applied.activeRelearn = !!(activeOnly && val === 'Hard');
+    renderFS();
+    renderHistory();
+  }
+
   return {
     open: openSheet,
     close: closeSheet,
@@ -7808,6 +8074,7 @@ const HF = (function () {
     reset: resetDraft,
     rm: rm,
     run: run,
+    setPriority: setPriority,
     applied: function () { return applied; },
     count: function () { return countActiveFiltersOnly(applied); },
     activeCount: function () { return (applied.sort !== "newest" ? 1 : 0) + countActiveFiltersOnly(applied); },
@@ -7957,7 +8224,7 @@ async function ncCopyRecord(recId, btn) {
 function histItem(l) {
   const isF = l.mode === 'first_study';
   const vHtml = typeof vidBreakdownHTML === 'function' ? vidBreakdownHTML(l, true) : '';
-  return { id: l.id, sub: l.sub, col: subCol(l.sub), title: (l.chap || '—') + (l.lec ? ' · ' + l.lec : ''), d1: chDate(chTs(l.date)), g: l.date, r1: (l.time || 0) + 'm',
+  return { id: l.id, sub: l.sub, chap: l.chap, lec: l.lec, col: subCol(l.sub), title: (l.chap || '—') + (l.lec ? ' · ' + l.lec : ''), d1: chDate(chTs(l.date)), g: l.date, r1: (l.time || 0) + 'm',
     isFirst: isF, vidHtml: vHtml,
     pill: diffHi(l.diff), pc: l.diff === 'Easy' ? 'lo' : l.diff === 'Hard' ? 'hi' : 'md', note: l.notes, nv: noteView(l), ncnt: histNoteCount(l),
     attr: 'data-id="' + esc(l.id) + '"', sel: selMode && selIds.has(l.id), open: !selMode && openId === l.id,
@@ -8092,8 +8359,13 @@ function wsBuild(items, tab, heads) {
     const cpBtn = hasN
       ? '<button type="button" class="wv-note-cp" aria-label="नोट कॉपी करें" title="कॉपी करें" onclick="event.stopPropagation();ncCopyRecord(\'' + esc(it.id) + '\',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>'
       : '';
-    const lbl = hasN ? 'Notes पेज में खोलें / एडिट करें' : 'इस रिकॉर्ड में नोट जोड़ें';
-    return '<div class="wv-note-act"><button type="button" class="wv-note-btn" data-rec-notes="' + esc(it.id) + '" onclick="event.stopPropagation();ncOpenRecord(\'' + esc(it.id) + '\')">' + ic + '<span>' + lbl + '</span></button><div class="wv-note-act-r">' + foldBtn + cpBtn + '</div></div>';
+    const revBtn = (it.sub && it.chap && it.lec)
+      ? '<button type="button" class="wv-rev-btn" data-rs="' + esc(it.sub) + '" data-rc="' + esc(it.chap) + '" data-rl="' + esc(it.lec) + '" onclick="event.stopPropagation();hxReviseBtn(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 5 19 12 7 19" fill="currentColor" stroke="none"/></svg><span>रिवाइज़ करें</span></button>'
+      : '';
+    const lbl = hasN ? 'Notes एडिट' : '+ नोट जोड़ें';
+    const edRecIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 1.8"/></svg>';
+    const edRecBtn = '<button type="button" class="wv-edit-btn" onclick="event.stopPropagation();openRecEdit(\'' + esc(it.id) + '\')" aria-label="रिकॉर्ड बदलें">' + edRecIc + '<span>बदलें</span></button>';
+    return '<div class="wv-note-act"><div class="wv-note-act-l">' + revBtn + edRecBtn + '<button type="button" class="wv-note-btn" data-rec-notes="' + esc(it.id) + '" onclick="event.stopPropagation();ncOpenRecord(\'' + esc(it.id) + '\')">' + ic + '<span>' + lbl + '</span></button></div><div class="wv-note-act-r">' + foldBtn + cpBtn + '</div></div>';
   };
   const fsTag = it => it.isFirst ? '<span class="wv-fstag">पहली बार</span>' : '';
   const noteBody = it => {
@@ -8126,7 +8398,7 @@ function chRec(r, lab) {
   const isF = r.mode === 'first_study';
   const vHtml = typeof vidBreakdownHTML === 'function' ? vidBreakdownHTML(r, true) : '';
   const cpBtn = (r.id && nv) ? '<button type="button" class="chr-cp-btn" aria-label="नोट कॉपी करें" title="कॉपी करें" onclick="event.stopPropagation();ncCopyRecord(\'' + esc(r.id) + '\',this)">' + SVG_CP_IC + '</button>' : '';
-  const recBtn = r.id ? '<span class="chr-acts">' + cpBtn + '<button type="button" class="chr-edit-btn" onclick="event.stopPropagation();ncOpenRecord(\'' + esc(r.id) + '\')">' + (nv ? 'Notes एडिट' : '+ नोट जोड़ें') + '</button></span>' : '';
+  const recBtn = r.id ? '<span class="chr-acts">' + cpBtn + '<button type="button" class="chr-edit-btn is-meta" onclick="event.stopPropagation();openRecEdit(\'' + esc(r.id) + '\')">बदलें</button><button type="button" class="chr-edit-btn" onclick="event.stopPropagation();ncOpenRecord(\'' + esc(r.id) + '\')">' + (nv ? 'Notes एडिट' : '+ नोट जोड़ें') + '</button></span>' : '';
   return '<div class="chr-item' + (isF ? ' is-first' : '') + '"><div class="chr-top"><span class="chr-date">' + esc(r.date) + '</span><span class="chr-lec">' + esc(lab || r.lec || '—') + '</span><span class="chr-mode' + (isF ? ' is-first' : '') + '">' + (isF ? 'पहली बार' : 'रिवीजन') + '</span><span class="chr-time">' + esc(r.time) + 'm</span></div><div class="chr-bot"><div class="chr-bot-row"><span style="color:' + (r.diff === 'Easy' ? 'var(--d-easy)' : r.diff === 'Hard' ? 'var(--d-hard)' : 'var(--d-med)') + '">' + esc(diffHi(r.diff)) + '</span>' + recBtn + '</div>' + vHtml + (nv ? '<div class="chr-nt"><div class="chr-nt-clip"><div class="chr-nt-in">' + nv + '</div><div class="chr-nt-fade"><button type="button" class="chr-more-btn" onclick="event.stopPropagation();chrToggleFull(this)"><span>पूरा पढ़ें</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div></div>' : '') + '</div></div>';
 }
 function chStat(v, l) { return '<div class="chd-stat"><b>' + v + '</b><span>' + l + '</span></div>'; }
@@ -8138,6 +8410,11 @@ function chDetailHTML(o) {
 }
 function startCurLecSession() { if (chSt.sub && chSt.chap && chSt.lec) startLecSession(chSt.sub, chSt.chap, chSt.lec); }
 function openCurLecNotes() { if (chSt.sub && chSt.chap && chSt.lec && window.ncOpenLecture) window.ncOpenLecture(chSt.sub, chSt.chap, chSt.lec); }
+function hxReviseBtn(btn) {
+  if (!btn) return;
+  const s = btn.dataset.rs, c = btn.dataset.rc, l = btn.dataset.rl;
+  if (s && c && l) startLecSession(s, c, l);
+}
 function startLecSession(sub, chap, lec) {
   const locked = !!(state.run || state.elapsed > 0);
   if (locked) {
@@ -8147,6 +8424,16 @@ function startLecSession(sub, chap, lec) {
     return;
   }
   applySelection(sub, chap, lec);
+  const ensureOpt = (el, val) => {
+    if (!el || !val) return;
+    if (!Array.from(el.options).some(o => o.value === val)) el.add(new Option(val, val));
+    el.disabled = false;
+    el.value = val;
+  };
+  if (sub && g('mSub').value !== sub) { ensureOpt(g('mSub'), sub); populateChapters('mSub', 'mChap', 'mLec'); }
+  if (chap && g('mChap').value !== chap) { ensureOpt(g('mChap'), chap); populateLectures('mSub', 'mChap', 'mLec'); }
+  if (lec && g('mLec').value !== lec) ensureOpt(g('mLec'), lec);
+  if (window.__studyBridge) window.__studyBridge.syncThread();
   updateSelectionSummary();
   persistSession();
   openStudyPage();
@@ -8197,7 +8484,8 @@ function chLecHTML(o, lec) {
   const revNumMap = {};
   let rNum = 0;
   chrono.forEach(x => { if (x.r.mode !== 'first_study') { rNum++; revNumMap[x.r.id] = rNum; } });
-  return '<div class="chd-stats">' + chStat(revRecs.length, 'रिवीजन') + chStat(chMin(tot), 'कुल समय') + chStat(avgVal, avgLbl) + chStat(chDate(last), 'आख़िरी') + '</div>' + ctaBtn + lecNotesBtn +
+  const srTrack = typeof lecSRTrackHTML === 'function' ? lecSRTrackHTML(all) : '';
+  return '<div class="chd-stats">' + chStat(revRecs.length, 'रिवीजन') + chStat(chMin(tot), 'कुल समय') + chStat(avgVal, avgLbl) + chStat(chDate(last), 'आख़िरी') + '</div>' + ctaBtn + lecNotesBtn + srTrack +
     '<div class="ch-sh"><span>कठिनाई</span><small>पहला: ' + chDate(first) + '</small></div><div class="dsp"><i style="width:' + w('Easy') + ';background:var(--d-easy)"></i><i style="width:' + w('Medium') + ';background:var(--d-med)"></i><i style="width:' + w('Hard') + ';background:var(--d-hard)"></i></div><div class="dl"><span>Clear <b>' + dc.Easy + '</b></span><span>Practice <b>' + dc.Medium + '</b></span><span>Relearn <b>' + dc.Hard + '</b></span></div>' +
     '<div class="ws-dv"></div><div class="ch-sh"><span>इस लेक्चर के रिकॉर्ड</span><small>' + all.length + '</small></div><div class="chr-list">' + all.map(r => chRec(r, r.mode === 'first_study' ? 'पहली बार' : ('Rev ' + (revNumMap[r.id] || 1)))).join('') + '</div>';
 }
@@ -8337,19 +8625,28 @@ function wsPillSync(prog, animate) {   // वीडियो जैसा स्
   ln.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
   ln.style.opacity = '1';
 }
-window.addEventListener('resize', () => { if (wsOpen && wsTab <= 1) wsPillSync(wsTab, false); });
-window.addEventListener('load', () => { if (wsOpen && wsTab <= 1) wsPillSync(wsTab, false); });
-try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (wsOpen && wsTab <= 1) wsPillSync(wsTab, false); }); } catch (_) {}
-function wsOvStart() {   // स्वाइप शुरू: पिल उँगली के साथ तुरंत चले
+window.addEventListener('resize', () => { if (wsOpen && !g('wsScreen').classList.contains('deep')) wsPillSync(wsTab, false); });
+window.addEventListener('load', () => { if (wsOpen && !g('wsScreen').classList.contains('deep')) wsPillSync(wsTab, false); });
+try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (wsOpen && !g('wsScreen').classList.contains('deep')) wsPillSync(wsTab, false); }); } catch (_) {}
+function wsOvStart() {   // स्वाइप शुरू: पिल उँगली के साथ तुरंत चले + बगल वाला पैनल तैयार रहे
+  document.body.classList.add('ws-swiping');
   const ln = g('wsTabLine'); if (ln) ln.style.transition = 'none';
+  try {
+    if (wsTab === 1 && !document.getElementById('sylStack')) sylRenderStack(0, null, false, '', true);
+    if (wsTab === 2) {
+      const p1 = g('wsPane1');
+      if (p1 && !p1.innerHTML) wsSetPane('wsPane1', wsHistHTML(getVisibleLogs()));
+    }
+  } catch (e) {}
 }
 function wsOvLine(prog) {
   wsPillSync(prog, false);
   document.querySelectorAll('#wsTabs .ws-tab').forEach((b, i) => b.classList.toggle('active', i === Math.round(prog)));
 }
-function wsOvEnd() {}
+function wsOvEnd() { document.body.classList.remove('ws-swiping'); }
 function wsOvFinish(i) {
-  wsPillSync(Math.min(1, i), true);
+  document.body.classList.remove('ws-swiping');
+  wsPillSync(Math.min(2, i), true);
   document.querySelectorAll('#wsTabs .ws-tab').forEach((b, k) => b.classList.toggle('active', k === i));
 }
 function wsStaticHdr() {}
@@ -9321,8 +9618,10 @@ function wsRenderCore() {
     const instantSyl = (wsK1 === undefined || wsTp !== 2);
     sylRenderStack(plvl, o, sylSearch, sq, instantSyl);
   }
+  const wsDeep = wsTab === 2 && (plvl > 0 || inSylEdit);
+  const isTopTab = !wsDeep;
   const SB0 = (k, s) => '<span onclick="chJump(' + k + ')">' + esc(s) + '</span>', SB = (k, s) => SVG_SEP + '<span onclick="chJump(' + k + ')">' + esc(s) + '</span>';
-  let title = wsTab <= 1 ? 'Revision' : WS_TABS[wsTab], subHTML = '';
+  let title = isTopTab ? 'Revision' : WS_TABS[wsTab], subHTML = '';
   if (wsTab === 0) { subHTML = anSub(); } else if (wsTab === 1) { const m = hist.reduce((a, l) => a + (Number(l.time) || 0), 0); subHTML = hist.length + (hist.length === 1 ? ' session' : ' sessions') + '<i class="wv-dot"></i>' + (Math.floor(m / 60) ? Math.floor(m / 60) + 'h ' : '') + (m % 60) + 'm'; }
   else if (lvl === 0) subHTML = (subs.length || subList().length) + ' विषय<i class="wv-dot"></i>' + chData().length + ' चैप्टर';
   else if (lvl === 1) { title = chSt.sub; subHTML = ''; }
@@ -9331,7 +9630,7 @@ function wsRenderCore() {
   if (inSylSel) title = sylSel.size + ' चुने';
 
   const ttlEl = g('wsTitle');
-  ttlEl.classList.toggle('is-brand', wsTab <= 1);
+  ttlEl.classList.toggle('is-brand', isTopTab);
   ttlEl.classList.toggle('is-syl-sel', inSylSel);
   if (ttlEl.textContent !== title) {
     ttlEl.textContent = title;
@@ -9341,7 +9640,7 @@ function wsRenderCore() {
   }
   { g('wsSub').innerHTML = ''; g('wsSub').parentNode.classList.remove('crumb'); }
   g('wsBack').style.display = ''; g('wsTop').classList.remove('no-back');
-  const isBackBtn = wsTab === 2 || lvl > 0;
+  const isBackBtn = wsDeep;
   const backWillExitEdit = !!(inSylEdit && !inSylSel && lvl <= sylEditRoot);
   g('wsBack').innerHTML = inSylSel ? '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>' : (isBackBtn ? SVG_BACK : SVG_BURGER);
   g('wsBack').setAttribute('aria-label', inSylSel ? 'चयन हटाएँ' : (backWillExitEdit ? 'एडिट बंद करें' : (isBackBtn ? 'Back' : 'Menu')));
@@ -9381,7 +9680,6 @@ function wsRenderCore() {
   g('wsClose').style.display = 'none';
   const n = wsTab === 1 ? fsActiveCount() : (lvl === 2 ? CR.count() : chActive());
   g('wsFilterBtn').classList.toggle('has', n > 0); g('wsBadge').textContent = n;
-  const wsDeep = wsTab === 2;
   document.body.classList.toggle('ws-deep', wsOpen && wsDeep);
   g('wsScreen').classList.toggle('deep', wsDeep);
   g('wsScreen').classList.remove('rbm');
@@ -9392,9 +9690,10 @@ function wsRenderCore() {
   g('wsSelCount').textContent = selIds.size + ' Selected';
   document.querySelectorAll('#wsTabs .ws-tab').forEach((b, i) => b.classList.toggle('active', i === wsTab));
   g('wsTrack').style.transform = 'translate3d(' + (-wsTab * 33.3333) + '%,0,0)';
-  if (wsTab <= 1) wsPillSync(wsTab, wsTp !== undefined && wsTp <= 1 && wsTp !== wsTab);
+  if (isTopTab) { wsPillSync(wsTab, wsTp !== undefined && wsTp !== wsTab); if (wsPl > 0) requestAnimationFrame(() => { if (wsOpen && !g('wsScreen').classList.contains('deep')) wsPillSync(wsTab, false); }); }
   wsHdrSync();
   sylRenderIsland(lvl);
+  if (typeof wsLiveChipSync === 'function') wsLiveChipSync();
   wsK1 = k1; wsPl = plvl; wsTp = wsTab;
 }
 var wsK1, wsPl, wsTp;
@@ -9542,7 +9841,7 @@ function exitWSDirect() {
   wsHdrOff = 0; wsApplyHdr(0, false);
   navAfterWS();
 }
-function wsBack() { if (wsTab === 2) { if (sylEdit && sylSel.size > 0) { sylClearSel(); return; } if (sylEdit && sylCurrentLvl() <= sylEditRoot) { sylToggleEdit(false); return; } if (chSt.sub) history.back(); else wsSetTab(0); } else if (window.sbOpen) window.sbOpen(); }   // wsDepth में root का entry भी गिना जाता है, इसलिए गहराई chSt.sub से देखते हैं
+function wsBack() { if (wsTab === 2) { if (sylEdit && sylSel.size > 0) { sylClearSel(); return; } if (sylEdit && sylCurrentLvl() <= sylEditRoot) { sylToggleEdit(false); return; } if (chSt.sub) { history.back(); return; } } if (window.sbOpen) window.sbOpen(); }   // wsDepth में root का entry भी गिना जाता है, इसलिए गहराई chSt.sub से देखते हैं
 function wsPop(silent) {
   if (window.__sbIsOpen && window.__sbIsOpen()) { window.sbClose(); return true; }
   if (g('ds').classList.contains('open')) { dsCloseDirect(); if (wsTab === 2) wsRender(); return true; }
@@ -9564,27 +9863,28 @@ function openSyllabusPage() {
 }
 function wsSetTab(i) {
   wsPopClose();
+  document.body.classList.remove('ws-swiping');
   const prev = wsTab;
   const changed = i !== prev;
-  const isSyl = changed && (i === 2 || prev === 2);
+  const jumpDeep = changed && i === 2 && !!chSt.sub;
   if (changed) dsCloseNow();   // पहले सर्च बंद, फिर टैब बदले
   if (changed) {
     if (selMode && i !== 1) exitSel();
     if (i !== 2 && sylEdit) { sylEdit = false; sylSel.clear(); }
     haptic('light');
   }
-  if (isSyl) {
+  if (jumpDeep) {
     const trk = g('wsTrack');
     if (trk) trk.style.transition = 'none';
   }
   wsTab = i; wsRender();
   if (i === 1 || i === 2) requestAnimationFrame(() => { try { hxHydrateNotes(g('wsPane' + i)); } catch (e) {} });
-  if (isSyl) {
-    const pn = g('wsPane' + i);
+  if (jumpDeep) {
+    const pn = g('wsPane2');
     if (pn) {
       pn.classList.remove('ws-syl-in', 'ws-syl-back');
       void pn.offsetWidth;
-      pn.classList.add(i === 2 ? 'ws-syl-in' : 'ws-syl-back');
+      pn.classList.add('ws-syl-in');
     }
     requestAnimationFrame(() => {
       const trk = g('wsTrack');
@@ -9693,7 +9993,7 @@ g('wsPopList').addEventListener('click', e => {
   };
   vp.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) { ign = true; if (sw) snapBack(); return; }   // दूसरी उंगली आते ही स्वाइप रद्द
-    if (selMode || wsSearchOn() || wsTab === 2 || e.target.closest('.tc, .fs-active')) { ign = true; return; }
+    if (selMode || wsSearchOn() || (wsTab === 2 && (chSt.sub || sylEdit)) || e.target.closest('.tc, .fs-active')) { ign = true; return; }
     stEl = e.target;
     hab = !!e.target.closest('.habit-card');   // 7-day habit card: अपना हफ़्ता-स्वाइप है; सिर्फ़ तब पेज स्वाइप जब बदलने को कुछ न बचा हो (नीचे देखें)
     ign = false; sw = false; dx = 0; t0 = Date.now(); sx = e.touches[0].clientX; sy = e.touches[0].clientY;
@@ -9715,7 +10015,7 @@ g('wsPopList').addEventListener('click', e => {
     }
     dx = mx;
     const w = vp.offsetWidth || 360;
-    const prog = Math.max(0, Math.min(1, wsTab - dx / w));   // किनारे पर कोई खिंचाव नहीं
+    const prog = Math.max(0, Math.min(2, wsTab - dx / w));   // किनारे पर कोई खिंचाव नहीं
     trk.style.transform = 'translate3d(' + (-prog * 33.3333) + '%,0,0)';
     wsOvLine(prog);
   }, { passive: true });
@@ -9726,7 +10026,7 @@ g('wsPopList').addEventListener('click', e => {
     trk.style.transition = '';
     const w = vp.offsetWidth || 360, vx = dx / Math.max(1, Date.now() - t0);
     let next = wsTab;
-    if (wsTab < 1 && (dx < -w * 0.24 || (vx < -0.35 && dx < -30))) next = wsTab + 1;
+    if (wsTab < 2 && (dx < -w * 0.24 || (vx < -0.35 && dx < -30))) next = wsTab + 1;
     else if (wsTab > 0 && (dx > w * 0.24 || (vx > 0.35 && dx > 30))) next = wsTab - 1;
     sw = false; dx = 0;
     if (next === wsTab) { snapBack(); return; }
@@ -10362,6 +10662,8 @@ function wsExitAll() {
       if (rx) rx.click(); else rvEl.classList.remove('on');
       return;
     }
+    const reEl = document.getElementById('recEditSheet');
+    if (reEl && reEl.classList.contains('on') && typeof closeRecEdit === 'function') { closeRecEdit(); return; }
     const ncPg = document.getElementById('ncPage');
     if (ncPg && ncPg.classList.contains('open')) {
       if (window.ncStepBack && window.ncStepBack()) return;
@@ -10369,6 +10671,7 @@ function wsExitAll() {
       if (cb) cb.click();
       return;
     }
+    if (typeof nhIsOpen === 'function' && nhIsOpen()) { nhClose(); return; }
     if (window.__tlHasOverlay && window.__tlHasOverlay()) { window.__tlBack(); return; }
     if (typeof spOpen !== 'undefined' && spOpen) { closeStudyPage(); return; }
     if (window.__sbIsOpen && window.__sbIsOpen()) {
@@ -11421,7 +11724,7 @@ function syncToGoogleSheets() {
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function parse(t) { var m = t.match(/^(?:(\d+)h )?(\d+)m$/); if (m) return { v: (+m[1] || 0) * 60 + (+m[2]), time: true }; if (/^\d+$/.test(t)) return { v: +t, time: false }; return null; }
   function fmt(v, time) { if (!time) return String(v); var h = Math.floor(v / 60), m = v % 60; return h > 0 ? h + 'h ' + m + 'm' : m + 'm'; }
-  ['todayTime', 'todaySessions', 'todaySubjects', 'todayChapters'].forEach(function (id) {
+  ['relearnCount', 'todaySessions', 'todaySubjects', 'todayChapters'].forEach(function (id) {
     var el = document.getElementById(id); if (!el || still) return;
     var busy = false, last = el.textContent;
     new MutationObserver(function () {
@@ -13927,6 +14230,7 @@ function ncOut() {   // एडिटर -> session NT (साझा) या Hist
       try { updateDailyStats(); } catch (e) {}
       try { if (typeof wsRender === 'function' && wsOpen) wsRender(); } catch (e) {}
       try { if (window.__ntTele) window.__ntTele(); } catch (e) {}
+      try { if (typeof nhIsOpen === 'function' && nhIsOpen() && typeof nhRender === 'function') nhRender(); } catch (e) {}
     }
     return;
   }
@@ -15796,10 +16100,162 @@ function anToday(){const t=new Date().toLocaleDateString('en-GB');let l=[];try{l
 function anGoal(){try{return window.__goalInfo?window.__goalInfo():{gm:0,today:0}}catch(e){return {gm:0,today:0}}}
 function anSub(){const t=anToday();return 'Today '+anFmt(t.m)+'<i class="wv-dot"></i>'+t.n+(t.n===1?' session':' sessions');}
 function anPillHTML(){const g=anGoal(),p=g.gm?Math.min(100,g.today/g.gm*100):0,c=2*Math.PI*9;return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.2" stroke-dasharray="'+(c*p/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 12 12)"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>';}
+var anDueAll=false,_anLiveKey='';
+function anLiveFmtSec(s){
+ s=Math.max(0,Math.floor(Number(s)||0));
+ var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;
+ return h?(h+':'+p2(m)+':'+p2(r)):(p2(m)+':'+p2(r));
+}
+function anLiveTick(){
+ if(typeof state==='undefined')return;
+ var act=!!(state.run||state.elapsed>0);
+ if(!act)return;
+ var tm=anLiveFmtSec(totalT());
+ var cl=document.getElementById('anLiveClock');if(cl&&cl.textContent!==tm)cl.textContent=tm;
+ var ct=document.getElementById('wsLiveChipT');if(ct&&ct.textContent!==tm)ct.textContent=tm;
+ if(state.mode==='first_study'){
+  var vt=document.getElementById('anLiveVidTm'),ot=document.getElementById('anLiveOthTm');
+  if(vt&&typeof vidLiveMs==='function'&&typeof fmtMiniClock==='function'){
+   var vStr=fmtMiniClock(vidLiveMs())||'00:00';if(vt.textContent!==vStr)vt.textContent=vStr;
+  }
+  if(ot&&typeof otherLiveMs==='function'&&typeof fmtMiniClock==='function'){
+   var oStr=fmtMiniClock(otherLiveMs())||'00:00';if(ot.textContent!==oStr)ot.textContent=oStr;
+  }
+ }
+ if(typeof anGoalLiveSync==='function')anGoalLiveSync();
+}
+function wsLiveChipSync(){
+ var chip=document.getElementById('wsLiveChip');if(!chip)return;
+ var act=!!(typeof state!=='undefined'&&(state.run||state.elapsed>0));
+ var inSel=(typeof selMode!=='undefined'&&selMode&&wsTab===1)||(typeof sylEdit!=='undefined'&&sylEdit&&typeof sylSel!=='undefined'&&sylSel.size>0);
+ if(!act||!wsOpen||spOpen||inSel){
+  chip.style.display='none';
+  chip.classList.remove('on','is-run','is-paused');
+  return;
+ }
+ var show=false;
+ if(wsTab!==0){
+  show=true;
+ }else{
+  var pane=document.getElementById('wsPane0'),box=document.getElementById('anLive');
+  var th=box&&box.offsetHeight?Math.max(46,box.offsetHeight-28):92;
+  show=!!(pane&&pane.scrollTop>th);
+ }
+ if(!show){
+  chip.style.display='none';
+  chip.classList.remove('on','is-run','is-paused');
+  return;
+ }
+ chip.style.display='inline-flex';
+ chip.classList.add('on');
+ chip.classList.toggle('is-run',!!state.run);
+ chip.classList.toggle('is-paused',!state.run);
+ chip.setAttribute('aria-label',state.run?'चालू स्टडी सेशन खोलें':'रुका स्टडी सेशन खोलें');
+ var ct=document.getElementById('wsLiveChipT');
+ if(ct)ct.textContent=anLiveFmtSec(totalT());
+}
+function anLiveRender(force){
+ var box=document.getElementById('anLive');if(!box)return;
+ var act=!!(typeof state!=='undefined'&&(state.run||state.elapsed>0));
+ if(!act){
+  if(_anLiveKey!==''){_anLiveKey='';box.innerHTML='';}
+  wsLiveChipSync();
+  return;
+ }
+ var sub=(g('mSub')&&g('mSub').value)||'Study Session';
+ var chap=(g('mChap')&&g('mChap').value)||'';
+ var lec=(g('mLec')&&g('mLec').value)||'';
+ var col=typeof subCol==='function'?subCol(sub):'var(--primary)';
+ var isFirst=state.mode==='first_study';
+ var isOth=isFirst&&state.bucket==='other';
+ var modeTxt='Rev 1';
+ if(isFirst){modeTxt='पहली बार';}
+ else if(sub&&chap&&lec&&typeof lecHistoryStats==='function'){modeTxt='Rev '+(lecHistoryStats(sub,chap,lec).revs+1);}
+ var curCards=(typeof NT!=='undefined'&&NT['']&&Array.isArray(NT[''].cards))?NT[''].cards:[];
+ var curNCnt=curCards.length+(typeof ncLinkCount==='function'?ncLinkCount(curCards):0);
+ var pastNCnt=(sub&&chap&&lec&&typeof lecPastNotesCount==='function')?lecPastNotesCount(sub,chap,lec):0;
+ var nBadge=curNCnt>0?curNCnt:pastNCnt;
+ var key=[state.run?1:0,state.mode,state.bucket,sub,chap,lec,nBadge].join('|');
+ if(!force&&key===_anLiveKey){anLiveTick();wsLiveChipSync();return;}
+ _anLiveKey=key;
+
+ var statusTxt=state.run?(isOth?'अन्य पढ़ाई':'फोकस चालू'):(isOth?'अन्य · पॉज़':'पॉज़ है');
+ var ttlText=chap?(chap+(lec?' · '+lec:'')):(lec||sub);
+ var icPause='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.9" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor" stroke="none"/></svg>';
+ var icPlay='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8c0-.85.94-1.38 1.68-.93l8.4 5.2c.7.43.7 1.43 0 1.86l-8.4 5.2C8.94 17.58 8 17.05 8 16.2V5.8z" fill="currentColor" stroke="none"/></svg>';
+ var icStop='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor" stroke="none"/></svg>';
+ var icNote='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>';
+ var icOpen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+
+ var bucketHTML='';
+ if(isFirst){
+  var vStr=(typeof vidLiveMs==='function'&&typeof fmtMiniClock==='function')?(fmtMiniClock(vidLiveMs())||'00:00'):'00:00';
+  var oStr=(typeof otherLiveMs==='function'&&typeof fmtMiniClock==='function')?(fmtMiniClock(otherLiveMs())||'00:00'):'00:00';
+  bucketHTML='<div class="alc-buckets" role="tablist" aria-label="पढ़ाई का हिस्सा">'
+   +'<button type="button" class="alc-bk is-vid'+(!isOth?' on':'')+'" data-bk="video" onclick="anLiveSetBucket(this.dataset.bk)" role="tab" aria-selected="'+(!isOth?'true':'false')+'"><i aria-hidden="true"></i><span>वीडियो</span><em id="anLiveVidTm">'+vStr+'</em></button>'
+   +'<button type="button" class="alc-bk is-oth'+(isOth?' on':'')+'" data-bk="other" onclick="anLiveSetBucket(this.dataset.bk)" role="tab" aria-selected="'+(isOth?'true':'false')+'"><i aria-hidden="true"></i><span>अन्य</span><em id="anLiveOthTm">'+oStr+'</em></button>'
+  +'</div>';
+ }
+
+ box.innerHTML='<div class="card an-live-card '+(state.run?'is-run':'is-paused')+'" style="--sc:'+col+'">'
+  +'<button type="button" class="alc-tap" onclick="openStudyPage()" aria-label="स्टडी सेशन खोलें">'
+   +'<div class="alc-top">'
+    +'<div class="alc-badges">'
+     +'<span class="alc-st"><i class="alc-dot" aria-hidden="true"></i><span>'+statusTxt+'</span></span>'
+     +'<span class="alc-mode'+(isFirst?' is-first':'')+'">'+modeTxt+'</span>'
+    +'</div>'
+    +'<span class="alc-clock" id="anLiveClock">'+anLiveFmtSec(totalT())+'</span>'
+   +'</div>'
+   +'<div class="alc-info">'
+    +'<div class="alc-ttl">'+esc(ttlText)+'</div>'
+    +'<div class="alc-subrow">'
+     +'<span class="alc-sub"><i aria-hidden="true"></i><span>'+esc(sub)+'</span></span>'
+     +'<span class="alc-open">खोलें'+icOpen+'</span>'
+    +'</div>'
+   +'</div>'
+  +'</button>'
+  +bucketHTML
+  +'<div class="alc-acts">'
+   +'<button type="button" class="alc-btn pri" onclick="anLiveToggle()">'+(state.run?icPause:icPlay)+'<span>'+(state.run?'पॉज़ करें':'जारी रखें')+'</span></button>'
+   +'<button type="button" class="alc-btn end" onclick="anLiveEnd()">'+icStop+'<span>समाप्त</span></button>'
+   +'<button type="button" class="alc-btn nt" onclick="anLiveNotes()" aria-label="नोट्स खोलें">'+icNote+'<span>नोट्स</span>'+(nBadge?'<b>'+nBadge+'</b>':'')+'</button>'
+  +'</div>'
+ +'</div>';
+ wsLiveChipSync();
+}
+function anLiveToggle(){
+ toggleTimer();
+ if(window.__studyBridge&&window.__studyBridge.syncTimer)window.__studyBridge.syncTimer();
+ anLiveRender(true);
+ anLiveTick();
+ wsLiveChipSync();
+}
+function anLiveSetBucket(b){
+ setStudyBucket(b);
+ anLiveRender(true);
+ anLiveTick();
+}
+function anLiveEnd(){
+ if(totalT()<10){
+  openStudyPage();
+  setTimeout(function(){stopTimer();},120);
+  return;
+ }
+ stopTimer();
+ if(window.__studyBridge&&window.__studyBridge.syncTimer)window.__studyBridge.syncTimer();
+ anLiveRender(true);
+ openStudyPage();
+}
+function anLiveNotes(){
+ haptic('light');
+ ntOpen('',1);
+}
 function anInit(){const p=document.getElementById('wsPane0');if(!p||p.dataset.init)return;p.dataset.init=1;
- const goal=document.createElement('div');goal.id='anGoal';const sub=document.createElement('div');sub.id='anSubj';
- p.appendChild(goal);const sr=document.querySelector('.stats-row'),hc=document.getElementById('weeklyHabitCard');
- if(sr)p.appendChild(sr);if(hc)p.appendChild(hc);p.appendChild(sub);}
+ const live=document.createElement('div');live.id='anLive';
+ const goal=document.createElement('div');goal.id='anGoal';const due=document.createElement('div');due.id='anDue';const sub=document.createElement('div');sub.id='anSubj';
+ p.appendChild(live);p.appendChild(goal);p.appendChild(due);const sr=document.querySelector('.stats-row'),hc=document.getElementById('weeklyHabitCard');
+ if(sr)p.appendChild(sr);if(hc)p.appendChild(hc);p.appendChild(sub);
+ p.addEventListener('scroll',function(){wsLiveChipSync();},{passive:true});}
 function anRender(){const goal=document.getElementById('anGoal'),sub=document.getElementById('anSubj');if(!goal||!sub)return;
  const g=anGoal(),hasG=g.gm>0,pct=hasG?Math.min(100,Math.round(g.today/g.gm*100)):0;
  const rem=hasG?Math.max(0,g.gm-g.today):0,done=hasG&&rem===0,st=anStreak();
@@ -15807,15 +16263,19 @@ function anRender(){const goal=document.getElementById('anGoal'),sub=document.ge
  const icFlame='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c.5 3.1-1.9 5.1-2.2 7.4-.2 1.3.5 2.5 1.7 2.8 1.5.4 2.8-.7 2.9-2.2 2.4 1.6 3.8 4 3.6 6.7-.2 3.2-2.8 5.5-6 5.5s-5.8-2.3-6-5.5c-.2-3.4 2.1-6.5 4.4-9.5.8-1 1.4-2.8 1.6-5.2z"/></svg>';
  const icPlus='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
  const icBook='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>';
+ anLiveRender();
  const liveNow=typeof state!=='undefined'&&(state.run||state.elapsed>0);
- const sessLbl=(typeof state!=='undefined'&&state.run)?'चालू सेशन':(liveNow?'रुका सेशन':'नया सेशन');
- goal.innerHTML='<div class="dg-card'+(done?' is-done':'')+'">'
+ const sessLbl=liveNow?'सेशन खोलें':'नया सेशन';
+ var nhCnt=typeof nhTotalCount==='function'?nhTotalCount():0;
+ var icHub='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>';
+ goal.innerHTML='<div class="dg-card'+(done?' is-done':'')+'" id="anGoalCard">'
   +'<button type="button" class="dg-ring-btn" id="anGoalRing" aria-label="दैनिक लक्ष्य बदलें">'
    +'<svg viewBox="0 0 88 88" aria-hidden="true">'
     +'<circle class="dg-track" cx="44" cy="44" r="'+ringR+'"/>'
+    +'<circle class="dg-arc-live" id="anGoalLiveArc" cx="44" cy="44" r="'+ringR+'" stroke-dasharray="'+ringC.toFixed(2)+'" stroke-dashoffset="'+ringC.toFixed(2)+'"/>'
     +'<circle class="dg-arc" cx="44" cy="44" r="'+ringR+'" stroke-dasharray="'+ringC.toFixed(2)+'" stroke-dashoffset="'+off+'"/>'
    +'</svg>'
-   +'<span class="dg-ring-in"><b>'+(hasG?(pct+'%'):'—')+'</b><small>GOAL</small></span>'
+   +'<span class="dg-ring-in"><b id="anGoalPct">'+(hasG?(pct+'%'):'—')+'</b><small id="anGoalLbl">GOAL</small></span>'
   +'</button>'
   +'<div class="dg-right">'
    +'<div class="dg-badges">'
@@ -15824,26 +16284,27 @@ function anRender(){const goal=document.getElementById('anGoal'),sub=document.ge
    +'</div>'
    +(hasG
      ? '<div class="dg-a2-tbl">'
-         +'<div class="dg-a2-row"><span class="dg-a2-k">आज पढ़ा</span><b class="dg-a2-v">'+anFmt(g.today)+'</b></div>'
+         +'<div class="dg-a2-row"><span class="dg-a2-k">आज पढ़ा</span><b class="dg-a2-v" id="anGoalTodayVal">'+anFmt(g.today)+'</b></div>'
          +(done
-           ? '<div class="dg-a2-row"><span class="dg-a2-k">बाकी</span><b class="dg-a2-v ok">पूरा हुआ ✓</b></div>'
-           : '<div class="dg-a2-row"><span class="dg-a2-k">बाकी</span><b class="dg-a2-v rem">'+anFmt(rem)+'</b></div>')
+           ? '<div class="dg-a2-row"><span class="dg-a2-k">बाकी</span><b class="dg-a2-v ok" id="anGoalRemVal">पूरा हुआ ✓</b></div>'
+           : '<div class="dg-a2-row"><span class="dg-a2-k">बाकी</span><b class="dg-a2-v rem" id="anGoalRemVal">'+anFmt(rem)+'</b></div>')
        +'</div>'
      : '<div class="dg-a2-tbl is-empty">'
-         +'<div class="dg-a2-row"><span class="dg-a2-k">आज पढ़ा</span><b class="dg-a2-v">'+anFmt(g.today)+'</b></div>'
+         +'<div class="dg-a2-row"><span class="dg-a2-k">आज पढ़ा</span><b class="dg-a2-v" id="anGoalTodayVal">'+anFmt(g.today)+'</b></div>'
          +'<div class="dg-rem">लक्ष्य सेट करने के लिए टैप करें</div>'
        +'</div>')
    +'<div class="dg-acts">'
     +'<button type="button" class="dg-btn pri'+(typeof state!=='undefined'&&state.run?' is-live':'')+'" id="anNewSessBtn">'+icPlus+'<span>'+sessLbl+'</span></button>'
-    +'<button type="button" class="dg-btn sec" id="anOpenSylBtn">'+icBook+'<span>सिलेबस</span></button>'
+    +'<button type="button" class="dg-btn sec dg-hub-btn" id="anNotesHubBtn" aria-label="Notes & Formulas Hub">'+icHub+'<span>नोट्स</span>'+(nhCnt?'<em>'+nhCnt+'</em>':'')+'</button>'
    +'</div>'
   +'</div>'
  +'</div>';
- var rBtn=document.getElementById('anGoalRing'),sBtn=document.getElementById('anGoalSet'),nBtn=document.getElementById('anNewSessBtn'),syBtn=document.getElementById('anOpenSylBtn');
+ var rBtn=document.getElementById('anGoalRing'),sBtn=document.getElementById('anGoalSet'),nBtn=document.getElementById('anNewSessBtn'),hBtn=document.getElementById('anNotesHubBtn');
  if(rBtn)rBtn.onclick=function(){window.__openGoal&&window.__openGoal();};
  if(sBtn)sBtn.onclick=function(){window.__openGoal&&window.__openGoal();};
  if(nBtn)nBtn.onclick=function(){openStudyPage();};
- if(syBtn)syBtn.onclick=function(){openSyllabusPage();};
+ if(hBtn)hBtn.onclick=function(){if(typeof nhOpen==='function')nhOpen();};
+ if(typeof anGoalLiveSync==='function')anGoalLiveSync();
  let logs=[];try{logs=getLogs()}catch(e){}const M={};
  logs.forEach(l=>{const k=l.sub||'—';(M[k]=M[k]||{t:0,Easy:0,Medium:0,Hard:0});M[k].t+=Number(l.time)||0;if(M[k][l.diff]!==undefined)M[k][l.diff]++;});
  const rows=Object.keys(M).map(k=>[k,M[k]]).sort((a,b)=>b[1].t-a[1].t).slice(0,8),mx=Math.max(1,...rows.map(r=>r[1].t));
@@ -15866,10 +16327,101 @@ function anRender(){const goal=document.getElementById('anGoal'),sub=document.ge
    +'<div class="an-vid-sub">कुल '+anFmt(vSumLen)+' वीडियो → '+anFmt(vSumUsed)+' पढ़ाई'+(vSumOther>0?(' · +'+anFmt(vSumOther)+' अन्य'):'')+'</div>'
    +'</div>';
  }
+ anRenderDue();
  if(!rows.length&&!vidCard){sub.innerHTML='';return;}
+ const icChev='<svg class="an-rc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
  const subjCard=rows.length?'<div class="card"><div class="card-head"><h2 class="card-title"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="color:var(--primary)"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Subject-wise Time</span></h2><span class="stat-pill">'+rows.length+(rows.length===1?' subject':' subjects')+'</span></div>'+rows.map(function(r){const d=r[1],n=d.Easy+d.Medium+d.Hard||1;
-  return '<div class="an-r"><div class="an-rt"><span>'+esc(r[0])+'</span><span>'+anFmt(d.t)+'</span></div><div class="an-b"><i style="width:'+Math.max(3,d.t/mx*100)+'%"></i></div><div class="an-d">'+['Easy','Medium','Hard'].map(function(x){return d[x]?'<i style="width:'+d[x]/n*100+'%;background:'+C[x]+'"></i>':''}).join('')+'</div></div>';}).join('')+'<div class="an-lg"><span style="color:'+C.Easy+'">● Easy</span><span style="color:'+C.Medium+'">● Medium</span><span style="color:'+C.Hard+'">● Hard</span></div></div>':'';
+  return '<button type="button" class="an-r an-r-tap" data-an-sub="'+esc(r[0])+'" onclick="anOpenSub(this.dataset.anSub)"><div class="an-rt"><span>'+esc(r[0])+'</span><span class="an-rt-r"><span>'+anFmt(d.t)+'</span>'+icChev+'</span></div><div class="an-b"><i style="width:'+Math.max(3,d.t/mx*100)+'%"></i></div><div class="an-d">'+['Easy','Medium','Hard'].map(function(x){return d[x]?'<i style="width:'+d[x]/n*100+'%;background:'+C[x]+'"></i>':''}).join('')+'</div></button>';}).join('')+'<div class="an-lg"><span style="color:'+C.Easy+'">● Clear</span><span style="color:'+C.Medium+'">● Practice</span><span style="color:'+C.Hard+'">● Relearn</span></div></div>':'';
  sub.innerHTML=vidCard+subjCard;}
+function anRenderDue(){
+ const box=document.getElementById('anDue');if(!box)return;
+ const st=typeof getRevDueState==='function'?getRevDueState():{totalLogs:0,due:[],nextUpcomingDays:0,nextUpcomingCount:0};
+ if(!st.totalLogs){box.innerHTML='';return;}
+ const list=st.due||[];
+ if(!list.length){
+  const nxt=st.nextUpcomingDays>0
+   ? ('अगली बारी '+(st.nextUpcomingDays===1?'कल':(st.nextUpcomingDays+' दिन बाद'))+' · '+st.nextUpcomingCount+' लेक्चर')
+   : 'नया सेशन सेव करते ही शेड्यूल अपने-आप बनेगा';
+  box.innerHTML='<div class="card an-due-card is-done">'
+   +'<div class="an-due-done">'
+    +'<span class="an-due-okic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+    +'<div class="an-due-donet"><b>आज का रिवीजन पूरा ✓</b><span>'+nxt+'</span></div>'
+   +'</div>'
+  +'</div>';
+  return;
+ }
+ const lim=anDueAll?list.length:Math.min(4,list.length);
+ const shown=list.slice(0,lim);
+ const icCal='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>';
+ const icPlay='<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 5 19 12 7 19" fill="currentColor" stroke="none"/></svg>';
+ const icNote='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>';
+ const rowsHTML=shown.map(function(it){
+  const col=typeof subCol==='function'?subCol(it.sub):'var(--primary)';
+  const tagCls=it.diff==='Hard'?'is-hard':(it.overdue>0?'is-late':'is-due');
+  const tagTxt=it.diff==='Hard'
+   ? (it.overdue>0?('Relearn · '+it.overdue+'d लेट'):'Relearn')
+   : (it.overdue>0?(it.overdue+' दिन लेट'):('आज Due · '+it.interval+'d'));
+  const nCnt=typeof lecPastNotesCount==='function'?lecPastNotesCount(it.sub,it.chap,it.lec):0;
+  const nTag=nCnt?'<span class="an-due-nt">'+icNote+'<span>'+nCnt+'</span></span>':'';
+  return '<div class="an-due-row" style="--sc:'+col+'">'
+   +'<button type="button" class="an-due-main" data-ds="'+esc(it.sub)+'" data-dc="'+esc(it.chap)+'" data-dl="'+esc(it.lec)+'" onclick="anOpenDueLec(this)">'
+    +'<div class="an-due-t">'+esc(it.chap)+' · '+esc(it.lec)+'</div>'
+    +'<div class="an-due-m"><span class="an-due-sub" style="color:'+col+'">'+esc(it.sub)+'</span><i class="wv-dot"></i><span class="an-due-tag '+tagCls+'">'+tagTxt+'</span>'+nTag+'</div>'
+   +'</button>'
+   +'<button type="button" class="an-due-go" data-ds="'+esc(it.sub)+'" data-dc="'+esc(it.chap)+'" data-dl="'+esc(it.lec)+'" onclick="anStartDue(this)">'+icPlay+'<span>रिवाइज़</span></button>'
+  +'</div>';
+ }).join('');
+ const moreBtn=list.length>4
+  ? '<button type="button" class="an-due-more" onclick="anToggleDueAll()">'+(anDueAll?'कम दिखाएँ':('सभी '+list.length+' लेक्चर देखें'))+'</button>'
+  : '';
+ box.innerHTML='<div class="card an-due-card">'
+  +'<div class="card-head" style="margin-bottom:10px;"><h2 class="card-title">'+icCal+'<span>आज का रिवीजन</span></h2><span class="stat-pill">'+list.length+' बाकी</span></div>'
+  +'<div class="an-due-list">'+rowsHTML+'</div>'
+  +moreBtn
+ +'</div>';
+}
+function anToggleDueAll(){
+ anDueAll=!anDueAll;
+ haptic('light');
+ anRenderDue();
+}
+function anStartDue(btn){
+ if(!btn)return;
+ const s=btn.dataset.ds,c=btn.dataset.dc,l=btn.dataset.dl;
+ if(s&&c&&l)startLecSession(s,c,l);
+}
+function anOpenDueLec(btn){
+ if(!btn)return;
+ const s=btn.dataset.ds,c=btn.dataset.dc,l=btn.dataset.dl;
+ if(!s||!c||!l)return;
+ haptic('light');
+ chSt.sub=s;chSt.chap=c;chSt.lec=l;chSt.tab='lecs';chSt.lf='all';chSt.direct=false;chSt.viaSub=false;
+ chF={sort:'recent',stat:'all',sub:'all'};
+ chRF={d:[],m:[],l:[]};
+ wsK1=undefined;sylLastLvl=-1;
+ try{while(wsDepth<4){history.pushState({wd:wsDepth+1},'');wsDepth++;}}catch(e){}
+ if(!wsOpen)openWS(2,true);
+ else wsSetTab(2);
+}
+function anOpenRelearn(){
+ const st=typeof getRevDueState==='function'?getRevDueState():{activeRelearnCount:0};
+ const cnt=st.activeRelearnCount;
+ haptic('light');
+ if(!cnt){showIsland('कोई सक्रिय Relearn बाकी नहीं — बढ़िया!');return;}
+ if(typeof HF!=='undefined'&&HF.setPriority)HF.setPriority('Hard',true);
+ wsSetTab(1);
+ showIsland(cnt+' सक्रिय Relearn लेक्चर दिखाए गए');
+}
+function anOpenSub(sub){
+ if(!sub)return;
+ haptic('light');
+ chSt.sub=sub;chSt.chap=null;chSt.lec=null;chSt.tab='lecs';chSt.lf='all';chSt.direct=false;chSt.viaSub=false;
+ chF={sort:'recent',stat:'all',sub:'all'};
+ wsK1=undefined;sylLastLvl=-1;
+ wsPush();
+ if(!wsOpen)openWS(2,true);
+ else wsSetTab(2);
+}
 (function(){
  var booted=false;
  function finishBoot(){
@@ -25157,6 +25709,1685 @@ html[data-theme="light"] .syl-d-sw button.on {
   .sb-wshelf, .sb-chev-up { transition: none !important; }
 }
 
+
+/* --- 36. v58: 3-TAB WORKSPACE, CLICKABLE RELEARN & SUBJECT DRILL-DOWN, HISTORY FAB CLEARANCE --- */
+@media (max-width: 365px) {
+  .ws-tabs .ws-tab {
+    padding: 0 14px !important;
+    font-size: 13.5px !important;
+  }
+}
+#wsPane1 {
+  padding-bottom: calc(92px + var(--sab)) !important;
+}
+.stat-capsule.stat-cap-act {
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.stat-capsule.stat-cap-act:active {
+  transform: scale(0.97);
+}
+.stat-capsule.stat-cap-act .stat-icon-wrap {
+  background: color-mix(in srgb, var(--d-hard, #ff453a) 15%, transparent);
+  color: var(--d-hard, #ff453a);
+}
+.stat-capsule.stat-cap-act .stat-val {
+  color: var(--d-hard, #ff453a);
+}
+.stat-capsule.stat-cap-act.is-zero .stat-icon-wrap {
+  background: color-mix(in srgb, var(--d-easy, #30d158) 15%, transparent);
+  color: var(--d-easy, #30d158);
+}
+.stat-capsule.stat-cap-act.is-zero .stat-val {
+  color: var(--d-easy, #30d158);
+}
+.stat-capsule.stat-cap-act .stat-body {
+  flex: 1;
+}
+.stat-chev {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: var(--muted-dim);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  opacity: 0.75;
+}
+.an-r.an-r-tap {
+  display: block;
+  width: calc(100% + 16px);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  margin: 0 -8px 6px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.an-r.an-r-tap:last-of-type {
+  margin-bottom: 2px;
+}
+.an-r.an-r-tap:active {
+  background: var(--surface-hover);
+  transform: scale(0.99);
+}
+.an-rt-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.an-rc {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted-dim);
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.72;
+}
+
+
+/* --- 37. v59: TODAY'S REVISION DUE QUEUE (STYLE A) + HISTORY 1-TAP REVISE BUTTON --- */
+#anDue {
+  margin-bottom: 12px;
+}
+#anDue:empty {
+  display: none;
+  margin-bottom: 0;
+}
+.an-due-card {
+  margin-bottom: 0 !important;
+}
+.an-due-card.is-done {
+  padding: 12px 14px !important;
+}
+.an-due-done {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.an-due-okic {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--d-easy, #30d158) 16%, transparent);
+  color: var(--d-easy, #30d158);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.an-due-okic svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.an-due-donet {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.an-due-donet b {
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--text);
+}
+.an-due-donet span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.an-due-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.an-due-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px 9px 12px;
+  border-radius: 14px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: inset 3px 0 0 var(--sc, var(--primary));
+}
+.an-due-main {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.an-due-main:active {
+  opacity: 0.72;
+}
+.an-due-t {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+.an-due-m {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.an-due-sub {
+  font-weight: 750;
+  max-width: 112px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.an-due-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 6.5px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.an-due-tag.is-hard {
+  color: var(--d-hard, #f87171);
+  background: color-mix(in srgb, var(--d-hard, #f87171) 15%, transparent);
+}
+.an-due-tag.is-late {
+  color: var(--d-med, #fbbf24);
+  background: color-mix(in srgb, var(--d-med, #fbbf24) 15%, transparent);
+}
+.an-due-tag.is-due {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.an-due-nt {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.an-due-nt svg {
+  width: 11.5px;
+  height: 11.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.an-due-go {
+  flex: none;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px var(--primary-dim);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.an-due-go:active {
+  transform: scale(0.94);
+}
+.an-due-go svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+.an-due-more {
+  width: 100%;
+  margin-top: 9px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.an-due-more:active {
+  background: var(--surface-hover);
+}
+
+/* History expanded card: 1-tap Revise button + balanced action bar */
+.wv-note-act {
+  flex-wrap: wrap;
+  row-gap: 7px;
+}
+.wv-note-act-l {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+.wv-rev-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--primary);
+  color: #ffffff;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: 0 3px 10px var(--primary-dim);
+  transition: transform 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.wv-rev-btn:active {
+  transform: scale(0.95);
+}
+.wv-rev-btn svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+}
+
+
+/* --- 38. v60: STYLE 3 ACTIVE SESSION CARD (#anLive) + SMART HEADER LIVE CHIP (#wsLiveChip) --- */
+#anLive {
+  margin-bottom: 12px;
+}
+#anLive:empty {
+  display: none;
+  margin-bottom: 0;
+}
+.an-live-card {
+  margin-bottom: 0 !important;
+  padding: 13px 14px 12px !important;
+  border-radius: 22px !important;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--d-easy, #30d158) 12%, var(--surface)) 0%, var(--surface) 62%) !important;
+  border: 1px solid color-mix(in srgb, var(--d-easy, #30d158) 32%, var(--border)) !important;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--d-easy, #30d158) 10%, transparent) !important;
+}
+.an-live-card.is-paused {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--d-med, #fbbf24) 12%, var(--surface)) 0%, var(--surface) 62%) !important;
+  border-color: color-mix(in srgb, var(--d-med, #fbbf24) 34%, var(--border)) !important;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--d-med, #fbbf24) 9%, transparent) !important;
+}
+.an-live-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--d-easy, #30d158), color-mix(in srgb, var(--primary) 75%, var(--d-easy, #30d158)));
+}
+.an-live-card.is-paused::before {
+  background: linear-gradient(90deg, var(--d-med, #fbbf24), color-mix(in srgb, var(--d-med, #fbbf24) 45%, transparent));
+}
+.alc-tap {
+  display: block;
+  width: calc(100% + 10px);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+  margin: -4px -5px 0;
+  padding: 4px 5px;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.alc-tap:active {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  transform: scale(0.992);
+}
+.alc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.alc-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.alc-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--d-easy, #30d158);
+  background: color-mix(in srgb, var(--d-easy, #30d158) 16%, transparent);
+  white-space: nowrap;
+}
+.an-live-card.is-paused .alc-st {
+  color: var(--d-med, #fbbf24);
+  background: color-mix(in srgb, var(--d-med, #fbbf24) 16%, transparent);
+}
+.alc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.an-live-card.is-run .alc-dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--d-easy, #30d158) 26%, transparent);
+  animation: alcPulse 1.4s ease-in-out infinite;
+}
+.an-live-card.is-paused .alc-dot {
+  width: 2.5px;
+  height: 8px;
+  border-radius: 1px;
+  box-shadow: 4.5px 0 0 currentColor;
+  margin-right: 4px;
+}
+@keyframes alcPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.52; transform: scale(0.8); }
+}
+.alc-mode {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+  white-space: nowrap;
+}
+.alc-mode.is-first {
+  color: var(--accent, #38bdf8);
+  background: color-mix(in srgb, var(--accent, #38bdf8) 14%, transparent);
+}
+.alc-clock {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.4px;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.alc-info {
+  margin-bottom: 10px;
+}
+.alc-ttl {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+.alc-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.alc-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sc, var(--primary));
+}
+.alc-sub i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.alc-sub span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alc-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--muted);
+  flex: none;
+}
+.alc-open svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.alc-buckets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 3px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+.alc-bk {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.alc-bk i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  flex: none;
+}
+.alc-bk em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.82;
+}
+.alc-bk.on {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+.alc-bk.is-vid.on i {
+  background: var(--d-easy, #30d158);
+  opacity: 1;
+}
+.alc-bk.is-oth.on i {
+  background: var(--accent, #38bdf8);
+  opacity: 1;
+}
+.alc-acts {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.alc-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.alc-btn:active {
+  transform: scale(0.95);
+}
+.alc-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.alc-btn.pri {
+  flex: 1.15;
+  border-color: transparent;
+  background: var(--d-easy, #30d158);
+  color: #06140c;
+  font-weight: 800;
+}
+[data-theme="light"] .alc-btn.pri {
+  color: #ffffff;
+}
+.an-live-card.is-paused .alc-btn.pri {
+  background: var(--primary);
+  color: #ffffff;
+}
+.alc-btn.end {
+  flex: 0.85;
+  color: var(--d-hard, #f87171);
+  background: color-mix(in srgb, var(--d-hard, #f87171) 12%, transparent);
+  border-color: color-mix(in srgb, var(--d-hard, #f87171) 26%, transparent);
+}
+.alc-btn.nt {
+  flex: none;
+  padding: 0 11px;
+  color: var(--text);
+}
+.alc-btn.nt b {
+  font-size: 10.5px;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--primary-dim);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Smart Header Live Chip (#wsLiveChip) */
+.ws-live-chip {
+  flex: none;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--d-easy, #30d158) 38%, transparent);
+  background: color-mix(in srgb, var(--d-easy, #30d158) 15%, var(--surface-elevated));
+  color: var(--d-easy, #30d158);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1px;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  animation: wlcPop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  -webkit-tap-highlight-color: transparent;
+}
+.ws-live-chip:active {
+  transform: scale(0.94);
+}
+.ws-live-chip.is-paused {
+  border-color: color-mix(in srgb, var(--d-med, #fbbf24) 40%, transparent);
+  background: color-mix(in srgb, var(--d-med, #fbbf24) 15%, var(--surface-elevated));
+  color: var(--d-med, #fbbf24);
+}
+.wlc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.ws-live-chip.is-run .wlc-dot {
+  animation: alcPulse 1.3s ease-in-out infinite;
+}
+.ws-live-chip.is-paused .wlc-dot {
+  width: 2.5px;
+  height: 8px;
+  border-radius: 1px;
+  box-shadow: 4.5px 0 0 currentColor;
+  margin-right: 4px;
+}
+@keyframes wlcPop {
+  from { opacity: 0; transform: scale(0.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .an-live-card.is-run .alc-dot, .ws-live-chip.is-run .wlc-dot, .ws-live-chip { animation: none !important; }
+}
+
+
+/* --- 39. v62: UNIFIED STYLE 2 SOFT EDGE-FADED HAIRLINE ACROSS ENTIRE APP --- */
+:root {
+  --fade-line: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.12) 12%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.12) 88%,
+    transparent 100%
+  );
+}
+html[data-theme="light"] {
+  --fade-line: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(15, 23, 42, 0.10) 12%,
+    rgba(15, 23, 42, 0.12) 50%,
+    rgba(15, 23, 42, 0.10) 88%,
+    transparent 100%
+  );
+}
+
+/* 39A. Main Tab Switcher (#wsTabs) & Content Breathing Space */
+.ws-tabs {
+  height: 52px !important;
+  padding: 2px 14px 10px !important;
+}
+#wsPane0,
+#wsPane1,
+.syl-scroll {
+  padding-top: 10px !important;
+}
+
+/* 39B. Unified Bottom Faded Hairline on ALL Top Bars, Sub-Pages, Sidebar, Notes & Sheet Headers */
+.ws-selbar,
+.hf-sheet-top,
+.fx-top,
+.tl-sheet-top,
+.chm-hd,
+.chp-h,
+.ds-sh-h,
+#rvSheet .rv-hd,
+#studyPage .ol-head {
+  position: relative !important;
+}
+#rvSheet .rv-hd {
+  border-bottom: 0 !important;
+}
+#studyPage .ol-head {
+  padding-bottom: 10px;
+}
+
+.ws-tabs::after,
+.ws-selbar::after,
+#studyPage .sp-bar::after,
+.tl-sub-bar::after,
+#appSidebar .sb-head::after,
+#ncPage header::after,
+.hf-sheet-top::after,
+.fx-top::after,
+.tl-sheet-top::after,
+.chm-hd::after,
+.chp-h::after,
+.ds-sh-h::after,
+#rvSheet .rv-hd::after,
+#studyPage .ol-head::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--fade-line);
+}
+
+/* 39C. Syllabus Breadcrumb (.syl-crumb) & Deep Topbar Fallback (stays fixed during horizontal crumb scroll) */
+.syl-crumb,
+.ws.deep:not(.syl-has-crumb) .ws-top {
+  background-color: var(--bg) !important;
+  background-image: var(--fade-line) !important;
+  background-repeat: no-repeat !important;
+  background-position: center bottom !important;
+  background-size: calc(100% - 20px) 1px !important;
+}
+
+/* 39D. Clean Breathing Gap Below #ncPage Header Line */
+#ncPage .cw {
+  padding-top: 8px !important;
+}
+#ncPage .nc-ctx-bar {
+  padding-top: 4px !important;
+}
+#ncPage .typing .box-shell,
+#ncPage .sub-link-mode .box-shell {
+  margin-top: 8px !important;
+}
+
+/* 39E. Matching Top Faded Hairline on Bottom Docks & Sheet Footers */
+#studyPage .sp-foot,
+.hf-sheet-footer,
+.fx-foot,
+#ncPage .btm-wrap {
+  position: relative !important;
+  border-top: 0 !important;
+}
+#studyPage .sp-foot::before,
+.hf-sheet-footer::before,
+.fx-foot::before,
+#ncPage .btm-wrap::before {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--fade-line);
+}
+
+
+/* --- 40. v63: RECORD EDIT + NOTES HUB + LIVE GOAL RING + 1-3-7-14-21 SR TRACK + TARGET ALERT --- */
+
+/* 40A. History & Lecture Record Edit Button */
+.wv-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, background-color 0.14s ease;
+}
+.wv-edit-btn:active { transform: scale(0.95); background: var(--surface-hover); }
+.wv-edit-btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.chr-edit-btn.is-meta {
+  background: var(--surface-elevated);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* 40B. Record Edit Bottom Sheet (#recEditSheet) */
+.re-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  background: rgba(0, 0, 0, 0.56);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.re-scrim.on { opacity: 1; pointer-events: auto; }
+.re-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0 auto;
+  max-width: 520px;
+  max-height: 86vh;
+  z-index: 2601;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 26px 26px 0 0;
+  box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--sab);
+  transform: translateY(105%);
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="light"] .re-sheet {
+  background: #ffffff;
+  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.16);
+}
+.re-sheet.on { transform: translateY(0); pointer-events: auto; }
+.re-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--muted-dim);
+  opacity: 0.45;
+  margin: 10px auto 6px;
+  flex: none;
+}
+.re-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 18px 13px;
+  flex: none;
+}
+.re-head::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  background: var(--fade-line);
+  pointer-events: none;
+}
+.re-head-t { min-width: 0; flex: 1; }
+.re-head-t b { display: block; font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.25; }
+.re-head-t span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.re-x {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-elevated);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.re-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.re-body {
+  padding: 15px 18px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.re-fld { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.re-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+.re-in {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--input-bg, var(--surface-elevated));
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.re-in:focus { border-color: var(--primary); }
+.re-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.re-pre {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.re-pre.on { background: var(--primary-dim); border-color: var(--primary); color: var(--primary); }
+.re-seg3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.re-seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.re-opt {
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.re-opt.on { background: var(--primary-dim); border-color: var(--primary); color: var(--primary); }
+.re-opt.is-easy.on { background: rgba(48, 209, 88, 0.14); border-color: var(--d-easy, #30d158); color: var(--d-easy, #30d158); }
+.re-opt.is-med.on { background: rgba(251, 191, 36, 0.15); border-color: var(--d-med, #fbbf24); color: var(--d-med, #fbbf24); }
+.re-opt.is-hard.on { background: rgba(248, 113, 113, 0.15); border-color: var(--d-hard, #f87171); color: var(--d-hard, #f87171); }
+.re-row2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; }
+.re-foot {
+  position: relative;
+  padding: 12px 18px 16px;
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+.re-foot::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 0;
+  height: 1px;
+  background: var(--fade-line);
+  pointer-events: none;
+}
+.re-btn {
+  height: 45px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.re-btn.sec { padding: 0 18px; background: transparent; color: var(--text); flex: none; }
+.re-btn.pri { flex: 1; border: 0; background: var(--primary); color: #ffffff; }
+.re-btn:active { transform: scale(0.97); }
+
+/* 40C. Daily Goal Ring Live Elapsed Preview + Notes Hub Action Button */
+.dg-arc-live {
+  fill: none;
+  stroke: var(--d-easy, #30d158);
+  stroke-opacity: 0.44;
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s linear, stroke 0.2s ease, stroke-opacity 0.2s ease;
+}
+.dg-arc-live.is-paused {
+  stroke: var(--d-med, #fbbf24);
+  stroke-opacity: 0.46;
+}
+.dg-live-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 5px;
+  padding: 1.5px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: var(--mono);
+  color: var(--d-easy, #30d158);
+  background: color-mix(in srgb, var(--d-easy, #30d158) 14%, transparent);
+  vertical-align: middle;
+}
+.dg-live-add.is-paused {
+  color: var(--d-med, #fbbf24);
+  background: color-mix(in srgb, var(--d-med, #fbbf24) 15%, transparent);
+}
+.dg-live-add i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.dg-live-add.is-run i {
+  animation: alcPulse 1.3s ease-in-out infinite;
+}
+.dg-hub-btn {
+  padding: 0 11px !important;
+  border: 1px solid var(--pebble-border, var(--border)) !important;
+}
+.dg-hub-btn em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4.5px;
+  border-radius: 99px;
+  background: var(--primary-dim);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 40D. Spaced Repetition (1-3-7-14-21) Visual Track Card on Lecture Page */
+.sr-card {
+  margin: 10px 0 12px;
+  padding: 12px 13px;
+  border-radius: 18px;
+  background: var(--pebble-bg, var(--surface));
+  border: 1px solid var(--pebble-border, var(--border));
+}
+.sr-card.is-relearn {
+  border-color: color-mix(in srgb, var(--d-hard, #f87171) 36%, var(--border));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--d-hard, #f87171) 10%, var(--pebble-bg, var(--surface))), var(--pebble-bg, var(--surface)) 70%);
+}
+.sr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+.sr-ttl {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sr-ttl svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sr-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--primary-dim);
+  color: var(--primary);
+  white-space: nowrap;
+}
+.sr-pill.is-due { background: rgba(251, 191, 36, 0.16); color: var(--d-med, #fbbf24); }
+.sr-pill.is-late { background: rgba(248, 113, 113, 0.16); color: var(--d-hard, #f87171); }
+.sr-pill.is-ok { background: rgba(48, 209, 88, 0.15); color: var(--d-easy, #30d158); }
+.sr-rail {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  position: relative;
+  margin-bottom: 9px;
+}
+.sr-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.sr-step::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: -50%;
+  right: 50%;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+.sr-step:first-child::before { display: none; }
+.sr-step.is-done::before,
+.sr-step.is-cur::before {
+  background: var(--d-easy, #30d158);
+}
+.sr-step.is-cur.is-due::before {
+  background: var(--d-med, #fbbf24);
+}
+.sr-step.is-cur.is-late::before {
+  background: var(--d-hard, #f87171);
+}
+.sr-node {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+.sr-node svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sr-step.is-done .sr-node {
+  background: var(--d-easy, #30d158);
+  border-color: var(--d-easy, #30d158);
+  color: #06140c;
+}
+html[data-theme="light"] .sr-step.is-done .sr-node { color: #ffffff; }
+.sr-step.is-cur .sr-node {
+  background: var(--primary-dim);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.sr-step.is-cur.is-due .sr-node {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: var(--d-med, #fbbf24);
+  color: var(--d-med, #fbbf24);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+}
+.sr-step.is-cur.is-late .sr-node {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: var(--d-hard, #f87171);
+  color: var(--d-hard, #f87171);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+}
+.sr-day {
+  font-size: 10.5px;
+  font-weight: 750;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.sr-step.is-done .sr-day,
+.sr-step.is-cur .sr-day { color: var(--text); }
+.sr-foot {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sr-foot b { color: var(--text); font-weight: 750; }
+
+/* 40E. Study Session Target Alert Chip, Popover, Progress Bar & Overtime Pill */
+#studyPage .sp-bar-chips {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+#studyPage .sp-vid-chip {
+  margin-left: 0 !important;
+}
+#studyPage .sp-tgt-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--well);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+#studyPage .sp-tgt-chip:active { transform: scale(0.95); }
+#studyPage .sp-tgt-chip svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  flex: none;
+}
+#studyPage .sp-tgt-chip.has-val {
+  background: rgba(10, 132, 255, 0.13);
+  border-color: rgba(10, 132, 255, 0.3);
+  color: var(--primary);
+}
+#studyPage .sp-tgt-chip.is-done {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.34);
+  color: #34d399;
+}
+[data-theme="light"] #studyPage .sp-tgt-chip.is-done {
+  color: #059669;
+}
+#studyPage .stp-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 10px;
+  line-height: 1.4;
+}
+#studyPage #stopwatchPane {
+  position: relative;
+}
+#studyPage .sw1c-stage {
+  flex-direction: column;
+  gap: 6px;
+}
+#studyPage .sw-tgt-over {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  font-family: var(--mono);
+  color: var(--muted);
+  background: var(--well);
+  border: 1px solid var(--border);
+}
+#studyPage .sw-tgt-over.is-done {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.13);
+  border-color: rgba(52, 211, 153, 0.32);
+}
+[data-theme="light"] #studyPage .sw-tgt-over.is-done {
+  color: #059669;
+}
+#studyPage .sw-tgt-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+  pointer-events: none;
+}
+#studyPage .sw-tgt-bar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: var(--primary);
+  transition: width 0.45s linear, background-color 0.25s ease;
+}
+#studyPage .sw-tgt-bar.is-done i {
+  background: #30d158;
+}
+
+/* 40F. All Notes & Formulas Hub Full-Page (#notesHub) */
+.nh-page {
+  position: fixed;
+  inset: 0;
+  margin: 0 auto;
+  max-width: 520px;
+  z-index: 1450;
+  background: var(--bg);
+  color: var(--text);
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateX(28px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+.nh-page.show { display: flex; }
+.nh-page.open { opacity: 1; transform: none; }
+.nh-bar {
+  position: relative;
+  flex: none;
+  height: calc(56px + var(--sat));
+  padding: var(--sat) 12px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+}
+.nh-bar::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  background: var(--fade-line);
+  pointer-events: none;
+}
+.nh-ib {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.nh-ib:active { background: var(--surface-hover); }
+.nh-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nh-ht {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.nh-ht h1 {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+.nh-cnt {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-dim);
+  color: var(--primary);
+  flex: none;
+}
+.nh-recall-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.nh-recall-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nh-recall-btn.on {
+  background: var(--primary-dim);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.nh-controls {
+  flex: none;
+  padding: 10px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
+}
+.nh-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.nh-sic {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.nh-sin {
+  width: 100%;
+  height: 40px;
+  padding: 0 38px 0 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.nh-sin:focus { border-color: var(--primary); }
+.nh-sclr {
+  position: absolute;
+  right: 5px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.nh-sclr svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.nh-rc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+.nh-rc-info { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.nh-rc-info b { font-size: 12px; font-weight: 800; color: var(--primary); white-space: nowrap; }
+.nh-rc-info span { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nh-rc-acts { display: inline-flex; gap: 5px; flex: none; }
+.nh-rc-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nh-rc-btn.off { color: var(--muted); }
+.nh-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -14px;
+  padding: 1px 14px;
+}
+.nh-strip::-webkit-scrollbar { display: none; }
+.nh-chip {
+  flex: none;
+  height: 31px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nh-chip i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.nh-chip b { font-size: 10.5px; opacity: 0.72; }
+.nh-chip.on {
+  background: var(--primary-dim);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.nh-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 14px calc(28px + var(--sab));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nh-card {
+  background: var(--pebble-bg, var(--surface));
+  border: 1px solid var(--pebble-border, var(--border));
+  border-left: 3.5px solid var(--nc, var(--primary));
+  border-radius: 18px;
+  padding: 11px 13px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.nh-ctop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.nh-cmeta { min-width: 0; flex: 1; }
+.nh-cpath {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nh-csub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sc, var(--primary));
+}
+.nh-csub i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.nh-cinfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.nh-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--nc, var(--primary));
+  background: color-mix(in srgb, var(--nc, var(--primary)) 14%, transparent);
+}
+.nh-tag i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.nh-cacts {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.nh-act {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.nh-act:active { transform: scale(0.92); color: var(--text); }
+.nh-act.is-copied {
+  color: var(--d-easy, #30d158);
+  border-color: color-mix(in srgb, var(--d-easy, #30d158) 50%, transparent);
+  background: color-mix(in srgb, var(--d-easy, #30d158) 12%, transparent);
+}
+.nh-act svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nh-cbody {
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--text);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.nh-page.recall-on .nt-clz {
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface-elevated));
+  color: transparent;
+  text-shadow: 0 0 9px var(--text);
+  border: 1px dashed color-mix(in srgb, var(--primary) 45%, transparent);
+  transition: color 0.16s ease, text-shadow 0.16s ease, background-color 0.16s ease;
+}
+.nh-page.recall-on .nt-clz.rev {
+  color: var(--d-easy, #30d158);
+  text-shadow: none;
+  background: rgba(52, 211, 153, 0.14);
+  border-style: solid;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
 .syl-d-addrow svg {
   width: 15px;
   height: 15px;
@@ -25203,6 +27434,682 @@ html[data-theme="light"] .syl-d-sw button.on {
   }
 })();
 </script>
+
+<!-- ===== v63: RECORD EDIT BOTTOM SHEET (#recEditSheet) ===== -->
+<div class="re-scrim" id="recEditScrim" onclick="closeRecEdit()" aria-hidden="true"></div>
+<div class="re-sheet" id="recEditSheet" role="dialog" aria-modal="true" aria-label="रिकॉर्ड बदलें" aria-hidden="true">
+  <div class="re-handle" aria-hidden="true"></div>
+  <div class="re-head">
+    <div class="re-head-t">
+      <b>रिकॉर्ड बदलें</b>
+      <span id="reSubTitle"></span>
+    </div>
+    <button type="button" class="re-x" onclick="closeRecEdit()" aria-label="बंद करें">
+      <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="re-body">
+    <div class="re-fld">
+      <label class="re-lbl" for="reTimeIn">समय (मिनट)</label>
+      <input type="number" id="reTimeIn" class="re-in" min="1" max="1440" inputmode="numeric" placeholder="25">
+      <div class="re-presets" id="rePresets">
+        <button type="button" class="re-pre" data-m="15">15m</button>
+        <button type="button" class="re-pre" data-m="25">25m</button>
+        <button type="button" class="re-pre" data-m="30">30m</button>
+        <button type="button" class="re-pre" data-m="45">45m</button>
+        <button type="button" class="re-pre" data-m="60">60m</button>
+        <button type="button" class="re-pre" data-m="90">90m</button>
+      </div>
+    </div>
+
+    <div class="re-fld">
+      <span class="re-lbl">Learning Status</span>
+      <div class="re-seg3" id="reDiffSeg" role="radiogroup" aria-label="Learning Status">
+        <button type="button" class="re-opt is-easy" data-d="Easy">Clear</button>
+        <button type="button" class="re-opt is-med" data-d="Medium">Practice</button>
+        <button type="button" class="re-opt is-hard" data-d="Hard">Relearn</button>
+      </div>
+    </div>
+
+    <div class="re-row2">
+      <div class="re-fld">
+        <label class="re-lbl" for="reDateIn">तारीख</label>
+        <input type="date" id="reDateIn" class="re-in">
+      </div>
+      <div class="re-fld">
+        <span class="re-lbl">पढ़ाई का प्रकार</span>
+        <div class="re-seg2" id="reModeSeg" role="radiogroup" aria-label="Study Mode">
+          <button type="button" class="re-opt" data-md="first_study">पहली बार</button>
+          <button type="button" class="re-opt" data-md="revision">रिवीजन</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="re-foot">
+    <button type="button" class="re-btn sec" onclick="closeRecEdit()">रद्द करें</button>
+    <button type="button" class="re-btn pri" onclick="saveRecEdit()">बदलाव सेव करें</button>
+  </div>
+</div>
+
+<!-- ===== v63: ALL NOTES & FORMULAS HUB (#notesHub) ===== -->
+<section class="nh-page" id="notesHub" role="dialog" aria-modal="true" aria-label="Notes & Formulas Hub" aria-hidden="true">
+  <header class="nh-bar">
+    <button type="button" class="nh-ib" onclick="nhClose()" aria-label="Back">
+      <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="nh-ht">
+      <h1>Notes &amp; Formulas</h1>
+      <span class="nh-cnt" id="nhCnt">0</span>
+    </div>
+    <button type="button" class="nh-recall-btn" id="nhRecallBtn" onclick="nhToggleRecall()" aria-pressed="false" aria-label="Active Recall मोड">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+      <span>Recall</span>
+    </button>
+  </header>
+
+  <div class="nh-controls">
+    <div class="nh-search-box">
+      <svg class="nh-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input type="text" id="nhSearchIn" class="nh-sin" placeholder="सभी विषयों के नोट्स, सूत्र, लिंक खोजें..." autocomplete="off" inputmode="search">
+      <button type="button" id="nhSearchClr" class="nh-sclr" onclick="nhClearSearch()" aria-label="साफ़ करें" style="display:none;">
+        <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="nh-rc-bar" id="nhRcBar" style="display:none;">
+      <div class="nh-rc-info"><b>Recall मोड</b><span id="nhRcStat">ब्लर उत्तर पर टैप करें</span></div>
+      <div class="nh-rc-acts">
+        <button type="button" class="nh-rc-btn" onclick="nhRevealAll(true)">सब दिखाएँ</button>
+        <button type="button" class="nh-rc-btn off" onclick="nhRevealAll(false)">छिपाएँ</button>
+      </div>
+    </div>
+    <div class="nh-strip" id="nhCatStrip" role="tablist" aria-label="नोट प्रकार फ़िल्टर"></div>
+    <div class="nh-strip is-sub" id="nhSubStrip" role="tablist" aria-label="विषय फ़िल्टर"></div>
+  </div>
+
+  <div class="nh-body" id="nhBody"></div>
+</section>
+
+
+<script id="ruV63Features">
+(function () {
+  /* ========================================================================
+     FEATURE 1: FULL RECORD EDIT BOTTOM SHEET (#recEditSheet) + UNDO
+  ======================================================================== */
+  var _reId = '';
+  var _reDiff = 'Medium';
+  var _reMode = 'revision';
+
+  function dmyToIso(dmy) {
+    var m = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(String(dmy || '').trim());
+    if (!m) {
+      var n = new Date();
+      return n.getFullYear() + '-' + p2(n.getMonth() + 1) + '-' + p2(n.getDate());
+    }
+    return m[3] + '-' + p2(Number(m[2])) + '-' + p2(Number(m[1]));
+  }
+
+  function isoToDmy(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').trim());
+    if (!m) return '';
+    return m[3] + '/' + m[2] + '/' + m[1];
+  }
+
+  function syncRecEditUI() {
+    var tVal = parseInt((document.getElementById('reTimeIn') || {}).value, 10) || 0;
+    document.querySelectorAll('#rePresets .re-pre').forEach(function (b) {
+      b.classList.toggle('on', Number(b.dataset.m) === tVal);
+    });
+    document.querySelectorAll('#reDiffSeg .re-opt').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.d === _reDiff);
+    });
+    document.querySelectorAll('#reModeSeg .re-opt').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.md === _reMode);
+    });
+  }
+
+  window.openRecEdit = function (recId) {
+    if (!recId) return;
+    var rec = getLogs().find(function (x) { return String(x.id) === String(recId); });
+    if (!rec) return;
+    _reId = String(rec.id);
+    _reDiff = (rec.diff === 'Easy' || rec.diff === 'Hard') ? rec.diff : 'Medium';
+    _reMode = rec.mode === 'first_study' ? 'first_study' : 'revision';
+
+    var subEl = document.getElementById('reSubTitle');
+    if (subEl) subEl.textContent = (rec.sub || '') + (rec.chap ? ' › ' + rec.chap : '') + (rec.lec ? ' · ' + rec.lec : '');
+    var tIn = document.getElementById('reTimeIn');
+    if (tIn) tIn.value = String(Math.max(1, Math.round(Number(rec.time) || 1)));
+    var dIn = document.getElementById('reDateIn');
+    if (dIn) dIn.value = dmyToIso(rec.date);
+    syncRecEditUI();
+
+    var scr = document.getElementById('recEditScrim');
+    var sh = document.getElementById('recEditSheet');
+    if (scr) { scr.classList.add('on'); scr.setAttribute('aria-hidden', 'false'); }
+    if (sh) { sh.classList.add('on'); sh.setAttribute('aria-hidden', 'false'); }
+    haptic('light');
+  };
+
+  window.closeRecEdit = function () {
+    var scr = document.getElementById('recEditScrim');
+    var sh = document.getElementById('recEditSheet');
+    if (scr) { scr.classList.remove('on'); scr.setAttribute('aria-hidden', 'true'); }
+    if (sh) { sh.classList.remove('on'); sh.setAttribute('aria-hidden', 'true'); }
+    _reId = '';
+  };
+
+  window.saveRecEdit = function () {
+    if (!_reId) return;
+    var tIn = document.getElementById('reTimeIn');
+    var dIn = document.getElementById('reDateIn');
+    var mins = parseInt(tIn ? tIn.value : '', 10);
+    if (isNaN(mins) || mins < 1 || mins > 1440) {
+      haptic('warning');
+      showIsland('1 से 1440 मिनट के बीच सही समय भरें', 'warning');
+      return;
+    }
+    var newDate = isoToDmy(dIn ? dIn.value : '');
+    if (!newDate) {
+      haptic('warning');
+      showIsland('सही तारीख चुनें', 'warning');
+      return;
+    }
+
+    var logs = getLogs();
+    var snap = JSON.parse(JSON.stringify(logs));
+    var idx = logs.findIndex(function (x) { return String(x.id) === _reId; });
+    if (idx < 0) { closeRecEdit(); return; }
+
+    var rec = logs[idx];
+    rec.time = mins;
+    rec.diff = _reDiff;
+    rec.date = newDate;
+    rec.mode = _reMode;
+    if (_reMode !== 'first_study') {
+      delete rec.vidMin; delete rec.vidUsed; delete rec.otherMin;
+    } else if (rec.vidMin > 0) {
+      var oM = Math.max(0, Number(rec.otherMin) || 0);
+      rec.vidUsed = Math.max(0, mins - oM);
+    }
+
+    jset(HISTORY_KEY, logs);
+    closeRecEdit();
+    updateDailyStats();
+    renderHistory();
+    if (typeof wsRender === 'function' && wsOpen) wsRender();
+    if (window.nhIsOpen && window.nhIsOpen() && window.nhRender) window.nhRender();
+    haptic('success');
+
+    showIsland('रिकॉर्ड अपडेट हुआ', 'success', {
+      label: 'Undo',
+      onClick: function () {
+        jset(HISTORY_KEY, snap);
+        updateDailyStats();
+        renderHistory();
+        if (typeof wsRender === 'function' && wsOpen) wsRender();
+        if (window.nhIsOpen && window.nhIsOpen() && window.nhRender) window.nhRender();
+        haptic('light');
+        showIsland('रिकॉर्ड बदलाव वापस लिया गया');
+      }
+    });
+  };
+
+  var reTimeEl = document.getElementById('reTimeIn');
+  if (reTimeEl) reTimeEl.addEventListener('input', syncRecEditUI);
+  document.querySelectorAll('#rePresets .re-pre').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (reTimeEl) reTimeEl.value = b.dataset.m;
+      syncRecEditUI();
+      haptic('light');
+    });
+  });
+  document.querySelectorAll('#reDiffSeg .re-opt').forEach(function (b) {
+    b.addEventListener('click', function () {
+      _reDiff = b.dataset.d;
+      syncRecEditUI();
+      haptic('light');
+    });
+  });
+  document.querySelectorAll('#reModeSeg .re-opt').forEach(function (b) {
+    b.addEventListener('click', function () {
+      _reMode = b.dataset.md;
+      syncRecEditUI();
+      haptic('light');
+    });
+  });
+
+  /* ========================================================================
+     FEATURE 3: DAILY GOAL RING LIVE ELAPSED PREVIEW
+  ======================================================================== */
+  window.anGoalLiveSync = function () {
+    var arc = document.getElementById('anGoalLiveArc');
+    var pctEl = document.getElementById('anGoalPct');
+    var todayEl = document.getElementById('anGoalTodayVal');
+    var remEl = document.getElementById('anGoalRemVal');
+    var cardEl = document.getElementById('anGoalCard');
+    if (!arc || typeof anGoal !== 'function') return;
+
+    var gInfo = anGoal();
+    var hasG = gInfo.gm > 0;
+    var ringR = 36, ringC = 2 * Math.PI * ringR;
+    var act = !!(typeof state !== 'undefined' && (state.run || state.elapsed > 0));
+
+    if (!act) {
+      arc.setAttribute('stroke-dashoffset', ringC.toFixed(2));
+      arc.classList.remove('is-paused');
+      if (todayEl) todayEl.textContent = anFmt(gInfo.today);
+      if (hasG) {
+        var basePct = Math.min(100, Math.round(gInfo.today / gInfo.gm * 100));
+        var baseRem = Math.max(0, gInfo.gm - gInfo.today);
+        if (pctEl) pctEl.textContent = basePct + '%';
+        if (remEl) {
+          remEl.textContent = baseRem === 0 ? 'पूरा हुआ ✓' : anFmt(baseRem);
+          remEl.classList.toggle('ok', baseRem === 0);
+          remEl.classList.toggle('rem', baseRem > 0);
+        }
+        if (cardEl) cardEl.classList.toggle('is-done', baseRem === 0);
+      }
+      return;
+    }
+
+    var liveSec = totalT();
+    var liveMinFloor = Math.floor(liveSec / 60);
+    var liveMinExact = liveSec / 60;
+    var liveTxt = liveMinFloor > 0 ? ('+' + anFmt(liveMinFloor)) : ('+' + liveSec + 's');
+    if (todayEl) {
+      todayEl.innerHTML = anFmt(gInfo.today) + '<span class="dg-live-add ' + (state.run ? 'is-run' : 'is-paused') + '"><i aria-hidden="true"></i>' + liveTxt + '</span>';
+    }
+
+    arc.classList.toggle('is-paused', !state.run);
+    if (hasG) {
+      var combExact = gInfo.today + liveMinExact;
+      var combPct = Math.min(100, Math.round(combExact / gInfo.gm * 100));
+      var offLive = (ringC * (1 - Math.min(1, combExact / gInfo.gm))).toFixed(2);
+      arc.setAttribute('stroke-dashoffset', offLive);
+      if (pctEl) pctEl.textContent = combPct + '%';
+      var liveRem = Math.max(0, Math.ceil(gInfo.gm - combExact));
+      if (remEl) {
+        remEl.textContent = liveRem === 0 ? 'लक्ष्य पूरा ✓' : anFmt(liveRem);
+        remEl.classList.toggle('ok', liveRem === 0);
+        remEl.classList.toggle('rem', liveRem > 0);
+      }
+      if (cardEl) cardEl.classList.toggle('is-done', liveRem === 0);
+    } else {
+      arc.setAttribute('stroke-dashoffset', ringC.toFixed(2));
+    }
+  };
+
+  /* ========================================================================
+     FEATURE 4: SPACED REPETITION (1-3-7-14-21) VISUAL TRACK ON LECTURE PAGE
+  ======================================================================== */
+  window.lecSRTrackHTML = function (all) {
+    if (!Array.isArray(all) || !all.length) return '';
+    var now = new Date();
+    var todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var latest = all[0], latestTs = chTs(all[0].date) || 0;
+    for (var i = 1; i < all.length; i++) {
+      var ts = chTs(all[i].date) || 0;
+      if (ts > latestTs) { latestTs = ts; latest = all[i]; }
+    }
+    var diff = latest.diff || 'Medium';
+    var steps = diff === 'Easy' ? [3, 7, 14, 21, 30] : [1, 3, 7, 14, 21];
+    var daysSince = latestTs ? Math.max(0, Math.round((todayMid - latestTs) / 86400000)) : 0;
+    var stepIdx = Math.min(Math.max(0, all.length - 1), 4);
+    var interval = diff === 'Hard' ? 1 : steps[stepIdx];
+    var overdue = daysSince - interval;
+    var nextTs = latestTs ? (latestTs + interval * 86400000) : 0;
+
+    var pillCls = '', pillTxt = '';
+    if (diff === 'Hard') {
+      pillCls = 'is-late';
+      pillTxt = overdue >= 0 ? 'Relearn · अभी दोहराएँ' : 'Relearn · कल';
+    } else if (overdue > 0) {
+      pillCls = 'is-late';
+      pillTxt = overdue + ' दिन लेट';
+    } else if (overdue === 0) {
+      pillCls = 'is-due';
+      pillTxt = 'आज ड्यू है';
+    } else {
+      var remD = -overdue;
+      pillCls = remD <= 1 ? 'is-due' : 'is-ok';
+      pillTxt = remD === 1 ? 'कल ड्यू' : (remD + ' दिन बाद');
+    }
+
+    var ckSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    var cycSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
+    var curPos = Math.min(all.length - 1, 4);
+    var allDone = all.length >= 5 && overdue < 0 && diff !== 'Hard';
+
+    var rail = steps.map(function (d, idx) {
+      var cls = '';
+      var inner = String(idx + 1);
+      if (allDone || idx < curPos) {
+        cls = 'is-done';
+        inner = ckSvg;
+      } else if (idx === curPos) {
+        cls = 'is-cur' + (diff === 'Hard' || overdue > 0 ? ' is-late' : (overdue === 0 ? ' is-due' : ''));
+        inner = String(idx + 1);
+      }
+      return '<div class="sr-step ' + cls + '"><span class="sr-node">' + inner + '</span><span class="sr-day">D' + d + '</span></div>';
+    }).join('');
+
+    var lbl = diff === 'Easy' ? 'रिवीजन चक्र (Clear · 3-7-14-21-30)' : (diff === 'Hard' ? 'Relearn चक्र (24 घंटे प्राथमिकता)' : 'रिवीजन चक्र (1-3-7-14-21)');
+    var lastStr = daysSince === 0 ? 'आज पढ़ा' : (daysSince === 1 ? 'कल पढ़ा' : (daysSince + ' दिन पहले'));
+    var nextStr = overdue >= 0 ? 'अभी तैयार' : chDate(nextTs);
+
+    return '<div class="sr-card' + (diff === 'Hard' ? ' is-relearn' : '') + '">'
+      + '<div class="sr-head"><span class="sr-ttl">' + cycSvg + '<span>' + lbl + '</span></span><span class="sr-pill ' + pillCls + '">' + pillTxt + '</span></div>'
+      + '<div class="sr-rail">' + rail + '</div>'
+      + '<div class="sr-foot"><span>आख़िरी: <b>' + lastStr + '</b></span><span>अगला: <b>' + nextStr + '</b></span></div>'
+      + '</div>';
+  };
+
+  /* ========================================================================
+     FEATURE 2: ALL NOTES & FORMULAS HUB (#notesHub)
+  ======================================================================== */
+  var _nhOpen = false, _nhPushed = false, _nhQ = '', _nhCat = 'all', _nhSub = 'all', _nhRecall = false;
+
+  function nhCollectAll() {
+    var logs = getLogs();
+    var out = [];
+    logs.forEach(function (l) {
+      if (!l) return;
+      var sub = l.sub || 'अन्य', chap = l.chap || '', lec = l.lec || '';
+      var isFirst = l.mode === 'first_study';
+      if (Array.isArray(l.nc) && l.nc.length) {
+        l.nc.forEach(function (c, ci) {
+          if (!c) return;
+          var body = ncClean(c.h);
+          var tmp = document.createElement('div'); tmp.innerHTML = c.h || '';
+          var plain = ntPlain(tmp);
+          if (!plain && !/nt-hr|nt-pb|nt-lkc|<li|ck/.test(body)) return;
+          var tn = c.tn || 'सामान्य';
+          out.push({
+            recId: l.id, cardIdx: ci, sub: sub, chap: chap, lec: lec,
+            date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst, diff: l.diff || 'Medium',
+            t: c.t || 'n', tn: tn, tc: c.tc || '#a1a1aa', p: c.p ? 1 : 0,
+            isExam: ncIsExamMeta(c.t, tn, c.p),
+            html: body, plain: plain
+          });
+        });
+      } else if (l.nh && String(l.nh).replace(/<[^>]*>/g, '').trim()) {
+        var tmp2 = document.createElement('div'); tmp2.innerHTML = l.nh;
+        var pl2 = ntPlain(tmp2);
+        out.push({
+          recId: l.id, cardIdx: 0, sub: sub, chap: chap, lec: lec,
+          date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst, diff: l.diff || 'Medium',
+          t: 'n', tn: 'नोट', tc: '#a1a1aa', p: 0, isExam: false,
+          html: ncClean(l.nh), plain: pl2
+        });
+      } else if (l.notes && String(l.notes).trim()) {
+        var pl3 = String(l.notes).trim();
+        out.push({
+          recId: l.id, cardIdx: 0, sub: sub, chap: chap, lec: lec,
+          date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst, diff: l.diff || 'Medium',
+          t: 'n', tn: 'नोट', tc: '#a1a1aa', p: 0, isExam: false,
+          html: ncClean(ncFromPlain(pl3)), plain: pl3
+        });
+      }
+      if (Array.isArray(l.links) && l.links.length) {
+        var lh = ntLinksHTML(l.links);
+        if (lh) {
+          out.push({
+            recId: l.id, cardIdx: -1, sub: sub, chap: chap, lec: lec,
+            date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst, diff: l.diff || 'Medium',
+            t: 'l', tn: 'लिंक', tc: '#4cc2ff', p: 0, isExam: false,
+            html: lh, plain: l.links.map(function (x) { return (x.n ? x.n + ': ' : '') + (x.u || ''); }).join('\n')
+          });
+        }
+      }
+    });
+    out.sort(function (a, b) { return (b.p - a.p) || (b.ts - a.ts); });
+    return out;
+  }
+
+  window.nhTotalCount = function () {
+    return nhCollectAll().length;
+  };
+
+  window.nhIsOpen = function () { return _nhOpen; };
+
+  window.nhRender = function () {
+    var all = nhCollectAll();
+    var cntEl = document.getElementById('nhCnt');
+    var catStrip = document.getElementById('nhCatStrip');
+    var subStrip = document.getElementById('nhSubStrip');
+    var body = document.getElementById('nhBody');
+    if (!body) return;
+
+    var tagMap = {}, examCnt = 0, pinCnt = 0, subMap = {};
+    all.forEach(function (it) {
+      if (it.isExam) examCnt++;
+      if (it.p) pinCnt++;
+      if (!tagMap[it.tn]) tagMap[it.tn] = { n: it.tn, c: it.tc, cnt: 0 };
+      tagMap[it.tn].cnt++;
+      subMap[it.sub] = (subMap[it.sub] || 0) + 1;
+    });
+
+    var cats = [
+      { k: 'all', lbl: 'सभी', cnt: all.length, c: '' },
+      { k: '__exam__', lbl: 'खास (Exam)', cnt: examCnt, c: '#fbbf24' },
+      { k: '__pin__', lbl: 'पिन', cnt: pinCnt, c: '#68cbff' }
+    ];
+    Object.keys(tagMap).forEach(function (k) {
+      cats.push({ k: 'tag:' + k, lbl: k, cnt: tagMap[k].cnt, c: tagMap[k].c });
+    });
+
+    if (catStrip) {
+      catStrip.innerHTML = cats.filter(function (x) { return x.k === 'all' || x.cnt > 0; }).map(function (x) {
+        return '<button type="button" class="nh-chip' + (_nhCat === x.k ? ' on' : '') + '" data-ncat="' + esc(x.k) + '">'
+          + (x.c ? '<i style="background:' + esc(x.c) + '"></i>' : '')
+          + '<span>' + esc(x.lbl) + '</span><b>' + x.cnt + '</b></button>';
+      }).join('');
+      catStrip.querySelectorAll('[data-ncat]').forEach(function (b) {
+        b.onclick = function () { _nhCat = b.dataset.ncat; haptic('light'); nhRender(); };
+      });
+    }
+
+    var subs = Object.keys(subMap).sort();
+    if (_nhSub !== 'all' && !subMap[_nhSub]) _nhSub = 'all';
+    if (subStrip) {
+      if (subs.length > 1) {
+        subStrip.style.display = 'flex';
+        subStrip.innerHTML = '<button type="button" class="nh-chip' + (_nhSub === 'all' ? ' on' : '') + '" data-nsub="all"><span>सभी विषय</span></button>'
+          + subs.map(function (s) {
+            return '<button type="button" class="nh-chip' + (_nhSub === s ? ' on' : '') + '" data-nsub="' + esc(s) + '"><i style="background:' + subCol(s) + '"></i><span>' + esc(s) + '</span><b>' + subMap[s] + '</b></button>';
+          }).join('');
+        subStrip.querySelectorAll('[data-nsub]').forEach(function (b) {
+          b.onclick = function () { _nhSub = b.dataset.nsub; haptic('light'); nhRender(); };
+        });
+      } else {
+        subStrip.style.display = 'none';
+      }
+    }
+
+    var q = _nhQ.trim().toLowerCase();
+    var filtered = all.filter(function (it) {
+      if (_nhSub !== 'all' && it.sub !== _nhSub) return false;
+      if (_nhCat === '__exam__' && !it.isExam) return false;
+      if (_nhCat === '__pin__' && !it.p) return false;
+      if (_nhCat.indexOf('tag:') === 0 && it.tn !== _nhCat.slice(4)) return false;
+      if (q) {
+        var hay = (it.sub + ' ' + it.chap + ' ' + it.lec + ' ' + it.tn + ' ' + it.plain).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    if (cntEl) cntEl.textContent = String(filtered.length);
+
+    if (!all.length) {
+      body.innerHTML = ruEs('note', 'अभी कोई नोट सेव नहीं है', 'स्टडी सेशन या History रिकॉर्ड में नोट्स जोड़ने पर यहाँ एक साथ दिखेंगे', null, true);
+      nhSyncRecallStat();
+      return;
+    }
+    if (!filtered.length) {
+      body.innerHTML = ruEs('search', 'कोई नोट नहीं मिला', 'सर्च या फ़िल्टर बदलकर देखें', ['फ़िल्टर साफ़ करें', 'nhResetFilters()'], true);
+      nhSyncRecallStat();
+      return;
+    }
+
+    var edSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 1 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+    var pinSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 17v5M9 4h6l1 6 2 2v2H6v-2l2-2 1-6z"/></svg>';
+
+    body.innerHTML = filtered.map(function (it, i) {
+      var col = subCol(it.sub);
+      var ttl = it.chap ? (it.chap + (it.lec ? ' · ' + it.lec : '')) : (it.lec || it.sub);
+      return '<article class="nh-card" style="--nc:' + esc(it.tc) + ';--sc:' + col + '">'
+        + '<div class="nh-ctop">'
+          + '<div class="nh-cmeta">'
+            + '<div class="nh-cpath"><span class="nh-csub"><i aria-hidden="true"></i>' + esc(it.sub) + '</span><span>' + esc(ttl) + '</span></div>'
+            + '<div class="nh-cinfo">'
+              + '<span class="nh-tag"><i aria-hidden="true"></i>' + esc(it.tn) + (it.p ? pinSvg : '') + '</span>'
+              + '<span>' + esc(it.date) + '</span>'
+              + '<span>· ' + (it.isFirst ? 'पहली बार' : 'रिवीजन') + '</span>'
+            + '</div>'
+          + '</div>'
+          + '<div class="nh-cacts">'
+            + '<button type="button" class="nh-act" data-nh-cp="' + i + '" aria-label="कॉपी करें" title="कॉपी करें">' + SVG_CP_IC + '</button>'
+            + '<button type="button" class="nh-act" data-nh-ed="' + esc(it.recId) + '" aria-label="एडिट करें" title="नोट्स एडिट करें">' + edSvg + '</button>'
+          + '</div>'
+        + '</div>'
+        + '<div class="nh-cbody nt-rich">' + it.html + '</div>'
+      + '</article>';
+    }).join('');
+
+    body.querySelectorAll('[data-nh-cp]').forEach(function (b) {
+      b.onclick = function () {
+        var idx = Number(b.dataset.nhCp);
+        if (filtered[idx]) ncCopyTextInline(filtered[idx].plain, b);
+      };
+    });
+    body.querySelectorAll('[data-nh-ed]').forEach(function (b) {
+      b.onclick = function () {
+        if (b.dataset.nhEd && typeof ncOpenRecord === 'function') ncOpenRecord(b.dataset.nhEd);
+      };
+    });
+    nhSyncRecallStat();
+  };
+
+  function nhSyncRecallStat() {
+    var st = document.getElementById('nhRcStat');
+    if (!st) return;
+    var body = document.getElementById('nhBody');
+    var total = body ? body.querySelectorAll('.nt-clz').length : 0;
+    var rev = body ? body.querySelectorAll('.nt-clz.rev').length : 0;
+    st.textContent = total ? (rev + '/' + total + ' खुले · टैप करके जाँचें') : 'Cloze के लिए नोट में {{उत्तर}} लिखें';
+  }
+
+  window.nhToggleRecall = function () {
+    _nhRecall = !_nhRecall;
+    var pg = document.getElementById('notesHub');
+    var btn = document.getElementById('nhRecallBtn');
+    var bar = document.getElementById('nhRcBar');
+    if (pg) pg.classList.toggle('recall-on', _nhRecall);
+    if (btn) { btn.classList.toggle('on', _nhRecall); btn.setAttribute('aria-pressed', _nhRecall ? 'true' : 'false'); }
+    if (bar) bar.style.display = _nhRecall ? 'flex' : 'none';
+    if (!_nhRecall && pg) pg.querySelectorAll('.nt-clz.rev').forEach(function (x) { x.classList.remove('rev'); });
+    nhSyncRecallStat();
+    haptic('light');
+  };
+
+  window.nhRevealAll = function (show) {
+    var body = document.getElementById('nhBody');
+    if (!body) return;
+    body.querySelectorAll('.nt-clz').forEach(function (el) { el.classList.toggle('rev', !!show); });
+    nhSyncRecallStat();
+    haptic('light');
+  };
+
+  window.nhClearSearch = function () {
+    _nhQ = '';
+    var inp = document.getElementById('nhSearchIn');
+    var clr = document.getElementById('nhSearchClr');
+    if (inp) { inp.value = ''; inp.focus(); }
+    if (clr) clr.style.display = 'none';
+    nhRender();
+  };
+
+  window.nhResetFilters = function () {
+    _nhQ = ''; _nhCat = 'all'; _nhSub = 'all';
+    var inp = document.getElementById('nhSearchIn');
+    var clr = document.getElementById('nhSearchClr');
+    if (inp) inp.value = '';
+    if (clr) clr.style.display = 'none';
+    nhRender();
+  };
+
+  window.nhOpen = function () {
+    var pg = document.getElementById('notesHub');
+    if (!pg || _nhOpen) return;
+    _nhOpen = true;
+    nhRender();
+    pg.classList.add('show');
+    void pg.offsetWidth;
+    pg.classList.add('open');
+    pg.setAttribute('aria-hidden', 'false');
+    try { history.pushState({ nh: 1 }, ''); _nhPushed = true; } catch (e) { _nhPushed = false; }
+    haptic('light');
+  };
+
+  function nhFinishClose() {
+    var pg = document.getElementById('notesHub');
+    if (!pg || !_nhOpen) return;
+    _nhOpen = false;
+    _nhPushed = false;
+    pg.classList.remove('open');
+    pg.setAttribute('aria-hidden', 'true');
+    setTimeout(function () { if (!_nhOpen) pg.classList.remove('show'); }, 280);
+  }
+
+  window.nhClose = function () {
+    if (!_nhOpen) return;
+    if (_nhPushed) {
+      _nhPushed = false;
+      try { history.back(); return; } catch (e) {}
+    }
+    nhFinishClose();
+  };
+
+  window.addEventListener('popstate', function () {
+    if (_nhOpen && !(document.getElementById('ncPage') && document.getElementById('ncPage').classList.contains('open'))) {
+      nhFinishClose();
+    }
+  });
+
+  var nhIn = document.getElementById('nhSearchIn');
+  if (nhIn) {
+    nhIn.addEventListener('input', function () {
+      _nhQ = nhIn.value;
+      var clr = document.getElementById('nhSearchClr');
+      if (clr) clr.style.display = _nhQ ? 'grid' : 'none';
+      nhRender();
+    });
+  }
+
+  var nhBodyEl = document.getElementById('nhBody');
+  if (nhBodyEl) {
+    nhBodyEl.addEventListener('click', function (e) {
+      if (!_nhRecall) return;
+      var clz = e.target.closest('.nt-clz');
+      if (!clz) return;
+      clz.classList.toggle('rev');
+      nhSyncRecallStat();
+      haptic('light');
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var reSh = document.getElementById('recEditSheet');
+    if (reSh && reSh.classList.contains('on')) { closeRecEdit(); return; }
+    var tp = document.getElementById('spTgtPop');
+    if (tp && tp.style.display !== 'none') { closeTgtPop(); return; }
+    if (_nhOpen && !(document.getElementById('ncPage') && document.getElementById('ncPage').classList.contains('open'))) { nhClose(); }
+  });
+})();
+</script>
+
 </body>
 </html>
     
