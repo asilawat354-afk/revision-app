@@ -3556,7 +3556,7 @@ body.ws-t0:not(.ws-swiping) #wsPane1>.ws-bounce-wrap,body.ws-t2:not(.ws-swiping)
   <div class="ws-top" id="wsTop">
     <div class="ws-hl">
       <button type="button" class="ws-bi" id="wsBack" data-hold-label="Menu" aria-label="Menu" onclick="wsBack()"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h8.5"/></svg></button>
-      <div class="ws-ht"><div class="ws-title is-brand" id="wsTitle">Revision</div><button type="button" class="ws-live-chip" id="wsLiveChip" onclick="openStudyPage()" aria-label="चालू स्टडी सेशन खोलें" style="display:none"><i class="wlc-dot" aria-hidden="true"></i><span id="wsLiveChipT">00:00</span></button><div class="ws-sub" id="wsSub"></div></div>
+      <div class="ws-ht"><div class="ws-title is-brand" id="wsTitle">Revision</div><div class="v2-hseg" id="v2HdrSeg" role="tablist" aria-label="Sub-tabs"></div><span class="v2-hcnt" id="v2HdrCnt" style="display:none">0</span><button type="button" class="ws-live-chip" id="wsLiveChip" onclick="openStudyPage()" aria-label="चालू स्टडी सेशन खोलें" style="display:none"><i class="wlc-dot" aria-hidden="true"></i><span id="wsLiveChipT">00:00</span></button><div class="ws-sub" id="wsSub"></div></div>
     </div>
     <div class="ws-hr">
             <button type="button" class="ws-bi" id="wsNtBtn" data-hold-label="Note | Task" aria-label="Note और Task खोलें" onclick="nthOpen()"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 12l2 2 4-4"/><path d="M9 17h6"/></svg><i class="nt-hdr-dot" id="wsNtDot" aria-hidden="true"></i></button>
@@ -3567,6 +3567,9 @@ body.ws-t0:not(.ws-swiping) #wsPane1>.ws-bounce-wrap,body.ws-t2:not(.ws-swiping)
       </div>
       <button type="button" class="ws-bi" id="wsFilterBtn" data-hold-label="Filter & Sort" aria-label="Filter and Sort" onclick="openFSheet()"><svg viewBox="0 0 24 24" stroke-linejoin="round" style="stroke-width:2.35"><path d="M7.5 5v14M3.8 15.2L7.5 19l3.7-3.8"/><line x1="14.5" y1="5" x2="16" y2="5"/><line x1="14.5" y1="9.7" x2="17.8" y2="9.7"/><line x1="14.5" y1="14.3" x2="19.6" y2="14.3"/><line x1="14.5" y1="19" x2="21.5" y2="19"/></svg><span class="ws-badge" id="wsBadge">0</span></button>
       <button type="button" class="ws-bi" id="wsSylEditBtn" data-hold-label="Edit Syllabus" aria-label="Edit Syllabus" onclick="sylToggleEdit()" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 1 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="ws-bi" id="wsSylRenBtn" data-hold-label="नाम बदलें" aria-label="नाम बदलें" onclick="sylOpenRename()" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 1 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="ws-bi syl-bi-dng" id="wsSylDelBtn" data-hold-label="हटाएँ" aria-label="हटाएँ" onclick="sylDeleteSelected()" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button><button type="button" class="ws-bi" id="wsSylSelAllBtn" data-hold-label="सभी चुनें" aria-label="सभी चुनें" onclick="sylSmartSelect()" style="display:none"><svg viewBox="0 0 24 24"><path d="M3.5 7.5l2 2 3.8-4"/><path d="M3.5 16.5l2 2 3.8-4"/><path d="M12.5 7.5h8"/><path d="M12.5 16.5h8"/></svg></button><button type="button" class="ws-bi" id="wsClose" data-hold-label="Close" aria-label="Close" onclick="chCloseAll()" style="display:none"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      <button type="button" class="v2-hact" id="v2NotesCardsBtn" onclick="v2ToggleCards()" aria-pressed="false" aria-label="Flashcard मोड" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h6"/></svg><span>Cards</span></button>
+      <button type="button" class="v2-hact" id="v2NotesRecallBtn" onclick="v2ToggleRecall()" aria-pressed="false" aria-label="Active Recall मोड" style="display:none"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Recall</span></button>
+      <button type="button" class="v2-hact is-pri" id="v2PlanAddBtn" onclick="v2PlanQuickAdd()" aria-label="नया Task या Memo जोड़ें" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>नया</span></button>
       <div class="ws-sf" id="wsSf">
         <button type="button" class="ws-bi" data-hold-label="Back" aria-label="Back" onclick="dsBack()"><svg viewBox="0 0 24 24"><path d="M20 12H4M10 18l-6-6 6-6"/></svg></button>
         <input type="text" class="ds-in" id="dsIn" placeholder="Search" autocomplete="off" inputmode="search" enterkeyhint="search">
@@ -3590,6 +3593,94 @@ body.ws-t0:not(.ws-swiping) #wsPane1>.ws-bounce-wrap,body.ws-t2:not(.ws-swiping)
   </header>
   <div class="fs-active" id="wsPills" style="display:none"></div>
   <div class="ws-vp" id="wsVp"><div class="ws-track" id="wsTrack"><div class="ws-pane" id="wsPane0"></div><div class="ws-pane" id="wsPane1"></div><div class="ws-pane" id="wsPane2"></div></div></div>
+  <!-- V2 Embedded First-Class Study Notes Pane -->
+  <div class="v2-pane" id="v2NotesPane" aria-label="Study Notes" style="display:none">
+    <div class="v2-p-ctl">
+      <div class="nh-search-box">
+        <svg class="nh-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input type="text" id="v2NhSearchIn" class="nh-sin" placeholder="Study Notes, सूत्र, ग़लती, लिंक खोजें..." autocomplete="off" inputmode="search">
+        <button type="button" id="v2NhSearchClr" class="nh-sclr" onclick="v2NhClearSearch()" aria-label="साफ़ करें" style="display:none"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div class="nh-rc-bar" id="v2NhRcBar" style="display:none">
+        <div class="nh-rc-info"><b>Recall मोड</b><span id="v2NhRcStat">ब्लर उत्तर पर टैप करें</span></div>
+        <div class="nh-rc-acts">
+          <button type="button" class="nh-rc-btn" onclick="v2NhRevealAll(true)">सब दिखाएँ</button>
+          <button type="button" class="nh-rc-btn off" onclick="v2NhRevealAll(false)">छिपाएँ</button>
+        </div>
+      </div>
+      <div class="nh-strip" id="v2NhCatStrip" role="tablist" aria-label="नोट प्रकार"></div>
+      <div class="nh-strip is-sub" id="v2NhSubStrip" role="tablist" aria-label="विषय"></div>
+    </div>
+    <div class="v2-p-body" id="v2NhBody"></div>
+  </div>
+  <!-- V2 Embedded First-Class Plan (Tasks | Memo) Pane -->
+  <div class="v2-pane" id="v2PlanPane" aria-label="Tasks and Memo" style="display:none">
+    <div class="v2-p-ctl">
+      <div class="nh-search-box">
+        <svg class="nh-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input type="text" id="v2PlSearchIn" class="nh-sin" placeholder="Tasks या Memos खोजें..." autocomplete="off" inputmode="search">
+        <button type="button" id="v2PlSearchClr" class="nh-sclr" onclick="v2PlClearSearch()" aria-label="साफ़ करें" style="display:none"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <div class="v2-p-body" id="v2PlBody"></div>
+  </div>
+  <!-- V2 Magnetic Live Timer Pill (Sits directly above Floating Pill Dock) -->
+  <div class="v2-live-wrap" id="v2LiveWrap" aria-hidden="true">
+    <div class="v2-live-pill" id="v2LivePill">
+      <button type="button" class="v2-lp-tap" onclick="openStudyPage()" aria-label="चालू स्टडी सेशन खोलें">
+        <i class="v2-lp-dot" aria-hidden="true"></i>
+        <div class="v2-lp-meta">
+          <b id="v2LpTitle">Study Session</b>
+          <span id="v2LpSub">फोकस चालू</span>
+        </div>
+        <span class="v2-lp-clock" id="v2LpClock">00:00</span>
+      </button>
+      <div class="v2-lp-acts">
+        <button type="button" class="v2-lp-btn pri" id="v2LpPlayBtn" onclick="anLiveToggle()" aria-label="पॉज़ या जारी रखें"></button>
+        <button type="button" class="v2-lp-btn end" onclick="anLiveEnd()" aria-label="सेशन समाप्त करें"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor" stroke="none"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <!-- V2 Floating Bottom Pill Dock -->
+  <nav class="v2-dock-wrap" id="v2DockWrap" aria-label="Main Navigation">
+    <div class="v2-dock" id="v2Dock">
+      <button type="button" class="v2-dtab on" data-v2t="home" onclick="v2Go('home')" aria-label="Home">
+        <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="v2-dtab" data-v2t="study" onclick="v2Go('study')" aria-label="Study">
+        <svg viewBox="0 0 24 24"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>
+        <span>Study</span>
+      </button>
+      <button type="button" class="v2-dfab" id="v2FabBtn" onclick="v2ToggleQuick()" aria-label="नया जोड़ें" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" class="v2-dtab" data-v2t="notes" onclick="v2Go('notes')" aria-label="Study Notes">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>
+        <span>Notes</span>
+      </button>
+      <button type="button" class="v2-dtab" data-v2t="plan" onclick="v2Go('plan')" aria-label="Tasks & Memo">
+        <span class="v2-dic-w"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 12l2 2 4-4"/></svg><i class="v2-dd-dot" id="v2PlanDot" aria-hidden="true"></i></span>
+        <span>Plan</span>
+      </button>
+    </div>
+  </nav>
+  <!-- V2 Quick Create Action Sheet (Center + Button) -->
+  <div class="v2-qscrim" id="v2QScrim" onclick="v2CloseQuick()" aria-hidden="true"></div>
+  <div class="v2-qsheet" id="v2QSheet" role="dialog" aria-modal="true" aria-label="नया जोड़ें" aria-hidden="true">
+    <button type="button" class="v2-qitem is-sess" onclick="v2QuickAct('session')">
+      <span class="v2-qic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 1.8"/><path d="M9 2h6"/></svg></span>
+      <span class="v2-qtx"><b>नया Study Session</b><small>टाइमर या मैनुअल पढ़ाई शुरू करें</small></span>
+    </button>
+    <button type="button" class="v2-qitem is-task" onclick="v2QuickAct('task')">
+      <span class="v2-qic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+      <span class="v2-qtx"><b>नया Task</b><small>आज, कल या किसी तारीख का काम लिखें</small></span>
+    </button>
+    <button type="button" class="v2-qitem is-memo" onclick="v2QuickAct('memo')">
+      <span class="v2-qic"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span>
+      <span class="v2-qtx"><b>नया Memo</b><small>कोई बात, प्लान या लेक्चर पॉइंट याद रखें</small></span>
+    </button>
+  </div>
   <div class="syl-island-wrap" id="sylIslandWrap" aria-hidden="true"><div class="syl-island" id="sylIsland" role="toolbar" aria-label="Syllabus Edit Controls"></div></div>
 </section>
 
@@ -3733,8 +3824,8 @@ function build(){
  $('sbBody').innerHTML=
   '<div class="sb-sec">Quick Controls</div>'
   +'<div class="sb-grp">'
-  +row('notetask','nt','Note | Task',ntc?(ntc+' बाकी'):'खोलें')
-  +row('noteshub','nh','Notes &amp; Formulas',nhc?String(nhc):'Hub')
+  +row('notetask','nt','Tasks | Memo',ntc?(ntc+' बाकी'):'खोलें')
+  +row('noteshub','nh','Study Notes',nhc?String(nhc):'सभी')
   +row('','df','Difficulty',diffBadge(df),'diff')
   +row('','vw','View Mode',vwLabel(),'view')
   +'</div>'
@@ -6061,6 +6152,7 @@ function spFabPaint() {   // v60: लाइव पिल की जगह Analyt
   if (typeof anLiveTick === 'function') anLiveTick();
   if (typeof anGoalLiveSync === 'function') anGoalLiveSync();
   if (typeof wsLiveChipSync === 'function') wsLiveChipSync();
+  if (typeof v2LiveSync === 'function') v2LiveSync();
   if (window.__fabSync) window.__fabSync();
 }
 function openStudyPage() {
@@ -6092,7 +6184,7 @@ function spCloseNow() { if (spOpen) spFinish(); }
     const bc = document.body.classList;
     const live = !!(state.run || state.elapsed > 0);
     const onHist = bc.contains('ws-t1');
-    const show = bc.contains('in-ws') && onHist && !live && wsOpen && !['sp-open', 'ws-sel', 'ds-on', 'tl-open', 'sb-open', 'chp-on', 'syl-edit-on'].some(c => bc.contains(c));
+    const show = !bc.contains('v2-ui') && bc.contains('in-ws') && onHist && !live && wsOpen && !['sp-open', 'ws-sel', 'ds-on', 'tl-open', 'sb-open', 'chp-on', 'syl-edit-on'].some(c => bc.contains(c));
     fab.classList.toggle('hide', !show);
   };
   new MutationObserver(sync).observe(vs, { attributes: true, attributeFilter: ['class'] });
@@ -9707,6 +9799,7 @@ function wsRenderCore() {
   wsHdrSync();
   sylRenderIsland(lvl);
   if (typeof wsLiveChipSync === 'function') wsLiveChipSync();
+  if (typeof v2SyncHeader === 'function') v2SyncHeader();
   wsK1 = k1; wsPl = plvl; wsTp = wsTab;
 }
 var wsK1, wsPl, wsTp;
@@ -9854,7 +9947,7 @@ function exitWSDirect() {
   wsHdrOff = 0; wsApplyHdr(0, false);
   navAfterWS();
 }
-function wsBack() { if (wsTab === 2) { if (sylEdit && sylSel.size > 0) { sylClearSel(); return; } if (sylEdit && sylCurrentLvl() <= sylEditRoot) { sylToggleEdit(false); return; } if (chSt.sub) { history.back(); return; } } if (window.sbOpen) window.sbOpen(); }   // wsDepth में root का entry भी गिना जाता है, इसलिए गहराई chSt.sub से देखते हैं
+function wsBack() { if (document.body.classList.contains('v2-tab-notes') || document.body.classList.contains('v2-tab-plan')) { if (window.sbOpen) window.sbOpen(); return; } if (wsTab === 2) { if (sylEdit && sylSel.size > 0) { sylClearSel(); return; } if (sylEdit && sylCurrentLvl() <= sylEditRoot) { sylToggleEdit(false); return; } if (chSt.sub) { history.back(); return; } } if (window.sbOpen) window.sbOpen(); }   // wsDepth में root का entry भी गिना जाता है, इसलिए गहराई chSt.sub से देखते हैं
 function wsPop(silent) {
   if (window.__sbIsOpen && window.__sbIsOpen()) { window.sbClose(); return true; }
   if (g('ds').classList.contains('open')) { dsCloseDirect(); if (wsTab === 2) wsRender(); return true; }
@@ -9863,6 +9956,7 @@ function wsPop(silent) {
   if (wsOpen && wsTab === 2 && sylEdit && sylSel.size > 0) { sylClearSel(); return true; }
   if (wsOpen && wsTab === 2 && sylEdit && sylCurrentLvl() <= sylEditRoot) { sylToggleEdit(false); return true; }
   if (wsOpen && wsTab === 2 && chSt.sub) { chBackDo(silent); return true; }
+  if (typeof v2BackStep === 'function' && v2BackStep()) return true;
   if (wsOpen && wsTab !== 0) { wsSetTab(0); return true; }
   return false;
 }
@@ -9890,7 +9984,7 @@ function wsSetTab(i) {
     const trk = g('wsTrack');
     if (trk) trk.style.transition = 'none';
   }
-  wsTab = i; wsRender();
+  wsTab = i; if (typeof v2OnWsTab === 'function') v2OnWsTab(i); wsRender();
   if (i === 1 || i === 2) requestAnimationFrame(() => { try { hxHydrateNotes(g('wsPane' + i)); } catch (e) {} });
   if (jumpDeep) {
     const pn = g('wsPane2');
@@ -10007,7 +10101,7 @@ g('wsPopList').addEventListener('click', e => {
   };
   vp.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) { ign = true; if (sw) snapBack(); return; }   // दूसरी उंगली आते ही स्वाइप रद्द
-    if (selMode || wsSearchOn() || (wsTab === 2 && (chSt.sub || sylEdit)) || e.target.closest('.tc, .fs-active')) { ign = true; return; }
+    if (document.body.classList.contains('v2-ui') || selMode || wsSearchOn() || (wsTab === 2 && (chSt.sub || sylEdit)) || e.target.closest('.tc, .fs-active')) { ign = true; return; }
     stEl = e.target;
     hab = !!e.target.closest('.habit-card');   // 7-day habit card: अपना हफ़्ता-स्वाइप है; सिर्फ़ तब पेज स्वाइप जब बदलने को कुछ न बचा हो (नीचे देखें)
     ign = false; sw = false; dx = 0; t0 = Date.now(); sx = e.touches[0].clientX; sy = e.touches[0].clientY;
@@ -10676,6 +10770,7 @@ function wsExitAll() {
       if (rx) rx.click(); else rvEl.classList.remove('on');
       return;
     }
+    if (typeof v2QuickIsOpen === 'function' && v2QuickIsOpen()) { v2CloseQuick(); return; }
     const ntSh = document.getElementById('ntSheet');
     if (ntSh && ntSh.classList.contains('on') && typeof ntCloseSheet === 'function') { ntCloseSheet(); return; }
     const reEl = document.getElementById('recEditSheet');
@@ -10704,6 +10799,7 @@ function wsExitAll() {
       if (fsOpen || g('wsPop').classList.contains('open')) { if (wsPop()) return; }
       if (wsTab === 2 && sylEdit && (sylSel.size > 0 || sylCurrentLvl() <= sylEditRoot)) { wsPop(); return; }
       if (wsTab === 2 && chSt.sub) { history.back(); return; }
+      if (typeof v2BackStep === 'function' && v2BackStep()) return;
       if (wsPop()) return;
     }
     if (wsPop()) return;
@@ -14248,6 +14344,7 @@ function ncOut() {   // एडिटर -> session NT (साझा) या Hist
       try { if (typeof wsRender === 'function' && wsOpen) wsRender(); } catch (e) {}
       try { if (window.__ntTele) window.__ntTele(); } catch (e) {}
       try { if (typeof nhIsOpen === 'function' && nhIsOpen() && typeof nhRender === 'function') nhRender(); } catch (e) {}
+      try { if (typeof v2RenderNotes === 'function') v2RenderNotes(); } catch (e) {}
     }
     return;
   }
@@ -16140,6 +16237,7 @@ function anLiveTick(){
   }
  }
  if(typeof anGoalLiveSync==='function')anGoalLiveSync();
+ if(typeof v2LiveSync==='function')v2LiveSync();
 }
 function wsLiveChipSync(){
  var chip=document.getElementById('wsLiveChip');if(!chip)return;
@@ -16312,7 +16410,7 @@ function anRender(){const goal=document.getElementById('anGoal'),sub=document.ge
        +'</div>')
    +'<div class="dg-acts">'
     +'<button type="button" class="dg-btn pri'+(typeof state!=='undefined'&&state.run?' is-live':'')+'" id="anNewSessBtn">'+icPlus+'<span>'+sessLbl+'</span></button>'
-    +'<button type="button" class="dg-btn sec dg-hub-btn" id="anNotesHubBtn" aria-label="Notes & Formulas Hub">'+icHub+'<span>नोट्स</span>'+(nhCnt?'<em>'+nhCnt+'</em>':'')+'</button>'
+    +'<button type="button" class="dg-btn sec dg-hub-btn" id="anNotesHubBtn" aria-label="Study Notes">'+icHub+'<span>Study Notes</span>'+(nhCnt?'<em>'+nhCnt+'</em>':'')+'</button>'
    +'</div>'
   +'</div>'
  +'</div>';
@@ -28276,6 +28374,668 @@ html[data-theme="light"] .nts-sheet {
   pointer-events: none;
 }
 
+
+/* --- 42. v66: V2 SMART LAYOUT (SINGLE-ROW INLINE HEADER + FLOATING PILL DOCK + MAGNETIC LIVE PILL + FLASHCARDS) --- */
+
+body.v2-ui .ws-tabs {
+  display: none !important;
+}
+body.v2-ui #wsNtBtn,
+body.v2-ui #wsLiveChip {
+  display: none !important;
+}
+body.v2-ui .ws-top {
+  position: relative !important;
+  height: 54px !important;
+  min-height: 54px !important;
+}
+body.v2-ui .ws-top::after {
+  content: "";
+  display: block;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: var(--fade-line);
+}
+body.v2-ui .ws.syl-has-crumb .ws-top::after {
+  display: none !important;
+}
+
+.v2-hseg {
+  display: none;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--pebble-border, var(--border));
+  gap: 2px;
+  flex: none;
+}
+body.v2-ui .v2-hseg.show {
+  display: inline-flex;
+}
+.v2-hs-btn {
+  height: 30px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.v2-hs-btn em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4.5px;
+  border-radius: 99px;
+  background: var(--surface-hover);
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.v2-hs-btn.on {
+  background: var(--pebble-bg, var(--surface));
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+html[data-theme="light"] .v2-hs-btn.on {
+  background: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+.v2-hs-btn.on em {
+  background: var(--primary-dim);
+  color: var(--primary);
+}
+.v2-hcnt {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-dim);
+  color: var(--primary);
+  flex: none;
+}
+
+.v2-hact {
+  height: 33px;
+  padding: 0 11px;
+  margin-left: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--surface-elevated);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: none;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+.v2-hact:active { transform: scale(0.95); }
+.v2-hact svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.v2-hact.on {
+  background: var(--primary-dim);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.v2-hact.is-pri {
+  border: 0;
+  background: var(--primary);
+  color: #ffffff;
+  padding: 0 13px;
+}
+
+body.v2-ui.v2-hsub-0 #wsPane0 .stats-row,
+body.v2-ui.v2-hsub-0 #wsPane0 #weeklyHabitCard,
+body.v2-ui.v2-hsub-0 #wsPane0 #anSubj {
+  display: none !important;
+}
+body.v2-ui.v2-hsub-1 #wsPane0 #anLive,
+body.v2-ui.v2-hsub-1 #wsPane0 #anGoal,
+body.v2-ui.v2-hsub-1 #wsPane0 #anDue,
+body.v2-ui.v2-hsub-1 #wsPane0 #anNtTasks {
+  display: none !important;
+}
+body.v2-ui.v2-tab-home.v2-hsub-0 #v2LiveWrap.v2-on-home-today {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+.v2-pane {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+.v2-p-ctl {
+  flex: none;
+  padding: 10px 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
+}
+.v2-p-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px 14px calc(108px + var(--sab));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body.v2-ui.v2-live-on .v2-p-body {
+  padding-bottom: calc(168px + var(--sab));
+}
+body.v2-ui:not(.ws-deep):not(.ws-sel) #wsPane0,
+body.v2-ui:not(.ws-deep):not(.ws-sel) #wsPane1,
+body.v2-ui:not(.ws-deep):not(.ws-sel) #sylScr0 {
+  padding-bottom: calc(108px + var(--sab)) !important;
+}
+body.v2-ui.v2-live-on:not(.ws-deep):not(.ws-sel) #wsPane0,
+body.v2-ui.v2-live-on:not(.ws-deep):not(.ws-sel) #wsPane1,
+body.v2-ui.v2-live-on:not(.ws-deep):not(.ws-sel) #sylScr0 {
+  padding-bottom: calc(168px + var(--sab)) !important;
+}
+
+#v2NotesPane.recall-on .nt-clz,
+.v2-fc-card .nt-clz {
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface-elevated));
+  color: transparent;
+  text-shadow: 0 0 9px var(--text);
+  border: 1px dashed color-mix(in srgb, var(--primary) 45%, transparent);
+  transition: color 0.16s ease, text-shadow 0.16s ease, background-color 0.16s ease;
+}
+#v2NotesPane.recall-on .nt-clz.rev,
+.v2-fc-card .nt-clz.rev,
+.v2-fc-card.is-rev .nt-clz {
+  color: var(--d-easy, #30d158);
+  text-shadow: none;
+  background: rgba(52, 211, 153, 0.14);
+  border-style: solid;
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.v2-fc-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 2px;
+}
+.v2-fc-prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.v2-fc-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--surface-elevated);
+  overflow: hidden;
+}
+.v2-fc-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+.v2-fc-cnt {
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.v2-fc-card {
+  min-height: 230px;
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--pebble-bg, var(--surface));
+  border: 1px solid var(--pebble-border, var(--border));
+  border-top: 3.5px solid var(--nc, var(--primary));
+  box-shadow: var(--pebble-shadow, var(--shadow-card));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+}
+.v2-fc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v2-fc-body {
+  flex: 1;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.v2-fc-hint {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.v2-fc-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.v2-fc-btn {
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--pebble-border, var(--border));
+  background: var(--pebble-bg, var(--surface));
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 750;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.v2-fc-btn:active { transform: scale(0.97); }
+.v2-fc-btn.pri {
+  border: 0;
+  background: var(--primary);
+  color: #ffffff;
+}
+.v2-fc-btn:disabled { opacity: 0.4; pointer-events: none; }
+
+.v2-live-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(80px + var(--sab));
+  margin: 0 auto;
+  max-width: 520px;
+  padding: 0 14px;
+  z-index: 97;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v2-live-wrap.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+body.sp-open .v2-live-wrap,
+body.ws-deep .v2-live-wrap,
+body.ws-sel .v2-live-wrap,
+body.syl-edit-on .v2-live-wrap,
+body.sb-open .v2-live-wrap,
+body.tl-open .v2-live-wrap,
+body:has(#ds.open) .v2-live-wrap,
+body:has(#ncPage.open) .v2-live-wrap {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(20px) !important;
+}
+.v2-live-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 18px;
+  background: rgba(20, 22, 28, 0.94);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--d-easy, #30d158) 38%, var(--border));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+html[data-theme="light"] .v2-live-pill {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+.v2-live-pill.is-paused {
+  border-color: color-mix(in srgb, var(--d-med, #fbbf24) 40%, var(--border));
+}
+.v2-lp-tap {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-lp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--d-easy, #30d158);
+  flex: none;
+  animation: alcPulse 1.3s ease-in-out infinite;
+}
+.v2-live-pill.is-paused .v2-lp-dot {
+  background: var(--d-med, #fbbf24);
+  animation: none;
+}
+.v2-lp-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.v2-lp-meta b {
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+.v2-lp-meta span {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+.v2-lp-clock {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--d-easy, #30d158);
+  flex: none;
+  margin-right: 2px;
+}
+.v2-live-pill.is-paused .v2-lp-clock {
+  color: var(--d-med, #fbbf24);
+}
+.v2-lp-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.v2-lp-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.v2-lp-btn:active { transform: scale(0.92); }
+.v2-lp-btn svg { width: 14px; height: 14px; }
+.v2-lp-btn.pri { background: var(--primary); color: #ffffff; }
+.v2-lp-btn.end { background: rgba(248, 113, 113, 0.16); color: var(--d-hard, #f87171); }
+
+.v2-dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(10px + var(--sab));
+  margin: 0 auto;
+  max-width: 520px;
+  padding: 0 14px;
+  z-index: 98;
+  pointer-events: none;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+body.ws-deep .v2-dock-wrap,
+body.ws-sel .v2-dock-wrap,
+body.syl-edit-on .v2-dock-wrap,
+body.sp-open .v2-dock-wrap,
+body.sb-open .v2-dock-wrap,
+body.tl-open .v2-dock-wrap,
+body:has(#ds.open) .v2-dock-wrap,
+body:has(#ncPage.open) .v2-dock-wrap {
+  transform: translateY(130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.v2-dock {
+  pointer-events: auto;
+  height: 62px;
+  padding: 0 8px;
+  border-radius: 31px;
+  background: rgba(20, 21, 26, 0.92);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  align-items: center;
+  gap: 2px;
+}
+html[data-theme="light"] .v2-dock {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.13);
+}
+html.native-lite .v2-dock,
+html.native-lite .v2-live-pill {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.v2-dtab {
+  height: 50px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: color 0.16s ease, background-color 0.16s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.v2-dtab:active { transform: scale(0.94); }
+.v2-dtab svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.95;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.v2-dtab span {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.v2-dtab.on {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+}
+.v2-dtab.on svg { stroke-width: 2.25; }
+.v2-dic-w {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.v2-dd-dot {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--d-easy, #30d158);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.v2-dd-dot.on { opacity: 1; transform: scale(1); }
+.v2-dd-dot.is-draft { background: var(--d-med, #fbbf24); }
+
+.v2-dfab {
+  width: 46px;
+  height: 46px;
+  margin: 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 38%, transparent);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.v2-dfab:active { transform: scale(0.91); }
+.v2-dfab svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.v2-dfab.open svg { transform: rotate(45deg); }
+
+.v2-qscrim {
+  position: fixed;
+  inset: 0;
+  z-index: 104;
+  background: rgba(0, 0, 0, 0.44);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.v2-qscrim.on { opacity: 1; pointer-events: auto; }
+.v2-qsheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(82px + var(--sab));
+  margin: 0 auto;
+  width: min(320px, calc(100vw - 28px));
+  z-index: 105;
+  padding: 8px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--pebble-border, var(--border));
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 0;
+  transform: translateY(14px) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="light"] .v2-qsheet {
+  background: #ffffff;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+}
+.v2-qsheet.on {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.v2-qitem {
+  width: 100%;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.v2-qitem:active { background: var(--surface-hover); }
+.v2-qic {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.v2-qic svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.v2-qitem.is-sess .v2-qic { background: var(--primary-dim); color: var(--primary); }
+.v2-qitem.is-task .v2-qic { background: rgba(48, 209, 88, 0.14); color: var(--d-easy, #30d158); }
+.v2-qitem.is-memo .v2-qic { background: rgba(56, 189, 248, 0.14); color: var(--accent, #38bdf8); }
+.v2-qtx { min-width: 0; flex: 1; }
+.v2-qtx b { display: block; font-size: 14px; font-weight: 750; color: var(--text); line-height: 1.25; }
+.v2-qtx small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
 .syl-d-addrow svg {
   width: 15px;
   height: 15px;
@@ -29038,7 +29798,7 @@ html[data-theme="light"] .nts-sheet {
   <div class="nts-head">
     <div class="nts-modes" id="ntModes" role="tablist" aria-label="Task या Note">
       <button type="button" class="nts-mode on" data-ntm="task" role="tab" aria-selected="true">Task</button>
-      <button type="button" class="nts-mode" data-ntm="note" role="tab" aria-selected="false">Note</button>
+      <button type="button" class="nts-mode" data-ntm="note" role="tab" aria-selected="false">Memo</button>
     </div>
     <button type="button" class="re-x" onclick="ntCloseSheet()" aria-label="बंद करें">
       <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -29178,6 +29938,8 @@ html[data-theme="light"] .nts-sheet {
     ntSyncHeaderDot();
     if (_nthOpen) nthRender();
     if (typeof anRenderNtTasks === 'function') anRenderNtTasks();
+    if (typeof v2RenderPlan === 'function') v2RenderPlan();
+    if (typeof v2SyncPlanDot === 'function') v2SyncPlanDot();
     if (typeof spNtRender === 'function') spNtRender();
     if (typeof wsOpen !== 'undefined' && wsOpen && typeof wsTab !== 'undefined' && wsTab === 2 && typeof chSt !== 'undefined' && chSt.lec && typeof wsRender === 'function') wsRender();
     if (typeof window.__sbSync === 'function') window.__sbSync();
@@ -29636,7 +30398,7 @@ html[data-theme="light"] .nts-sheet {
     ntRenderSuggestions();
     ntRenderBrowse();
     var sb = document.getElementById('ntSaveBtn');
-    if (sb) sb.textContent = _ntEditId ? 'बदलाव सेव करें' : (isTask ? 'Task जोड़ें' : 'Note सेव करें');
+    if (sb) sb.textContent = _ntEditId ? 'बदलाव सेव करें' : (isTask ? 'Task जोड़ें' : 'Memo सेव करें');
   }
 
   window.ntOpenSheet = function (opt) {
@@ -29767,7 +30529,7 @@ html[data-theme="light"] .nts-sheet {
       });
       ntClearDraft();
       _nthTab = _ntMode;
-      msg = _ntMode === 'task' ? 'Task जुड़ गया' : 'Note सेव हुआ';
+      msg = _ntMode === 'task' ? 'Task जुड़ गया' : 'Memo सेव हुआ';
     }
 
     ntSetAll(arr);
@@ -29882,7 +30644,7 @@ html[data-theme="light"] .nts-sheet {
     if (upcoming.length || dueNow.length > 4) {
       foot = '<div class="an-nt-foot">'
         + (upcoming.length ? '<button type="button" class="an-nt-link" onclick="nthOpen(\'task\')">आगे के Tasks: <b>' + upcoming.length + '</b> ›</button>' : '<span></span>')
-        + '<button type="button" class="an-nt-link" onclick="nthOpen(\'task\')"><b>Note | Task खोलें ›</b></button>'
+        + '<button type="button" class="an-nt-link" onclick="v2Go(\'plan\',\'task\')"><b>Tasks | Memo खोलें ›</b></button>'
       + '</div>';
     }
 
@@ -29914,7 +30676,7 @@ html[data-theme="light"] .nts-sheet {
     var icBox = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/></svg>';
     return '<div class="nt-lec-card">'
       + '<div class="nt-lec-hd">'
-        + '<b>' + icBox + '<span>Note | Task (' + items.length + ')</span></b>'
+        + '<b>' + icBox + '<span>Tasks | Memo (' + items.length + ')</span></b>'
         + '<button type="button" class="an-nt-add" data-nls="' + esc(sub) + '" data-nlc="' + esc(chap) + '" data-nll="' + esc(lec) + '" onclick="ntOpenSheet({sub:this.dataset.nls,chap:this.dataset.nlc,lec:this.dataset.nll})">+ लिखें</button>'
       + '</div>'
       + '<div class="nt-lec-list">'
@@ -29925,7 +30687,7 @@ html[data-theme="light"] .nts-sheet {
             + (isT ? '<button type="button" class="nt-chk' + (it.done ? ' on' : '') + '" onclick="ntToggleDone(\'' + esc(it.id) + '\')" aria-label="Task बदलें">' + (it.done ? ckSvg : '') + '</button>' : '')
             + '<div class="nt-lec-m">'
               + '<div class="nt-lec-txt' + (it.done ? ' is-strike' : '') + '">' + esc(it.text) + '</div>'
-              + '<div class="nt-lec-meta"><span>' + (isT ? 'Task' : 'Note') + '</span>' + (it.lec ? '' : '<span>· पूरा चैप्टर</span>') + (isT && !it.done ? ntDueBadgeHTML(it.due) : '') + '</div>'
+              + '<div class="nt-lec-meta"><span>' + (isT ? 'Task' : 'Memo') + '</span>' + (it.lec ? '' : '<span>· पूरा चैप्टर</span>') + (isT && !it.done ? ntDueBadgeHTML(it.due) : '') + '</div>'
               + lk
             + '</div>'
           + '</div>';
@@ -30053,6 +30815,823 @@ html[data-theme="light"] .nts-sheet {
     if (typeof anRenderNtTasks === 'function') anRenderNtTasks();
     if (typeof spNtRender === 'function') spNtRender();
   }, 120);
+})();
+</script>
+
+
+<script id="ruV66SmartLayout">
+(function () {
+  document.body.classList.add('v2-ui', 'v2-tab-home', 'v2-hsub-0');
+
+  var _v2Tab = 'home';
+  var _v2HomeSub = 0;
+  var _v2StudySub = 'syl';
+  var _v2PlanSub = 'task';
+  var _v2QuickOpen = false;
+
+  var _v2NhQ = '', _v2NhCat = 'all', _v2NhSub = 'all';
+  var _v2NhRecall = false, _v2NhCards = false, _v2FcIdx = 0;
+  var _v2PlQ = '', _v2PlShowDone = false;
+
+  function setBodyTabClasses() {
+    var bc = document.body.classList;
+    bc.toggle('v2-tab-home', _v2Tab === 'home');
+    bc.toggle('v2-tab-study', _v2Tab === 'study');
+    bc.toggle('v2-tab-notes', _v2Tab === 'notes');
+    bc.toggle('v2-tab-plan', _v2Tab === 'plan');
+    bc.toggle('v2-hsub-0', _v2HomeSub === 0);
+    bc.toggle('v2-hsub-1', _v2HomeSub === 1);
+  }
+
+  function syncDock() {
+    document.querySelectorAll('#v2Dock .v2-dtab').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.v2t === _v2Tab);
+    });
+    v2SyncPlanDot();
+  }
+
+  window.v2SyncPlanDot = function () {
+    var dot = document.getElementById('v2PlanDot');
+    if (!dot) return;
+    var hasDraft = false;
+    try {
+      var dr = jget('ru_nt_draft_v1', null);
+      hasDraft = !!(dr && (String(dr.text || '').trim() || String(dr.url || '').trim()));
+    } catch (e) {}
+    var d = new Date(); d.setHours(0, 0, 0, 0);
+    var td = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    var all = typeof ntGetAll === 'function' ? ntGetAll() : [];
+    var hasDue = all.some(function (x) { return x && x.kind === 'task' && !x.done && x.due && x.due <= td; });
+    dot.classList.toggle('on', hasDraft || hasDue);
+    dot.classList.toggle('is-draft', hasDraft);
+  };
+
+  window.v2SyncHeader = function () {
+    var seg = document.getElementById('v2HdrSeg');
+    var ttl = document.getElementById('wsTitle');
+    var cnt = document.getElementById('v2HdrCnt');
+    var cBtn = document.getElementById('v2NotesCardsBtn');
+    var rBtn = document.getElementById('v2NotesRecallBtn');
+    var pBtn = document.getElementById('v2PlanAddBtn');
+    var vp = document.getElementById('wsVp');
+    var nPane = document.getElementById('v2NotesPane');
+    var pPane = document.getElementById('v2PlanPane');
+    var pills = document.getElementById('wsPills');
+    if (!seg || !ttl) return;
+
+    var isDeep = document.body.classList.contains('ws-deep');
+    var isSel = document.body.classList.contains('ws-sel');
+
+    if (vp) vp.style.display = (_v2Tab === 'home' || _v2Tab === 'study') ? '' : 'none';
+    if (nPane) nPane.style.display = _v2Tab === 'notes' ? 'flex' : 'none';
+    if (pPane) pPane.style.display = _v2Tab === 'plan' ? 'flex' : 'none';
+    if (pills && (_v2Tab === 'notes' || _v2Tab === 'plan')) pills.style.display = 'none';
+
+    if (_v2Tab === 'notes' || _v2Tab === 'plan') {
+      ['wsSearchBtn', 'wsVw', 'wsFilterBtn', 'wsSylEditBtn', 'wsSylRenBtn', 'wsSylDelBtn', 'wsSylSelAllBtn'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      var bk = document.getElementById('wsBack');
+      if (bk) {
+        bk.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h8.5"/></svg>';
+        bk.setAttribute('aria-label', 'Menu');
+      }
+    }
+
+    if (cBtn) { cBtn.style.display = _v2Tab === 'notes' ? 'inline-flex' : 'none'; cBtn.classList.toggle('on', _v2NhCards); cBtn.setAttribute('aria-pressed', _v2NhCards ? 'true' : 'false'); }
+    if (rBtn) { rBtn.style.display = (_v2Tab === 'notes' && !_v2NhCards) ? 'inline-flex' : 'none'; rBtn.classList.toggle('on', _v2NhRecall); rBtn.setAttribute('aria-pressed', _v2NhRecall ? 'true' : 'false'); }
+    if (pBtn) { pBtn.style.display = _v2Tab === 'plan' ? 'inline-flex' : 'none'; }
+
+    if (isDeep || isSel) {
+      seg.classList.remove('show');
+      seg.innerHTML = '';
+      ttl.style.display = '';
+      if (cnt) cnt.style.display = 'none';
+    } else if (_v2Tab === 'home') {
+      ttl.style.display = 'none';
+      if (cnt) cnt.style.display = 'none';
+      seg.classList.add('show');
+      seg.innerHTML = '<button type="button" class="v2-hs-btn' + (_v2HomeSub === 0 ? ' on' : '') + '" onclick="v2SetHomeSub(0)">आज</button>'
+        + '<button type="button" class="v2-hs-btn' + (_v2HomeSub === 1 ? ' on' : '') + '" onclick="v2SetHomeSub(1)">आँकड़े</button>';
+    } else if (_v2Tab === 'study') {
+      ttl.style.display = 'none';
+      if (cnt) cnt.style.display = 'none';
+      seg.classList.add('show');
+      var isSyl = wsTab === 2;
+      seg.innerHTML = '<button type="button" class="v2-hs-btn' + (isSyl ? ' on' : '') + '" onclick="v2SetStudySub(\'syl\')">Syllabus</button>'
+        + '<button type="button" class="v2-hs-btn' + (!isSyl ? ' on' : '') + '" onclick="v2SetStudySub(\'hist\')">History</button>';
+    } else if (_v2Tab === 'notes') {
+      seg.classList.remove('show');
+      seg.innerHTML = '';
+      ttl.style.display = '';
+      ttl.classList.add('is-brand');
+      ttl.textContent = 'Study Notes';
+      if (cnt) cnt.style.display = 'inline-flex';
+    } else if (_v2Tab === 'plan') {
+      ttl.style.display = 'none';
+      if (cnt) cnt.style.display = 'none';
+      seg.classList.add('show');
+      var allNT = typeof ntGetAll === 'function' ? ntGetAll() : [];
+      var tCnt = allNT.filter(function (x) { return x && x.kind === 'task' && !x.done; }).length;
+      var mCnt = allNT.filter(function (x) { return x && x.kind !== 'task'; }).length;
+      seg.innerHTML = '<button type="button" class="v2-hs-btn' + (_v2PlanSub === 'task' ? ' on' : '') + '" onclick="v2SetPlanSub(\'task\')"><span>Tasks</span>' + (tCnt ? '<em>' + tCnt + '</em>' : '') + '</button>'
+        + '<button type="button" class="v2-hs-btn' + (_v2PlanSub === 'note' ? ' on' : '') + '" onclick="v2SetPlanSub(\'note\')"><span>Memos</span>' + (mCnt ? '<em>' + mCnt + '</em>' : '') + '</button>';
+    }
+
+    setBodyTabClasses();
+    syncDock();
+    v2LiveSync();
+  };
+
+  window.v2SetHomeSub = function (sub) {
+    sub = sub === 1 ? 1 : 0;
+    if (_v2Tab === 'home' && _v2HomeSub === sub) return;
+    _v2HomeSub = sub;
+    setBodyTabClasses();
+    v2SyncHeader();
+    var p0 = document.getElementById('wsPane0');
+    if (p0) p0.scrollTop = 0;
+    haptic('light');
+  };
+
+  window.v2SetStudySub = function (sub) {
+    _v2StudySub = sub === 'hist' ? 'hist' : 'syl';
+    _v2Tab = 'study';
+    var targetWs = _v2StudySub === 'syl' ? 2 : 1;
+    if (wsTab !== targetWs) wsSetTab(targetWs);
+    else v2SyncHeader();
+  };
+
+  window.v2SetPlanSub = function (sub) {
+    _v2PlanSub = sub === 'note' ? 'note' : 'task';
+    _v2Tab = 'plan';
+    v2RenderPlan();
+    v2SyncHeader();
+    var pb = document.getElementById('v2PlBody');
+    if (pb) pb.scrollTop = 0;
+    haptic('light');
+  };
+
+  window.v2OnWsTab = function (i) {
+    if (i === 0) {
+      if (_v2Tab !== 'notes' && _v2Tab !== 'plan') _v2Tab = 'home';
+    } else if (i === 1) {
+      _v2Tab = 'study';
+      _v2StudySub = 'hist';
+    } else if (i === 2) {
+      _v2Tab = 'study';
+      _v2StudySub = 'syl';
+    }
+    setBodyTabClasses();
+    syncDock();
+  };
+
+  window.v2Go = function (tab, sub) {
+    v2CloseQuick();
+    if (typeof dsCloseNow === 'function' && typeof wsSearchOn === 'function' && wsSearchOn()) dsCloseNow();
+    if (typeof wsPopClose === 'function') wsPopClose();
+    if (typeof selMode !== 'undefined' && selMode && typeof exitSel === 'function') exitSel();
+    if (typeof sylEdit !== 'undefined' && sylEdit && tab !== 'study' && typeof sylToggleEdit === 'function') sylToggleEdit(false);
+
+    if (tab === 'home') {
+      _v2Tab = 'home';
+      if (sub === 0 || sub === 1) _v2HomeSub = sub;
+      if (wsTab !== 0) wsSetTab(0);
+      else { if (typeof anRender === 'function') anRender(); v2SyncHeader(); }
+    } else if (tab === 'study') {
+      _v2Tab = 'study';
+      if (sub === 'syl' || sub === 'hist') _v2StudySub = sub;
+      var target = _v2StudySub === 'syl' ? 2 : 1;
+      if (wsTab !== target) wsSetTab(target);
+      else { wsRender(); v2SyncHeader(); }
+    } else if (tab === 'notes') {
+      _v2Tab = 'notes';
+      v2RenderNotes();
+      v2SyncHeader();
+    } else if (tab === 'plan') {
+      _v2Tab = 'plan';
+      if (sub === 'task' || sub === 'note') _v2PlanSub = sub;
+      v2RenderPlan();
+      v2SyncHeader();
+    }
+    haptic('light');
+  };
+
+  window.nhOpen = function () { v2Go('notes'); };
+  window.nthOpen = function (tab) { v2Go('plan', tab === 'note' ? 'note' : 'task'); };
+
+  window.v2BackStep = function () {
+    if (_v2QuickOpen) { v2CloseQuick(); return true; }
+    if (_v2Tab === 'notes') {
+      if (_v2NhCards) { _v2NhCards = false; v2RenderNotes(); v2SyncHeader(); return true; }
+      v2Go('home');
+      return true;
+    }
+    if (_v2Tab === 'plan') {
+      v2Go('home');
+      return true;
+    }
+    if (_v2Tab === 'study' && !document.body.classList.contains('ws-deep')) {
+      v2Go('home');
+      return true;
+    }
+    if (_v2Tab === 'home' && _v2HomeSub === 1) {
+      v2SetHomeSub(0);
+      return true;
+    }
+    return false;
+  };
+
+  window.v2QuickIsOpen = function () { return _v2QuickOpen; };
+  window.v2ToggleQuick = function () {
+    if (_v2QuickOpen) v2CloseQuick();
+    else {
+      _v2QuickOpen = true;
+      var scr = document.getElementById('v2QScrim');
+      var sh = document.getElementById('v2QSheet');
+      var fb = document.getElementById('v2FabBtn');
+      if (scr) { scr.classList.add('on'); scr.setAttribute('aria-hidden', 'false'); }
+      if (sh) { sh.classList.add('on'); sh.setAttribute('aria-hidden', 'false'); }
+      if (fb) { fb.classList.add('open'); fb.setAttribute('aria-expanded', 'true'); }
+      haptic('light');
+    }
+  };
+  window.v2CloseQuick = function () {
+    if (!_v2QuickOpen) return;
+    _v2QuickOpen = false;
+    var scr = document.getElementById('v2QScrim');
+    var sh = document.getElementById('v2QSheet');
+    var fb = document.getElementById('v2FabBtn');
+    if (scr) { scr.classList.remove('on'); scr.setAttribute('aria-hidden', 'true'); }
+    if (sh) { sh.classList.remove('on'); sh.setAttribute('aria-hidden', 'true'); }
+    if (fb) { fb.classList.remove('open'); fb.setAttribute('aria-expanded', 'false'); }
+  };
+  window.v2QuickAct = function (kind) {
+    v2CloseQuick();
+    if (kind === 'session') {
+      openStudyPage();
+    } else if (kind === 'task') {
+      if (typeof ntOpenSheet === 'function') ntOpenSheet({ mode: 'task' });
+    } else if (kind === 'memo') {
+      if (typeof ntOpenSheet === 'function') ntOpenSheet({ mode: 'note' });
+    }
+  };
+  window.v2PlanQuickAdd = function () {
+    if (typeof ntOpenSheet === 'function') ntOpenSheet({ mode: _v2PlanSub === 'note' ? 'note' : 'task' });
+  };
+
+  var IC_V2_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.9" y="5.5" width="3.6" height="13" rx="1.2" fill="currentColor" stroke="none"/></svg>';
+  var IC_V2_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.8c0-.85.94-1.38 1.68-.93l8.4 5.2c.7.43.7 1.43 0 1.86l-8.4 5.2C8.94 17.58 8 17.05 8 16.2V5.8z" fill="currentColor" stroke="none"/></svg>';
+
+  window.v2LiveSync = function () {
+    var wrap = document.getElementById('v2LiveWrap');
+    var pill = document.getElementById('v2LivePill');
+    if (!wrap || !pill || typeof state === 'undefined') return;
+    var act = !!(state.run || state.elapsed > 0);
+    document.body.classList.toggle('v2-live-on', act && !(_v2Tab === 'home' && _v2HomeSub === 0));
+    if (!act) {
+      wrap.classList.remove('show', 'v2-on-home-today');
+      wrap.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    var onHomeToday = (_v2Tab === 'home' && _v2HomeSub === 0);
+    wrap.classList.add('show');
+    wrap.classList.toggle('v2-on-home-today', onHomeToday);
+    wrap.setAttribute('aria-hidden', onHomeToday ? 'true' : 'false');
+    pill.classList.toggle('is-paused', !state.run);
+
+    var sub = (g('mSub') && g('mSub').value) || 'Study Session';
+    var chap = (g('mChap') && g('mChap').value) || '';
+    var lec = (g('mLec') && g('mLec').value) || '';
+    var ttl = chap ? (chap + (lec ? ' · ' + lec : '')) : (lec || sub);
+    var tEl = document.getElementById('v2LpTitle');
+    var sEl = document.getElementById('v2LpSub');
+    var cEl = document.getElementById('v2LpClock');
+    var pBtn = document.getElementById('v2LpPlayBtn');
+    if (tEl && tEl.textContent !== ttl) tEl.textContent = ttl;
+    var subStr = sub + ' · ' + (state.run ? 'चालू' : 'पॉज़');
+    if (sEl && sEl.textContent !== subStr) sEl.textContent = subStr;
+    var tm = typeof anLiveFmtSec === 'function' ? anLiveFmtSec(totalT()) : '00:00';
+    if (cEl && cEl.textContent !== tm) cEl.textContent = tm;
+    if (pBtn) {
+      var want = state.run ? IC_V2_PAUSE : IC_V2_PLAY;
+      if (pBtn.dataset.st !== (state.run ? 'r' : 'p')) {
+        pBtn.dataset.st = state.run ? 'r' : 'p';
+        pBtn.innerHTML = want;
+      }
+    }
+  };
+
+  function v2CollectStudyNotes() {
+    var logs = getLogs();
+    var out = [];
+    logs.forEach(function (l) {
+      if (!l) return;
+      var sub = l.sub || 'अन्य', chap = l.chap || '', lec = l.lec || '';
+      var isFirst = l.mode === 'first_study';
+      if (Array.isArray(l.nc) && l.nc.length) {
+        l.nc.forEach(function (c, ci) {
+          if (!c) return;
+          var body = ncClean(c.h);
+          var tmp = document.createElement('div'); tmp.innerHTML = c.h || '';
+          var plain = ntPlain(tmp);
+          if (!plain && !/nt-hr|nt-pb|nt-lkc|<li|ck/.test(body)) return;
+          var tn = c.tn || 'सामान्य';
+          out.push({
+            recId: l.id, cardIdx: ci, sub: sub, chap: chap, lec: lec,
+            date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst,
+            t: c.t || 'n', tn: tn, tc: c.tc || '#a1a1aa', p: c.p ? 1 : 0,
+            isExam: ncIsExamMeta(c.t, tn, c.p), html: body, plain: plain
+          });
+        });
+      } else if (l.nh && String(l.nh).replace(/<[^>]*>/g, '').trim()) {
+        var tmp2 = document.createElement('div'); tmp2.innerHTML = l.nh;
+        out.push({
+          recId: l.id, cardIdx: 0, sub: sub, chap: chap, lec: lec,
+          date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst,
+          t: 'n', tn: 'नोट', tc: '#a1a1aa', p: 0, isExam: false,
+          html: ncClean(l.nh), plain: ntPlain(tmp2)
+        });
+      } else if (l.notes && String(l.notes).trim()) {
+        var pl3 = String(l.notes).trim();
+        out.push({
+          recId: l.id, cardIdx: 0, sub: sub, chap: chap, lec: lec,
+          date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst,
+          t: 'n', tn: 'नोट', tc: '#a1a1aa', p: 0, isExam: false,
+          html: ncClean(ncFromPlain(pl3)), plain: pl3
+        });
+      }
+      if (Array.isArray(l.links) && l.links.length) {
+        var lh = ntLinksHTML(l.links);
+        if (lh) {
+          out.push({
+            recId: l.id, cardIdx: -1, sub: sub, chap: chap, lec: lec,
+            date: l.date || '', ts: chTs(l.date) || 0, isFirst: isFirst,
+            t: 'l', tn: 'लिंक', tc: '#4cc2ff', p: 0, isExam: false,
+            html: lh, plain: l.links.map(function (x) { return (x.n ? x.n + ': ' : '') + (x.u || ''); }).join('\n')
+          });
+        }
+      }
+    });
+    out.sort(function (a, b) { return (b.p - a.p) || (b.ts - a.ts); });
+    return out;
+  }
+
+  function v2SyncNhRecallStat() {
+    var st = document.getElementById('v2NhRcStat');
+    if (!st) return;
+    var body = document.getElementById('v2NhBody');
+    var total = body ? body.querySelectorAll('.nt-clz').length : 0;
+    var rev = body ? body.querySelectorAll('.nt-clz.rev').length : 0;
+    st.textContent = total ? (rev + '/' + total + ' खुले · टैप करके जाँचें') : 'Cloze के लिए नोट में {{उत्तर}} लिखें';
+  }
+
+  window.v2ToggleRecall = function () {
+    _v2NhRecall = !_v2NhRecall;
+    var pane = document.getElementById('v2NotesPane');
+    var bar = document.getElementById('v2NhRcBar');
+    if (pane) pane.classList.toggle('recall-on', _v2NhRecall);
+    if (bar) bar.style.display = (_v2NhRecall && !_v2NhCards) ? 'flex' : 'none';
+    if (!_v2NhRecall && pane) pane.querySelectorAll('.nt-clz.rev').forEach(function (x) { x.classList.remove('rev'); });
+    v2SyncHeader();
+    v2SyncNhRecallStat();
+    haptic('light');
+  };
+
+  window.v2ToggleCards = function () {
+    _v2NhCards = !_v2NhCards;
+    _v2FcIdx = 0;
+    var bar = document.getElementById('v2NhRcBar');
+    if (bar) bar.style.display = (_v2NhRecall && !_v2NhCards) ? 'flex' : 'none';
+    v2RenderNotes();
+    v2SyncHeader();
+    haptic('light');
+  };
+
+  window.v2NhRevealAll = function (show) {
+    var body = document.getElementById('v2NhBody');
+    if (!body) return;
+    body.querySelectorAll('.nt-clz').forEach(function (el) { el.classList.toggle('rev', !!show); });
+    v2SyncNhRecallStat();
+    haptic('light');
+  };
+
+  window.v2NhClearSearch = function () {
+    _v2NhQ = '';
+    var inp = document.getElementById('v2NhSearchIn');
+    var clr = document.getElementById('v2NhSearchClr');
+    if (inp) { inp.value = ''; inp.focus(); }
+    if (clr) clr.style.display = 'none';
+    v2RenderNotes();
+  };
+
+  window.v2NhResetFilters = function () {
+    _v2NhQ = ''; _v2NhCat = 'all'; _v2NhSub = 'all';
+    var inp = document.getElementById('v2NhSearchIn');
+    var clr = document.getElementById('v2NhSearchClr');
+    if (inp) inp.value = '';
+    if (clr) clr.style.display = 'none';
+    v2RenderNotes();
+  };
+
+  var _v2NhFilteredCache = [];
+
+  window.v2RenderNotes = function () {
+    var body = document.getElementById('v2NhBody');
+    var catStrip = document.getElementById('v2NhCatStrip');
+    var subStrip = document.getElementById('v2NhSubStrip');
+    var cntEl = document.getElementById('v2HdrCnt');
+    if (!body) return;
+
+    var all = v2CollectStudyNotes();
+    var tagMap = {}, examCnt = 0, pinCnt = 0, subMap = {};
+    all.forEach(function (it) {
+      if (it.isExam) examCnt++;
+      if (it.p) pinCnt++;
+      if (!tagMap[it.tn]) tagMap[it.tn] = { n: it.tn, c: it.tc, cnt: 0 };
+      tagMap[it.tn].cnt++;
+      subMap[it.sub] = (subMap[it.sub] || 0) + 1;
+    });
+
+    var cats = [
+      { k: 'all', lbl: 'सभी', cnt: all.length, c: '' },
+      { k: '__exam__', lbl: 'खास (Exam)', cnt: examCnt, c: '#fbbf24' },
+      { k: '__pin__', lbl: 'पिन', cnt: pinCnt, c: '#68cbff' }
+    ];
+    Object.keys(tagMap).forEach(function (k) {
+      cats.push({ k: 'tag:' + k, lbl: k, cnt: tagMap[k].cnt, c: tagMap[k].c });
+    });
+    if (_v2NhCat !== 'all' && !cats.some(function (x) { return x.k === _v2NhCat && x.cnt > 0; })) _v2NhCat = 'all';
+
+    if (catStrip) {
+      catStrip.innerHTML = cats.filter(function (x) { return x.k === 'all' || x.cnt > 0; }).map(function (x) {
+        return '<button type="button" class="nh-chip' + (_v2NhCat === x.k ? ' on' : '') + '" data-vcat="' + esc(x.k) + '">'
+          + (x.c ? '<i style="background:' + esc(x.c) + '"></i>' : '')
+          + '<span>' + esc(x.lbl) + '</span><b>' + x.cnt + '</b></button>';
+      }).join('');
+      catStrip.querySelectorAll('[data-vcat]').forEach(function (b) {
+        b.onclick = function () { _v2NhCat = b.dataset.vcat; _v2FcIdx = 0; haptic('light'); v2RenderNotes(); };
+      });
+    }
+
+    var subs = Object.keys(subMap).sort();
+    if (_v2NhSub !== 'all' && !subMap[_v2NhSub]) _v2NhSub = 'all';
+    if (subStrip) {
+      if (subs.length > 1) {
+        subStrip.style.display = 'flex';
+        subStrip.innerHTML = '<button type="button" class="nh-chip' + (_v2NhSub === 'all' ? ' on' : '') + '" data-vsub="all"><span>सभी विषय</span></button>'
+          + subs.map(function (s) {
+            return '<button type="button" class="nh-chip' + (_v2NhSub === s ? ' on' : '') + '" data-vsub="' + esc(s) + '"><i style="background:' + subCol(s) + '"></i><span>' + esc(s) + '</span><b>' + subMap[s] + '</b></button>';
+          }).join('');
+        subStrip.querySelectorAll('[data-vsub]').forEach(function (b) {
+          b.onclick = function () { _v2NhSub = b.dataset.vsub; _v2FcIdx = 0; haptic('light'); v2RenderNotes(); };
+        });
+      } else {
+        subStrip.style.display = 'none';
+      }
+    }
+
+    var q = _v2NhQ.trim().toLowerCase();
+    var filtered = all.filter(function (it) {
+      if (_v2NhSub !== 'all' && it.sub !== _v2NhSub) return false;
+      if (_v2NhCat === '__exam__' && !it.isExam) return false;
+      if (_v2NhCat === '__pin__' && !it.p) return false;
+      if (_v2NhCat.indexOf('tag:') === 0 && it.tn !== _v2NhCat.slice(4)) return false;
+      if (q) {
+        var hay = (it.sub + ' ' + it.chap + ' ' + it.lec + ' ' + it.tn + ' ' + it.plain).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    _v2NhFilteredCache = filtered;
+
+    if (cntEl && _v2Tab === 'notes') cntEl.textContent = String(filtered.length);
+
+    if (!all.length) {
+      body.innerHTML = ruEs('note', 'अभी कोई Study Note नहीं है', 'Study Session या History में लेक्चर के सूत्र, ग़लती और नोट्स जोड़ें — वे यहाँ एक साथ दिखेंगे', ['Study Session शुरू करें', 'openStudyPage()'], false);
+      v2SyncNhRecallStat();
+      return;
+    }
+    if (!filtered.length) {
+      body.innerHTML = ruEs('search', 'कोई Study Note नहीं मिला', 'सर्च या फ़िल्टर बदलकर देखें', ['फ़िल्टर साफ़ करें', 'v2NhResetFilters()'], false);
+      v2SyncNhRecallStat();
+      return;
+    }
+
+    var edSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 1 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+    var pinSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 17v5M9 4h6l1 6 2 2v2H6v-2l2-2 1-6z"/></svg>';
+
+    if (_v2NhCards) {
+      if (_v2FcIdx >= filtered.length) _v2FcIdx = filtered.length - 1;
+      if (_v2FcIdx < 0) _v2FcIdx = 0;
+      var cur = filtered[_v2FcIdx];
+      var colC = subCol(cur.sub);
+      var ttlC = cur.chap ? (cur.chap + (cur.lec ? ' · ' + cur.lec : '')) : (cur.lec || cur.sub);
+      var pctC = ((_v2FcIdx + 1) / filtered.length * 100).toFixed(1);
+      var hasClz = cur.html.indexOf('nt-clz') >= 0;
+
+      body.innerHTML = '<div class="v2-fc-wrap">'
+        + '<div class="v2-fc-prog"><div class="v2-fc-bar"><i style="width:' + pctC + '%"></i></div><span class="v2-fc-cnt">' + (_v2FcIdx + 1) + ' / ' + filtered.length + '</span></div>'
+        + '<article class="v2-fc-card" id="v2FcCard" style="--nc:' + esc(cur.tc) + ';--sc:' + colC + '">'
+          + '<div class="v2-fc-top">'
+            + '<div class="nh-cmeta">'
+              + '<div class="nh-cpath"><span class="nh-csub"><i aria-hidden="true"></i>' + esc(cur.sub) + '</span><span>' + esc(ttlC) + '</span></div>'
+              + '<div class="nh-cinfo"><span class="nh-tag"><i aria-hidden="true"></i>' + esc(cur.tn) + (cur.p ? pinSvg : '') + '</span><span>' + esc(cur.date) + '</span></div>'
+            + '</div>'
+            + '<div class="nh-cacts">'
+              + '<button type="button" class="nh-act" id="v2FcCp" aria-label="कॉपी करें">' + SVG_CP_IC + '</button>'
+              + '<button type="button" class="nh-act" id="v2FcEd" aria-label="एडिट करें">' + edSvg + '</button>'
+            + '</div>'
+          + '</div>'
+          + '<div class="v2-fc-body nt-rich">' + cur.html + '</div>'
+          + '<div class="v2-fc-hint">' + (hasClz ? 'कार्ड पर टैप करके सभी ब्लर उत्तर देखें / छिपाएँ · स्वाइप करके बदलें' : 'दाएँ-बाएँ स्वाइप करें या नीचे के बटन से अगला कार्ड देखें') + '</div>'
+        + '</article>'
+        + '<div class="v2-fc-nav">'
+          + '<button type="button" class="v2-fc-btn" id="v2FcPrev"' + (_v2FcIdx <= 0 ? ' disabled' : '') + '>‹ पिछला</button>'
+          + '<button type="button" class="v2-fc-btn pri" id="v2FcNext"' + (_v2FcIdx >= filtered.length - 1 ? ' disabled' : '') + '>अगला ›</button>'
+        + '</div>'
+      + '</div>';
+
+      var fcCard = document.getElementById('v2FcCard');
+      if (fcCard) {
+        fcCard.onclick = function (e) {
+          if (e.target.closest('button, a')) return;
+          if (e.target.closest('.nt-clz')) { e.target.closest('.nt-clz').classList.toggle('rev'); haptic('light'); return; }
+          if (hasClz) { fcCard.classList.toggle('is-rev'); haptic('light'); }
+        };
+      }
+      var cpB = document.getElementById('v2FcCp');
+      if (cpB) cpB.onclick = function (e) { e.stopPropagation(); ncCopyTextInline(cur.plain, cpB); };
+      var edB = document.getElementById('v2FcEd');
+      if (edB) edB.onclick = function (e) { e.stopPropagation(); if (typeof ncOpenRecord === 'function') ncOpenRecord(cur.recId); };
+      var prB = document.getElementById('v2FcPrev');
+      if (prB) prB.onclick = function () { if (_v2FcIdx > 0) { _v2FcIdx--; haptic('light'); v2RenderNotes(); } };
+      var nxB = document.getElementById('v2FcNext');
+      if (nxB) nxB.onclick = function () { if (_v2FcIdx < filtered.length - 1) { _v2FcIdx++; haptic('light'); v2RenderNotes(); } };
+      return;
+    }
+
+    body.innerHTML = filtered.map(function (it, i) {
+      var col = subCol(it.sub);
+      var ttl = it.chap ? (it.chap + (it.lec ? ' · ' + it.lec : '')) : (it.lec || it.sub);
+      return '<article class="nh-card" style="--nc:' + esc(it.tc) + ';--sc:' + col + '">'
+        + '<div class="nh-ctop">'
+          + '<div class="nh-cmeta">'
+            + '<div class="nh-cpath"><span class="nh-csub"><i aria-hidden="true"></i>' + esc(it.sub) + '</span><span>' + esc(ttl) + '</span></div>'
+            + '<div class="nh-cinfo">'
+              + '<span class="nh-tag"><i aria-hidden="true"></i>' + esc(it.tn) + (it.p ? pinSvg : '') + '</span>'
+              + '<span>' + esc(it.date) + '</span>'
+              + '<span>· ' + (it.isFirst ? 'पहली बार' : 'रिवीजन') + '</span>'
+            + '</div>'
+          + '</div>'
+          + '<div class="nh-cacts">'
+            + '<button type="button" class="nh-act" data-vnh-cp="' + i + '" aria-label="कॉपी करें">' + SVG_CP_IC + '</button>'
+            + '<button type="button" class="nh-act" data-vnh-ed="' + esc(it.recId) + '" aria-label="एडिट करें">' + edSvg + '</button>'
+          + '</div>'
+        + '</div>'
+        + '<div class="nh-cbody nt-rich">' + it.html + '</div>'
+      + '</article>';
+    }).join('');
+
+    body.querySelectorAll('[data-vnh-cp]').forEach(function (b) {
+      b.onclick = function () {
+        var it = filtered[Number(b.dataset.vnhCp)];
+        if (it) ncCopyTextInline(it.plain, b);
+      };
+    });
+    body.querySelectorAll('[data-vnh-ed]').forEach(function (b) {
+      b.onclick = function () {
+        if (b.dataset.vnhEd && typeof ncOpenRecord === 'function') ncOpenRecord(b.dataset.vnhEd);
+      };
+    });
+    v2SyncNhRecallStat();
+  };
+
+  function v2DuePill(due) {
+    if (!due) return '';
+    var d = new Date(); d.setHours(0, 0, 0, 0);
+    var td = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    var d2 = new Date(d.getTime() + 86400000);
+    var tm = d2.getFullYear() + '-' + p2(d2.getMonth() + 1) + '-' + p2(d2.getDate());
+    var p = String(due).split('-');
+    var mos = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var sh = p.length === 3 ? (Number(p[2]) + ' ' + (mos[Number(p[1]) - 1] || p[1])) : due;
+    if (due < td) return '<span class="nt-due-pill is-late">लेट · ' + esc(sh) + '</span>';
+    if (due === td) return '<span class="nt-due-pill is-today">आज</span>';
+    if (due === tm) return '<span class="nt-due-pill is-tmr">कल</span>';
+    return '<span class="nt-due-pill">' + esc(sh) + '</span>';
+  }
+
+  window.v2PlClearSearch = function () {
+    _v2PlQ = '';
+    var inp = document.getElementById('v2PlSearchIn');
+    var clr = document.getElementById('v2PlSearchClr');
+    if (inp) { inp.value = ''; inp.focus(); }
+    if (clr) clr.style.display = 'none';
+    v2RenderPlan();
+  };
+
+  window.v2RenderPlan = function () {
+    var body = document.getElementById('v2PlBody');
+    if (!body) return;
+    var all = typeof ntGetAll === 'function' ? ntGetAll() : [];
+    var tasks = all.filter(function (x) { return x && x.kind === 'task'; });
+    var memos = all.filter(function (x) { return x && x.kind !== 'task'; });
+    var q = _v2PlQ.trim().toLowerCase();
+
+    var ckSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    var edSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 1 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+    var delSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+    var playSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 5 19 12 7 19" fill="currentColor" stroke="none"/></svg>';
+    var chevSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+    function matchQ(it) {
+      if (!q) return true;
+      return [it.text, it.sub, it.chap, it.lec, it.url].join(' ').toLowerCase().indexOf(q) >= 0;
+    }
+
+    function card(it) {
+      var isT = it.kind === 'task';
+      var col = it.sub ? subCol(it.sub) : 'var(--primary)';
+      var tagTxt = [it.sub, it.chap, it.lec].filter(Boolean).join(' › ');
+      var subPill = tagTxt ? '<span class="nt-sub-tag" style="--sc:' + col + '"><i aria-hidden="true"></i>' + esc(tagTxt) + '</span>' : '';
+      var duePill = (isT && !it.done) ? v2DuePill(it.due) : '';
+      var urlPill = it.url ? '<a class="nt-lkc" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">' + NC_LK_SVG + '<span>' + esc(ntDom(it.url) || it.url) + '</span></a>' : '';
+      var playBtn = (isT && !it.done && it.sub && it.chap && it.lec)
+        ? '<button type="button" class="nt-play-pill" data-vp-s="' + esc(it.sub) + '" data-vp-c="' + esc(it.chap) + '" data-vp-l="' + esc(it.lec) + '" onclick="startLecSession(this.dataset.vpS,this.dataset.vpC,this.dataset.vpL)">' + playSvg + '<span>शुरू करें</span></button>'
+        : '';
+      var cpBtn = !isT
+        ? '<button type="button" class="nt-act-ic" data-vpl-cp="' + esc(it.id) + '" aria-label="कॉपी करें">' + SVG_CP_IC + '</button>'
+        : '';
+
+      return '<article class="nt-item-card' + (it.done ? ' is-done' : '') + '">'
+        + '<div class="nt-item-row">'
+          + (isT ? '<button type="button" class="nt-chk' + (it.done ? ' on' : '') + '" onclick="ntToggleDone(\'' + esc(it.id) + '\')" aria-label="Task पूरा बदलें">' + (it.done ? ckSvg : '') + '</button>' : '')
+          + '<div class="nt-item-main">'
+            + '<div class="nt-item-txt' + (it.done ? ' is-strike' : '') + '">' + esc(it.text) + '</div>'
+            + '<div class="nt-item-meta">' + duePill + subPill + '<span>' + esc(it.date) + '</span></div>'
+            + urlPill
+          + '</div>'
+          + '<div class="nt-item-acts">'
+            + cpBtn
+            + '<button type="button" class="nt-act-ic" onclick="ntOpenSheet({editId:\'' + esc(it.id) + '\'})" aria-label="बदलें">' + edSvg + '</button>'
+            + '<button type="button" class="nt-act-ic is-dng" onclick="ntDeleteItem(\'' + esc(it.id) + '\')" aria-label="हटाएँ">' + delSvg + '</button>'
+          + '</div>'
+        + '</div>'
+        + (playBtn ? '<div class="nt-item-foot">' + playBtn + '</div>' : '')
+      + '</article>';
+    }
+
+    if (_v2PlanSub === 'task') {
+      var listT = tasks.filter(matchQ);
+      if (!tasks.length) {
+        body.innerHTML = ruEs('check', 'कोई Task नहीं है', 'आज या किसी खास तारीख को करने वाला काम यहाँ लिखें', ['+ पहला Task जोड़ें', 'ntOpenSheet({mode:\'task\'})'], false);
+      } else if (!listT.length) {
+        body.innerHTML = ruEs('search', 'कोई Task नहीं मिला', 'सर्च शब्द बदलकर देखें', ['सर्च साफ़ करें', 'v2PlClearSearch()'], false);
+      } else {
+        var pend = listT.filter(function (x) { return !x.done; });
+        var done = listT.filter(function (x) { return x.done; });
+        pend.sort(function (a, b) {
+          var ad = a.due || '9999-99-99', bd = b.due || '9999-99-99';
+          if (ad !== bd) return ad < bd ? -1 : 1;
+          return (b.ts || 0) - (a.ts || 0);
+        });
+        var h = pend.length ? pend.map(card).join('') : '<div class="wv-empty" style="padding:26px 12px;">सभी Tasks पूरे हो चुके हैं ✓</div>';
+        if (done.length) {
+          h += '<div class="nt-done-bar">'
+            + '<button type="button" class="nt-done-tog' + (_v2PlShowDone ? ' open' : '') + '" id="v2PlDoneTog">' + chevSvg + '<span>पूरे हुए (' + done.length + ')</span></button>'
+            + (_v2PlShowDone ? '<button type="button" class="nt-done-clr" onclick="ntClearDoneTasks()">पूरे हटाएँ</button>' : '')
+          + '</div>';
+          if (_v2PlShowDone) h += done.map(card).join('');
+        }
+        body.innerHTML = h;
+        var tg = document.getElementById('v2PlDoneTog');
+        if (tg) tg.onclick = function () { _v2PlShowDone = !_v2PlShowDone; haptic('light'); v2RenderPlan(); };
+      }
+    } else {
+      var listM = memos.filter(matchQ);
+      if (!memos.length) {
+        body.innerHTML = ruEs('note', 'कोई Memo नहीं है', 'अपनी कोई भी बात, प्लान या लेक्चर से जुड़ा पॉइंट यहाँ लिखें — Study Notes अलग और साफ़ रहेंगे', ['+ पहला Memo लिखें', 'ntOpenSheet({mode:\'note\'})'], false);
+      } else if (!listM.length) {
+        body.innerHTML = ruEs('search', 'कोई Memo नहीं मिला', 'सर्च शब्द बदलकर देखें', ['सर्च साफ़ करें', 'v2PlClearSearch()'], false);
+      } else {
+        listM.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        body.innerHTML = listM.map(card).join('');
+      }
+    }
+
+    body.querySelectorAll('[data-vpl-cp]').forEach(function (b) {
+      b.onclick = function () {
+        var it = all.find(function (x) { return x.id === b.dataset.vplCp; });
+        if (it) ncCopyTextInline(it.text + (it.url ? '\n' + it.url : ''), b);
+      };
+    });
+
+    if (_v2Tab === 'plan') v2SyncHeader();
+  };
+
+  var nIn = document.getElementById('v2NhSearchIn');
+  if (nIn) {
+    nIn.addEventListener('input', function () {
+      _v2NhQ = nIn.value;
+      _v2FcIdx = 0;
+      var clr = document.getElementById('v2NhSearchClr');
+      if (clr) clr.style.display = _v2NhQ ? 'grid' : 'none';
+      v2RenderNotes();
+    });
+  }
+  var pIn = document.getElementById('v2PlSearchIn');
+  if (pIn) {
+    pIn.addEventListener('input', function () {
+      _v2PlQ = pIn.value;
+      var clr = document.getElementById('v2PlSearchClr');
+      if (clr) clr.style.display = _v2PlQ ? 'grid' : 'none';
+      v2RenderPlan();
+    });
+  }
+  var nhBodyEl = document.getElementById('v2NhBody');
+  if (nhBodyEl) {
+    nhBodyEl.addEventListener('click', function (e) {
+      if (!_v2NhRecall || _v2NhCards) return;
+      var clz = e.target.closest('.nt-clz');
+      if (!clz) return;
+      clz.classList.toggle('rev');
+      v2SyncNhRecallStat();
+      haptic('light');
+    });
+  }
+
+  function attachSwipe(el, onLeft, onRight, guard) {
+    if (!el) return;
+    var sx = 0, sy = 0, active = false;
+    el.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { active = false; return; }
+      if (guard && !guard(e)) { active = false; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; active = true;
+    }, { passive: true });
+    el.addEventListener('touchend', function (e) {
+      if (!active) return;
+      active = false;
+      var t = (e.changedTouches && e.changedTouches[0]);
+      if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+        if (dx < 0) onLeft();
+        else onRight();
+      }
+    }, { passive: true });
+    el.addEventListener('touchcancel', function () { active = false; }, { passive: true });
+  }
+
+  attachSwipe(
+    document.getElementById('wsVp'),
+    function () {
+      if (_v2Tab === 'home' && _v2HomeSub === 0) v2SetHomeSub(1);
+      else if (_v2Tab === 'study' && wsTab === 2) v2SetStudySub('hist');
+    },
+    function () {
+      if (_v2Tab === 'home' && _v2HomeSub === 1) v2SetHomeSub(0);
+      else if (_v2Tab === 'study' && wsTab === 1) v2SetStudySub('syl');
+    },
+    function (e) {
+      if (document.body.classList.contains('ws-deep') || document.body.classList.contains('ws-sel')) return false;
+      if (typeof wsSearchOn === 'function' && wsSearchOn()) return false;
+      if (e.target.closest('.tc, .fs-active, .habit-card, .nh-strip')) return false;
+      return true;
+    }
+  );
+
+  attachSwipe(
+    document.getElementById('v2PlanPane'),
+    function () { if (_v2PlanSub === 'task') v2SetPlanSub('note'); },
+    function () { if (_v2PlanSub === 'note') v2SetPlanSub('task'); },
+    function (e) { return !e.target.closest('input, textarea'); }
+  );
+
+  attachSwipe(
+    document.getElementById('v2NhBody'),
+    function () {
+      if (_v2NhCards && _v2FcIdx < _v2NhFilteredCache.length - 1) {
+        _v2FcIdx++; haptic('light'); v2RenderNotes();
+      }
+    },
+    function () {
+      if (_v2NhCards && _v2FcIdx > 0) {
+        _v2FcIdx--; haptic('light'); v2RenderNotes();
+      }
+    },
+    function () { return _v2NhCards; }
+  );
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && _v2QuickOpen) v2CloseQuick();
+  });
+
+  setTimeout(function () {
+    v2SyncHeader();
+    v2LiveSync();
+  }, 80);
 })();
 </script>
 
